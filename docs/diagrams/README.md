@@ -18,7 +18,7 @@ Tất cả sơ đồ vẽ bằng **Mermaid**. Trên GitHub/GitLab và hầu hế
 > - **Hàng hoàn** (RTO, hàng khách trả) nhập lại qua **phiếu nhập loại Hàng hoàn** vào khu `QUARANTINE` ([03](../warehouse/03-receipt/README.md)).
 > - **Không còn khu kiểm thùng riêng:** kiểm thùng & dán nhãn giao hàng làm tại **khu xuất hàng (`DISPATCH`)** — thùng lấy xong đưa thẳng về đây, kiểm, dán nhãn tại chỗ, gom shipment, chờ xe. Đích lấy hàng là `DISPATCH` (mặc định) hoặc `STAGING` ([06](../warehouse/06-warehouse-map-slotting/README.md) BR-22, [07](../warehouse/07-picking/README.md)).
 >
-> **Đã chốt 2026-11-05 (khách tự thiết kế):** **chỉ khách tự thiết kế** trên app — trên **khuôn 2D** của quy cách (cấu hình in do Quản lý kinh doanh khai báo — [01](../warehouse/01-product-creation/README.md) §4.10), có **xem trước 3D**; bỏ luồng khách đưa mẫu cho Sale, nhân viên thiết kế hộ. Gửi duyệt → hệ thống **preflight** → **Quản lý kinh doanh** *(✅ Chốt lại 2026-11-20: nay Điều phối sản xuất)* duyệt kỹ thuật & kiểm duyệt nội dung → hệ thống **xuất file in PDF/X**, chốt snapshot, sinh SKU riêng. Vòng đời bản thiết kế `Draft` / `Pending Review` / `Approved` / `Archived`. Đặt hàng từ bản thiết kế = **yêu cầu báo giá** gửi Sale ([12](../ecommerce/12-product-design/README.md), §3.1).
+> **Đã chốt 2026-11-05 (khách tự thiết kế):** **chỉ khách tự thiết kế** trên app — trên **khuôn 2D** của quy cách (cấu hình in do Quản lý kinh doanh khai báo — [01](../warehouse/01-product-creation/README.md) §4.10), có **xem trước 3D**; bỏ luồng khách đưa mẫu cho Sale, nhân viên thiết kế hộ *(✅ Chốt lại 2026-11-29: Sale phụ trách / đang lo thay được thiết kế hộ khách trong phiên làm hộ, bản thiết kế vẫn của khách — [12](../ecommerce/12-product-design/README.md) §4.12)*. Gửi duyệt → hệ thống **preflight** → **Quản lý kinh doanh** *(✅ Chốt lại 2026-11-20: nay Điều phối sản xuất)* duyệt kỹ thuật & kiểm duyệt nội dung → hệ thống **xuất file in PDF/X**, chốt snapshot, sinh SKU riêng. Vòng đời bản thiết kế `Draft` / `Pending Review` / `Approved` / `Archived`. Đặt hàng từ bản thiết kế = **yêu cầu báo giá** gửi Sale ([12](../ecommerce/12-product-design/README.md), §3.1).
 >
 > **✅ Đã chốt 2026-11-05 (giao hàng):** **bỏ gửi kiện qua hãng** — **mọi đơn giao nguyên chuyến**, đi qua kế hoạch xếp hàng 3D; bỏ bước Sale chọn cách giao. Mỗi xe / chuyến có **mã chuyến nội bộ** (gửi hãng khi đặt xe) và **mã vận đơn** của hãng — từ **webhook** của hãng, **nhập hàng loạt từ file** hoặc **nhập tay**; **bắt buộc có mã vận đơn trước khi ký bàn giao**. Hãng có webhook thì **mốc hành trình** và kết quả giao tự cập nhật; không có webhook / sự kiện chưa về thì **Quản lý kho ghi tay**; hãng báo sai thì Quản lý kho sửa tay kèm lý do ([09](../warehouse/09-shipping/README.md) §4.1, §4.4, §4.5). Hệ thống không chủ động gọi API hãng (phạm vi sau).
 >
@@ -226,7 +226,7 @@ Chi tiết: [17 · Order Management §4.2–4.6](../ecommerce/17-order-managemen
 
 ```mermaid
 flowchart TD
-    CONF(["Đơn: Confirmed<br/>hợp đồng Signed, đủ đợt ON_SIGNING"]) --> WH_SELECT["Sale chọn kho xuất — một kho cho cả đơn<br/>hệ thống gợi ý: ưu tiên kho đủ hàng, rồi kho còn chỗ<br/>hiện tồn khả dụng và còn trống dự kiến từng kho"]
+    CONF(["Đơn: Confirmed<br/>hợp đồng Signed, đủ đợt ON_SIGNING"]) --> WH_SELECT["Sale chọn kho xuất — một kho cho cả đơn<br/>hệ thống gợi ý: ưu tiên kho đủ hàng, rồi kho còn chỗ<br/>hiện tồn khả dụng và còn trống dự kiến từng kho<br/>(✅ 2026-11-29: Sale chỉ thấy số thùng và cảnh báo thiếu chỗ, không thấy m³)"]
     WH_SELECT --> CHECK["Hệ thống kiểm tồn SKU riêng khả dụng tại kho xuất, theo số thùng<br/>hàng dư từ đơn trước, hàng trả đã gỡ cách ly<br/>giữ đủ N thùng của dòng, hoặc số thùng có sẵn<br/>thùng đã giữ tính cho đợt giao sớm nhất trước"]
     CHECK --> ENOUGH{"Đủ hàng tại kho xuất<br/>cho đợt giao kế tiếp?"}
 
@@ -250,7 +250,7 @@ flowchart TD
     SHORT -->|"Không thấy / hư hỏng"| SHORT_HOLD["Báo thiếu: dòng Short, đơn On Hold INVENTORY<br/>tự mở kiểm kê mù thùng đó"]
     SHORT_HOLD --> REALLOC{"Quản lý kho phân bổ lại được đủ số thùng thiếu<br/>từ thùng khác của SKU tại kho xuất?"}
     REALLOC -->|"Được — tự gỡ treo"| PICK
-    REALLOC -->|"Không"| SHORT_DECIDE(["Quản lý kho báo Sale, Sale gửi thẻ Đơn thiếu N thùng trong chat<br/>khách chọn: chờ sản xuất — Điều phối sản xuất lập Đơn sản xuất / giảm số thùng /<br/>giao một phần rồi đóng phần còn lại / huỷ — Sale bấm Thực hiện"])
+    REALLOC -->|"Không"| SHORT_DECIDE(["Quản lý kho báo Sale, Sale gửi thẻ Đơn thiếu N thùng trong chat<br/>khách chọn: chờ sản xuất — Điều phối sản xuất lập Đơn sản xuất / giảm số thùng /<br/>giao một phần rồi đóng phần còn lại — Sale bấm Thực hiện<br/>(✅ 2026-11-29: không còn hướng huỷ — muốn huỷ thì gửi yêu cầu huỷ)"])
     SHORT -->|"Lấy được"| DEST{"Đích lấy hàng?"}
 
     DEST -->|STAGING| STAGED["Dòng Staged: thùng chuyển nguyên sang khu STAGING, sổ MOVE<br/>chưa trừ tồn, phân bổ vẫn Held, giữ riêng cho đơn<br/>Task: Staged"]
