@@ -171,7 +171,7 @@ Hai lớp dữ liệu liên kết **1:1** theo từng SKU (quy cách và SKU ri�
 2. **Mã vạch và cờ xoay.** *(✅ Chốt lại 2026-11-22: không khai khối lượng, kích thước một đơn vị — chỉ thùng có số đo, BR-03.)* **Đơn vị cơ sở không đổi được khi SKU còn tồn.**
 3. **Chính sách tồn** — *(✅ Đã chốt 2026-11-05)* **mọi SKU riêng bắt buộc theo dõi theo lô**; chính sách cố định, không cấu hình. Không có chế độ không ghi lô, không theo dõi serial.
    - **Lô** là **lô sản xuất** = **mã Đơn sản xuất** của phiếu nhập; hệ thống **tự gán** khi nhập kho theo Đơn sản xuất ([03](../03-receipt/README.md) BR-03), người dùng không nhập / sửa. Thùng hàng hoàn **giữ lô gốc**. Lô dùng để truy vết ([20](../20-inventory-control/README.md)).
-   - *(Đã chốt 2026-11-05)* Ly / bao bì **không có hạn dùng**: không theo dõi hạn dùng, không có cách xuất để chọn — phân bổ thùng luôn theo **FIFO** (ngày nhập).
+   - *(Đã chốt 2026-11-05)* Ly / bao bì **không có hạn dùng**: không theo dõi hạn dùng, không có cách xuất để chọn — phân bổ thùng luôn theo **FIFO** (ngày nhập); các thùng cùng ngày nhập thì chọn thùng gần nhất trên bản đồ kho (✅ 2026-11-29, [07](../07-picking/README.md) BR-03).
 4. **Đơn vị quy đổi** — hệ số nguyên ≥ 1. Thôi dùng bằng cách ngưng. Đơn vị cơ sở (cái) là thuộc tính của Inventory Item, không phải một đơn vị quy đổi, nên không có gì để ngưng (*✅ Chốt lại 2026-11-25*). Khi đã có chứng từ dùng đơn vị đó, **hệ số và tên của đơn vị bị khoá**.
 
 ### 4.8. Sinh SKU thành phẩm theo mẫu của khách

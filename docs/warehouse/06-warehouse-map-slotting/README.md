@@ -21,7 +21,7 @@ Mục tiêu: định vị nhanh, mã vị trí không trùng và không đổi, 
 > - **Bỏ hẳn lớp lưu trữ** (của SKU, kệ, bin, khu chứa hàng); thay bằng ràng buộc cứng **thùng vừa bin theo từng chiều** — D × R × C của thùng ≤ rộng × dài của bin × chiều cao lọt của tầng, được xoay ngang nếu thùng có cờ cho phép xoay (§4.4, BR-01). Thùng không vừa bin nào được cất vào khu `OVERFLOW`.
 
 > ⚠️ Giả định: các phần sau thuộc **phạm vi giai đoạn sau** (xem [open-questions C2](../../open-questions/README.md)):
-> - **quãng đường đi thực tế** trên bản đồ (không xuyên tường, qua cửa mở) và lộ trình lấy hàng *(✅ 2026-11-08: lộ trình **lượt cất** đã có, thứ tự ước lượng theo khoảng cách Manhattan giữa các điểm đứng; ✅ 2026-11-24: đường vẽ vòng qua kệ / tường / cửa đóng — §4.4 bước 6)*;
+> - **quãng đường đi thực tế** trên bản đồ (không xuyên tường, qua cửa mở) và lộ trình lấy hàng *(✅ 2026-11-08: lộ trình **lượt cất** đã có, thứ tự ước lượng theo khoảng cách Manhattan giữa các điểm đứng; ✅ 2026-11-24: đường vẽ vòng qua kệ / tường / cửa đóng — §4.4 bước 6; ✅ 2026-11-29: task lấy hàng dùng cùng cách sắp lộ trình và đường đi — [07](../07-picking/README.md))*;
 > - kiểm **mặt lấy hàng không bị tường / vật cản che**;
 > - **heatmap độ lấp đầy** trên bản đồ, honeycombing (tỷ lệ lấp đầy dạng bảng theo kho / zone / kệ / khu đã có ở §4.6);
 > - **chấm điểm mềm có trọng số** (gần khu xuất hàng `DISPATCH`, golden zone, hàng nặng tầng thấp, cân bằng tải, loại ô);
