@@ -27,7 +27,9 @@ Picking là **bước mở đầu luồng Fulfillment**: Picking → [Kiểm th�
 
 > **Đã chốt 2026-11-05:** Quản lý kho quyết định có dùng khu chờ xuất cho đơn hay không. ✅ Đã chốt 2026-11-05 (C30, C31): tồn ở `STAGING` đã gắn đơn, không khả dụng cho đơn khác. Cách vận hành khu chờ xuất (lấy sang `STAGING` chưa trừ tồn, lấy bổ sung vào cùng task khi phần hàng còn thiếu về kho, chuyển cả tác vụ sang khu xuất hàng một lần cho cả task) được xác nhận như tài liệu mô tả. Xem [open-questions](../../open-questions/README.md).
 
-> ⚠️ Giả định: lấy hàng theo **đợt (wave / batch)**, **theo zone**, và **tối ưu lộ trình** trên bản đồ kho thuộc phạm vi giai đoạn sau. Hiện tại mỗi đơn một task, các dòng lấy được sắp theo mã vị trí rồi SKU. Xem [open-questions C17](../../open-questions/README.md).
+> **Đã chốt 2026-11-29:** task lấy hàng có **lộ trình trên bản đồ kho** như chuyến cất hàng ([05](../05-putaway/README.md) §4.5): các vị trí còn phải lấy theo thứ tự gần nhất trước, tính từ vị trí vừa lấy (trước khi lấy thùng đầu: từ khu chờ xuất của task, nếu có), kèm đường đi vòng qua kệ. Lộ trình chỉ là gợi ý, picker lấy theo thứ tự nào cũng được.
+>
+> ⚠️ Giả định: lấy hàng theo **đợt (wave / batch)** và **theo zone** thuộc phạm vi giai đoạn sau. Hiện tại mỗi đơn một task. Xem [open-questions C17](../../open-questions/README.md).
 
 > ⚠️ Giả định: **đổi khoản giữ sang thùng thực tế quét được** (thùng khác cùng SKU, lô, số lượng, bin) thuộc phạm vi giai đoạn sau. Hiện quét thùng khác bị từ chối (BR-10). Xem [open-questions C23](../../open-questions/README.md).
 
@@ -84,7 +86,7 @@ Picking là **bước mở đầu luồng Fulfillment**: Picking → [Kiểm th�
    Đơn release sớm nhất đứng trước.
 2. **Tạo task** — chọn đơn, **đích lấy hàng** và người được giao. Đơn `Awaiting Stock` chỉ tạo được task khi đích là `STAGING`, hoặc khi Sale đã cho phép giao một phần (đích `DISPATCH`). Hệ thống:
    - tạo **một task** cho đơn — đơn có **lịch giao nhiều đợt** thì **một task cho mỗi đợt giao** ([17](../../ecommerce/17-order-management/README.md) BR-29): phần lấy hàng `Pending` và phần kiểm thùng `Pending`. Tạo lại thì trả về task cũ (của cùng đợt), không sinh task thứ hai;
-   - lập **dòng lấy hàng**: **mỗi thùng đã phân bổ một dòng** (bin, lô, mã LPN) — chỉ các thùng của đợt giao đó, sắp theo mã vị trí rồi SKU;
+   - lập **dòng lấy hàng**: **mỗi thùng đã phân bổ một dòng** (bin, lô, mã LPN) — chỉ các thùng của đợt giao đó, sắp theo mã vị trí rồi SKU; picker đi theo **lộ trình trên bản đồ kho** (gần nhất trước, tính lại sau mỗi lần quét — ✅ 2026-11-29);
    - chuyển đơn `Ready to Fulfill` → `Picking`. Đơn `Awaiting Stock` và đơn `Partially Fulfilled` (đợt sau) giữ nguyên trạng thái.
    - Mọi thùng của task đều thuộc **kho xuất** của đơn, vì giữ hàng và phân bổ chỉ lấy tồn của kho xuất (BR-07).
 3. **Đổi người / đổi đích** — chỉ khi task còn `Pending`.
@@ -198,6 +200,7 @@ stateDiagram-v2
   1. Chỉ từ thùng `In Stock`, tồn `Available`, ở bin cho phép lấy của **kho xuất** của đơn; không bao giờ lấy từ khu `STAGING` hay `QUARANTINE`.
   2. Chọn **đủ N thùng** của SKU, N = **số thùng** của dòng đơn *(Đã chốt 2026-11-05)*. Mọi thùng của SKU đúng số cái chuẩn nên N thùng bất kỳ đều đúng số lượng dòng. Không mở thùng, không lấy một phần thùng.
   3. Thứ tự chọn thùng: **FIFO** — thùng nhập kho trước được chọn trước (theo ngày nhập). Thành phẩm không có hạn dùng nên không áp dụng FEFO *(Đã chốt 2026-11-05)*.
+     Các thùng nhập **cùng ngày** thì chọn thùng **gần nhất** trên bản đồ kho, tính từ thùng vừa chọn trước đó, để các thùng của một đơn nằm gần nhau *(Đã chốt 2026-11-29)*.
   4. Kho xuất chỉ có sẵn k < N thùng → giữ k thùng; **N − k thùng còn lại là thiếu**, đi Đơn sản xuất với kho nhận = kho xuất ([17](../../ecommerce/17-order-management/README.md)). Thùng của cùng SKU ở kho khác không được dùng.
 
   Ví dụ: SKU 1.000 cái / thùng, dòng đơn 3 thùng (3.000 cái); kho xuất có 5 thùng thuộc hai lô → giữ 3 thùng nhập sớm nhất. Kho xuất chỉ có 2 thùng → giữ 2 thùng, thiếu 1 thùng (dù kho khác còn thùng của SKU này).
@@ -225,7 +228,7 @@ stateDiagram-v2
 | Đơn đủ hàng nhưng khách chưa thanh toán đợt `BEFORE_DELIVERY` | Quản lý kho có thể lấy về khu chờ xuất và giữ tới khi khách thanh toán; hoặc lấy thẳng sang `DISPATCH` — bàn giao vẫn bị chặn ở [09](../09-shipping/README.md) |
 | Đơn bị huỷ khi thùng đang ở khu chờ xuất | Task `Cancelled`; nhả phân bổ; dòng `Staged` vào hàng chờ cất lại, cất về bin bằng dòng sổ `MOVE` |
 | Đơn đang treo khi task `Staged` | Không chuyển cả tác vụ sang khu xuất hàng được tới khi gỡ treo; thùng vẫn giữ ở khu chờ xuất |
-| Các thùng của một dòng đơn nằm rải nhiều vị trí / lô | Mỗi thùng một dòng; picker đi theo thứ tự mã vị trí |
+| Các thùng của một dòng đơn nằm rải nhiều vị trí / lô | Mỗi thùng một dòng; picker đi theo lộ trình trên bản đồ (gần nhất trước) |
 | Quét nhầm vị trí / thùng | Hệ thống từ chối, báo lệch vị trí / LPN đúng của dòng |
 | Thùng được giữ không còn ở bin (bị di chuyển, thất lạc) | Báo thiếu → kiểm kê mù thùng đó → Quản lý kho phân bổ lại |
 | Khách muốn số cái không tròn thùng | Không phát sinh ở kho: báo giá / đơn chỉ nhận **số thùng nguyên** ([14](../../ecommerce/14-cart-and-order/README.md), [01](../01-product-creation/README.md) BR-11) |
