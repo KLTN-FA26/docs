@@ -6,7 +6,7 @@
 >
 > ✅ Chốt lại 2026-11-29 (thay ghi chú "backend chưa cấp quyền `einvoices` cho Sales Staff — hiện chỉ Sales Manager xem được" của 2026-11-14): **Nhân viên Sale xem hoá đơn của khách mình phụ trách, đang lo thay, hoặc khách chưa có người phụ trách** — danh sách, chi tiết, tải XML / PDF, gửi thẻ hoá đơn; không xem nhật ký gọi nhà cung cấp, không phát hành / điều chỉnh / thay thế (BR-13). **Kế toán chỉ đọc thông tin pháp lý** của khách: thiếu hay sai thì nhờ Sale bổ sung trên hồ sơ, rồi làm mới thông tin bên mua trên nháp ([18](../18-customer-information/README.md) BR-28). **Gửi lại email hoá đơn** có quyền riêng, Kế toán vẫn giữ (BR-14).
 >
-> ✅ Đã chốt 2026-12-01 (hàng hoàn do khách — [open-questions D58](../../open-questions/README.md)): hàng hoàn do khách được **giao lại trên chính đơn** bằng **shipment mới** (giao lại riêng, hoặc đi kèm chuyến của đợt sau); shipment hoàn về **không có hoá đơn** như cũ; shipment chở hàng hoàn `Delivered` thì có hoá đơn gốc riêng, mang thêm dòng **phí giao lại** (nếu > 0, có thuế GTGT) — BR-16. Chấm dứt thì phần chưa giao không có hoá đơn, phí huỷ không xuất hoá đơn (BR-12). *Trạng thái triển khai: backend đang làm (chưa có PR).*
+> ✅ Đã chốt 2026-12-01 (hàng hoàn không do lỗi hãng — [open-questions D58](../../open-questions/README.md)): hàng hoàn không do lỗi hãng được **giao lại trên chính đơn** bằng **shipment mới** (giao lại riêng, hoặc đi kèm chuyến của đợt sau); shipment hoàn về **không có hoá đơn** như cũ; shipment chở hàng hoàn `Delivered` thì có hoá đơn gốc riêng, mang thêm dòng **phí giao lại** (nếu > 0, có thuế GTGT) — BR-16. Chấm dứt thì phần chưa giao không có hoá đơn, phí huỷ không xuất hoá đơn (BR-12). *Trạng thái triển khai: backend đang làm (chưa có PR).*
 
 ## 1. Mục đích (Purpose)
 
@@ -192,7 +192,7 @@ stateDiagram-v2
 
 ### Business rules
 
-- **BR-01:** **Mỗi shipment `Delivered` có đúng một hoá đơn gốc còn hiệu lực** (không `Voided Draft`, không `Replaced` mà chưa có hoá đơn thay thế). Hoá đơn gom theo **lần giao**, không theo đợt thanh toán; một đơn giao nhiều lần có nhiều hoá đơn. Shipment chưa từng `Delivered` (thất bại, hoàn hàng) không có hoá đơn. *(✅ 2026-12-01)* Hàng hoàn do khách được giao lại bằng **shipment mới** của cùng đơn: shipment đó có hoá đơn gốc riêng khi `Delivered`.
+- **BR-01:** **Mỗi shipment `Delivered` có đúng một hoá đơn gốc còn hiệu lực** (không `Voided Draft`, không `Replaced` mà chưa có hoá đơn thay thế). Hoá đơn gom theo **lần giao**, không theo đợt thanh toán; một đơn giao nhiều lần có nhiều hoá đơn. Shipment chưa từng `Delivered` (thất bại, hoàn hàng) không có hoá đơn. *(✅ 2026-12-01)* Hàng hoàn không do lỗi hãng được giao lại bằng **shipment mới** của cùng đơn: shipment đó có hoá đơn gốc riêng khi `Delivered`.
 - **BR-02:** **Kế toán phát hành**; hệ thống chỉ tạo nháp, không tự phát hành *(✅ Đã chốt 2026-11-06)*. Quyền phát hành, tra lại, lập điều chỉnh / thay thế gán mặc định cho Kế toán ([00 §2.3](../../00-system-overview/README.md)).
 - **BR-03:** Hoá đơn `Issued` **bất biến** — không sửa, không xoá. Mọi thay đổi bằng **hoá đơn điều chỉnh** hoặc **hoá đơn thay thế** tham chiếu hoá đơn gốc (§4.4).
 - **BR-04:** **Chống phát hành trùng:** mỗi hoá đơn có **mã hoá đơn nội bộ** duy nhất, gửi nhà cung cấp làm **mã tham chiếu**; nhà cung cấp từ chối mã đã tồn tại. Trước khi phát hành lại, hệ thống **tra nhà cung cấp theo mã** — đã có hoá đơn thì lấy kết quả, không gửi lại.
@@ -220,9 +220,9 @@ stateDiagram-v2
   - phụ phí bằng 0 → không có dòng; đơn bị huỷ → không có hoá đơn (phần chưa trả của phụ phí được huỷ — [15](../15-payment/README.md) §4.9 bước 28).
 
   > ⚠️ Giả định: đơn **đã hết giao** (không còn gì để giao) mà chưa hoá đơn gốc còn hiệu lực nào mang phụ phí — ví dụ mọi chuyến hoàn về — thì phụ phí nằm trên **một hoá đơn gốc riêng không gắn lần giao**, chỉ gồm khoản phí còn lại của đơn, ngày lập và thuế suất là ngày đơn hết giao (cùng cách hệ thống đưa phí khuôn / bản in và phần phí vận chuyển chưa lên hoá đơn nào khi đơn hết giao). Xem [open-questions D54](../../open-questions/README.md).
-- **BR-16:** **Phí giao lại khi hàng hoàn do khách** ([15](../15-payment/README.md) BR-25, [17](../17-order-management/README.md) §4.15) *(✅ Đã chốt 2026-12-01 — [open-questions D58](../../open-questions/README.md))*: là tiền **dịch vụ vận chuyển** Bên B chịu theo điều khoản giao thất bại ([14](../14-cart-and-order/README.md) BR-37), không phải tiền bồi thường (khác BR-12), nên **chịu thuế GTGT và được xuất hoá đơn**:
+- **BR-16:** **Phí giao lại khi hàng hoàn không do lỗi hãng** ([15](../15-payment/README.md) BR-25, [17](../17-order-management/README.md) §4.15) *(✅ Đã chốt 2026-12-01 — [open-questions D58](../../open-questions/README.md))*: là tiền **dịch vụ vận chuyển** Bên B chịu theo điều khoản giao thất bại ([14](../14-cart-and-order/README.md) BR-37), không phải tiền bồi thường (khác BR-12), nên **chịu thuế GTGT và được xuất hoá đơn**:
   - **hoá đơn nào**: một **dòng phí** trên **hoá đơn gốc của shipment chở hàng hoàn** — shipment mới khi **giao lại riêng**, hoặc shipment của đợt có hàng hoàn đi **kèm chuyến của đợt sau** (mỗi đợt vẫn hoá đơn riêng, không gộp vào hoá đơn của đợt sau) — lập khi shipment đó `Delivered`;
-  - số Sale nhập là phí **chưa gồm thuế**; hoá đơn dùng thuế suất ngày lập hoá đơn (⚠️ nhóm thuế tạm như dòng phí vận chuyển — `STANDARD`, D58 mục d); phí bằng 0 → không có dòng;
+  - số Sale nhập là phí **chưa gồm thuế**; khoản phí tính thuế theo thuế suất nhóm `STANDARD` **ngày Sale quyết định**, cố định trên ca; hoá đơn dùng thuế suất ngày lập hoá đơn (BR-07), khác thì gắn cờ cho Kế toán, khoản phí **không tính lại** (như BR-15); phí bằng 0 → không có dòng; dòng phí lên **đúng một lần** — hoá đơn mang phí bị huỷ nháp / điều chỉnh giảm toàn bộ thì hoá đơn lập lại của shipment đó mang lại phí;
   - shipment hoàn về **không** có hoá đơn (BR-01); chấm dứt → phần chưa giao không có hoá đơn, phí huỷ không xuất hoá đơn (BR-12).
 
 ### Edge case
@@ -245,9 +245,9 @@ stateDiagram-v2
 | Shipment giao thất bại rồi giao lại thành công | Hoá đơn tạo khi lần đầu `Delivered`; trước đó không có hoá đơn |
 | Sự kiện giao thành công của hãng về trễ (sang ngày hôm sau) | Ngày lập vẫn là **thời điểm hãng báo giao thành công**, không phải ngày hệ thống nhận (§4.1) |
 | Hàng hoàn về kho (RTO) | Shipment chưa từng `Delivered` thì không có hoá đơn; không phải điều chỉnh |
-| Hàng hoàn do khách, Sale quyết giao lại riêng có phí giao lại *(✅ 2026-12-01)* | Shipment mới chở hàng hoàn `Delivered` → hoá đơn gốc riêng: các dòng hàng của shipment + dòng **phí giao lại** có thuế GTGT (BR-16) |
+| Hàng hoàn không do lỗi hãng, Sale quyết giao lại riêng có phí giao lại *(✅ 2026-12-01)* | Shipment mới chở hàng hoàn `Delivered` → hoá đơn gốc riêng: các dòng hàng của shipment + dòng **phí giao lại** có thuế GTGT (BR-16) |
 | Hàng hoàn đi kèm chuyến của đợt sau *(✅ 2026-12-01)* | Hai shipment trên cùng chuyến, mỗi shipment một hoá đơn theo đợt của nó; phí giao lại (nếu > 0) nằm trên hoá đơn của shipment chở hàng hoàn, không trên hoá đơn của đợt sau (BR-16) |
-| Sale chấm dứt sau hàng hoàn do khách *(✅ 2026-12-01)* | Phần chưa giao không có hoá đơn; đợt đã giao giữ hoá đơn; phí huỷ không xuất hoá đơn (BR-12) |
+| Sale chấm dứt sau hàng hoàn không do lỗi hãng *(✅ 2026-12-01)* | Phần chưa giao không có hoá đơn; đợt đã giao giữ hoá đơn; phí huỷ không xuất hoá đơn (BR-12) |
 | Khách trả một phần số thùng của một lần giao | Điều chỉnh giảm đúng số thùng trả trên hoá đơn của shipment đó (⚠️ §4.4) |
 | Khách đổi tên công ty / địa chỉ sau khi hoá đơn đã phát hành | Hoá đơn cũ giữ nguyên (BR-06); hoá đơn sau dùng thông tin mới |
 | Thuế suất luật định đổi giữa ngày lập đơn và ngày giao | Hoá đơn dùng thuế suất tại ngày lập hoá đơn, gắn cờ `TAX_RATE_DIFFERS_FROM_CONTRACT`; các đợt thanh toán không tính lại, Kế toán xử lý phần chênh lệch ngoài hệ thống (§4.1; D34 ✅ 2026-11-25) |
