@@ -545,7 +545,7 @@ Chi tiết: [12 · Thiết kế của khách](../ecommerce/12-product-design/REA
 flowchart TD
     ENTRY(["Khách sỉ xem sản phẩm, quy cách trên sàn — sàn không hiện giá<br/>chat với Sale"]) --> PATH{"Hàng in theo<br/>mẫu mới?"}
     PATH -->|Có| DESIGN["Khách bấm Thiết kế trên quy cách đã có khuôn in (13)<br/>tải ảnh / logo, đặt lên khuôn 2D, thêm chữ, xem trước 3D<br/>lưu — bản thiết kế Draft trong một dự án thiết kế (12)<br/>dùng logo từ thư viện dự án"]
-    DESIGN --> SUBMIT["Khách bấm Gửi duyệt, Gửi duyệt và yêu cầu báo giá<br/>hoặc Gửi duyệt cả bộ từ dự án — từ 2 bản, tất cả hoặc không<br/>có thể kèm yêu cầu báo giá dự án<br/>trình thiết kế xuất bộ file mô tả từ bố cục"]
+    DESIGN --> SUBMIT["Khách chọn bản trong dự án — từ 1 bản<br/>bấm Gửi duyệt, tất cả hoặc không<br/>có thể kèm yêu cầu báo giá dự án<br/>trình thiết kế xuất bộ file mô tả từ bố cục"]
     SUBMIT --> PREFLIGHT{"Hệ thống preflight từng bản<br/>độ phân giải ở kích thước in, phần tử nằm trong vùng in<br/>định dạng, dung lượng, quy cách đã có quy cách thùng"}
     PREFLIGHT -->|"Không đạt: báo lỗi cụ thể, vẫn Draft"| DESIGN
     PREFLIGHT -->|Đạt| PENDING["Bản thiết kế: Pending Review — khoá sửa"]
@@ -612,7 +612,7 @@ stateDiagram-v2
     state "Pending Review" as PendingReview
     [*] --> Draft: Khách bấm Thiết kế / tạo bản sửa
     Draft --> Draft: Lưu / preflight không đạt
-    Draft --> PendingReview: Gửi duyệt lẻ hoặc cả bộ, preflight đạt
+    Draft --> PendingReview: Gửi duyệt theo dự án (từ 1 bản), preflight đạt
     PendingReview --> Draft: Điều phối sản xuất trả lại, có lý do
     PendingReview --> Approved: Duyệt, chốt bộ file và snapshot, sinh SKU riêng
     Draft --> Archived: Khách xoá bản nháp
@@ -627,7 +627,7 @@ stateDiagram-v2
 ```mermaid
 stateDiagram-v2
     [*] --> Active: Khách tạo dự án
-    Active --> Active: Thêm / chuyển bản, thư viện, gửi duyệt cả bộ, yêu cầu báo giá cả dự án
+    Active --> Active: Thêm / chuyển bản, thư viện, gửi duyệt theo dự án, yêu cầu báo giá cả dự án
     Active --> Archived: Khách đóng dự án, không còn bản Pending Review, yêu cầu báo giá dự án đang mở chỉ còn dòng Approved
     Archived --> [*]
 ```
