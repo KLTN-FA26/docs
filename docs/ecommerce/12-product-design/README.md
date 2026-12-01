@@ -1,6 +1,6 @@
 # 12 — Quản lý mẫu & thiết kế (Design Management)
 
-> ✅ Đã chốt 2026-11-05 (khách tự thiết kế — thay quyết định 2026-11-04 "khách đưa mẫu, nhân viên thiết kế"): **chỉ khách tự thiết kế** trên app, trên **khuôn 2D** của quy cách, có **xem trước 3D**. Bỏ luồng khách đưa mẫu cho Sale, nhân viên thiết kế hộ, phân công người thiết kế. Khi khách gửi duyệt, hệ thống **tự kiểm (preflight)**; **Quản lý kinh doanh (Sales Manager)** duyệt kỹ thuật và kiểm duyệt nội dung *(✅ Chốt lại 2026-11-20: nay Điều phối sản xuất — §1 bước 3)*. Duyệt xong, hệ thống **tự xuất file in PDF/X**, chốt **design snapshot** và sinh **SKU thành phẩm riêng của khách**. **Đặt hàng từ bản thiết kế = yêu cầu báo giá** gửi Sale: khách vẫn không tự đặt, sàn vẫn ẩn giá ([13](../13-catalog/README.md), [14](../14-cart-and-order/README.md), [16](../16-sales-chat/README.md)). Xem [open-questions B18, B7, B8](../../open-questions/README.md).
+> ✅ Đã chốt 2026-11-05 (khách tự thiết kế — thay quyết định 2026-11-04 "khách đưa mẫu, nhân viên thiết kế"): **chỉ khách tự thiết kế** trên app, trên **khuôn 2D** của quy cách, có **xem trước 3D**. Bỏ luồng khách đưa mẫu cho Sale, nhân viên thiết kế hộ, phân công người thiết kế. Khi khách gửi duyệt, hệ thống **tự kiểm (preflight)**; **Quản lý kinh doanh (Sales Manager)** duyệt kỹ thuật và kiểm duyệt nội dung *(✅ Chốt lại 2026-11-20: nay Điều phối sản xuất — §1 bước 3)*. Duyệt xong, hệ thống **tự xuất file in PDF/X** *(✅ Chốt lại 2026-12-01: nay chốt **file mô tả thiết kế** do trình thiết kế xuất — §3)*, chốt **design snapshot** và sinh **SKU thành phẩm riêng của khách**. **Đặt hàng từ bản thiết kế = yêu cầu báo giá** gửi Sale: khách vẫn không tự đặt, sàn vẫn ẩn giá ([13](../13-catalog/README.md), [14](../14-cart-and-order/README.md), [16](../16-sales-chat/README.md)). Xem [open-questions B18, B7, B8](../../open-questions/README.md).
 >
 > Đã chốt 2026-11-05: chứng từ gửi sản xuất là **Đơn sản xuất (Production Order)**, gửi cho **đơn vị sản xuất** (xưởng của công ty hoặc đối tác ngoài, ngoài hệ thống). Đơn sản xuất có bước **duyệt mẫu in** ([17](../17-order-management/README.md)): khách duyệt mẫu in thử theo file đã chốt; nếu khách cần **sửa file thiết kế** (không phải lỗi in) thì quay về module này tạo **bản sửa** và sinh **SKU riêng mới** (§4.7).
 >
@@ -11,17 +11,19 @@
 > ✅ Đã chốt 2026-11-29: **Quản lý kinh doanh không tạo, không sửa bản thiết kế** và **không đóng yêu cầu báo giá** từ thiết kế — chỉ xem (BR-01, BR-25.3).
 >
 > ✅ Chốt lại 2026-11-30: bỏ việc Sale thiết kế hộ khách - chỉ khách tự thiết kế (thay phần tương ứng của quyết định 2026-11-29). Nhân viên, kể cả Sale phụ trách khách, **không tạo, không sửa** bản thiết kế của khách (BR-01, như mốc 2026-11-05); không có phiên làm hộ (§4.12, BR-26 bỏ). **Điều phối sản xuất** vẫn duyệt. Xem [open-questions B38, B49](../../open-questions/README.md).
+>
+> ✅ Chốt lại 2026-12-01 *(thay "hệ thống xuất file in PDF/X-4 theo khuôn, có lề tràn, đường bế" của 2026-11-05 / 2026-11-18)*: cửa hàng **không phải bên sản xuất**. Module này để khách **thiết kế trên khuôn 2D** và **xem trước 3D** (khuôn 2D cuộn lại thành thân sản phẩm), rồi giao **file mô tả thiết kế** — hình nằm ở đâu trên sản phẩm — cho đơn vị sản xuất; **đơn vị sản xuất tự dựng bản in** (lề tràn, đường bế, mép dán, tấm trải phẳng của túi, lót trắng, tách màu). Bộ file do **trình thiết kế xuất khi khách gửi duyệt**; Điều phối sản xuất duyệt chính các file đó; khi duyệt, hệ thống đóng dấu file mô tả và sinh hướng dẫn sản xuất (§3, §4.3, §4.5). Khuôn 2D chỉ hiện đường **thân sản phẩm** và đường **vùng in**; preflight bỏ lề an toàn, lề tràn (BR-05). Model 3D bắt buộc ([01 §4.10](../../warehouse/01-product-creation/README.md)). Xem [open-questions B34, B35, B36, B48](../../open-questions/README.md).
 
 ## 1. Mục đích (Purpose)
 
 Cho **khách sỉ tự thiết kế** bản in (logo, nhận diện thương hiệu của quán đồ uống) lên ly và bao bì, rồi chốt bản thiết kế đó thành **bộ file in** và **SKU thành phẩm riêng** của khách. Luồng gồm các bước:
 
 1. **Thiết kế** — Trên sàn ([13](../13-catalog/README.md)), khách chọn một **quy cách** đã có khuôn in ([01 §4.10](../../warehouse/01-product-creation/README.md)), tải ảnh / logo lên, đặt lên **khuôn 2D**, **xem trước 3D**, lưu và xem lại trong **mẫu thiết kế của tôi**.
-2. **Gửi duyệt & kiểm tự động** — Hệ thống **preflight**: độ phân giải ở kích thước in, nội dung trong vùng in / lề an toàn, định dạng và dung lượng file.
+2. **Gửi duyệt & kiểm tự động** — Trình thiết kế xuất bộ file từ bố cục; hệ thống **preflight**: độ phân giải ở kích thước in, nội dung nằm trong vùng in, định dạng và dung lượng file.
 3. **Duyệt** — **Điều phối sản xuất** duyệt kỹ thuật và **kiểm duyệt nội dung** (bản quyền, nội dung không phù hợp): **Duyệt** hoặc **Trả lại** kèm lý do.
 
 > ✅ Chốt lại 2026-11-20 *(thay "Quản lý kinh doanh duyệt")*: **Điều phối sản xuất duyệt bản thiết kế** của khách (cả bản lẻ lẫn lượt duyệt dự án, gồm kiểm duyệt nội dung). Điều phối sản xuất là người đứng giữa doanh nghiệp và đơn vị sản xuất — người chịu trách nhiệm file in có in được không — nên duyệt luôn file khách gửi; Quản lý kinh doanh chỉ còn khai báo **cấu hình in** của quy cách ([01 §4.10](../../warehouse/01-product-creation/README.md)). Xem [open-questions B46](../../open-questions/README.md).
-4. **Chốt thiết kế** — Hệ thống **xuất bộ file** (file in **PDF/X** theo khuôn, ảnh xem trước, đặc tả kỹ thuật, hướng dẫn sản xuất), chốt **design snapshot** và sinh **SKU thành phẩm riêng** của khách ([01](../../warehouse/01-product-creation/README.md)).
+4. **Chốt thiết kế** — Hệ thống **chốt bộ file** khách đã gửi (**file mô tả thiết kế** theo khuôn 2D, ảnh xem trước, đặc tả), đóng dấu file mô tả, sinh hướng dẫn sản xuất, chốt **design snapshot** và sinh **SKU thành phẩm riêng** của khách ([01](../../warehouse/01-product-creation/README.md)).
 5. **Yêu cầu báo giá** — Từ bản đã duyệt, khách gửi **yêu cầu báo giá** cho Sale qua [chat](../16-sales-chat/README.md); Sale lập báo giá, đơn, hợp đồng ([14](../14-cart-and-order/README.md)).
 
 Mọi bản thiết kế nằm trong một **dự án thiết kế (Design Project)** — bộ nhận diện của khách (BR-23); dự án chỉ có một bản vẫn đi đủ luồng trên. Khi cần **nhiều sản phẩm in cùng một bộ nhận diện**, khách tải logo / ảnh **một lần** vào thư viện của dự án và dùng lại cho mọi bản, **gửi duyệt cả bộ** (có thể kèm **yêu cầu báo giá**) để Điều phối sản xuất kiểm sự đồng bộ, và **yêu cầu báo giá cả dự án** để Sale lập một báo giá nhiều dòng khi mọi bản đã được duyệt (§4.9–§4.11).
@@ -34,9 +36,11 @@ Mọi bản thiết kế nằm trong một **dự án thiết kế (Design Proje
 Snapshot (qua SKU riêng) được dùng ở các bước sau:
 
 - **Báo giá, đơn hàng & hợp đồng:** [14](../14-cart-and-order/README.md).
-- **Đơn sản xuất:** [17](../17-order-management/README.md) — bộ file chốt (file in PDF/X) được đính kèm Đơn sản xuất gửi đơn vị sản xuất; mẫu in thử (khi Đơn sản xuất bật cờ duyệt mẫu in) được in theo đúng bộ file này.
+- **Đơn sản xuất:** [17](../17-order-management/README.md) — bộ file chốt (file mô tả thiết kế) được đính kèm Đơn sản xuất gửi đơn vị sản xuất, đơn vị sản xuất tự dựng bản in từ đó; mẫu in thử (khi Đơn sản xuất bật cờ duyệt mẫu in) được in theo đúng bộ file này.
 
 Ở mỗi lần gắn snapshot hoặc cấp link tải file, hệ thống kiểm lại checksum để chắc chắn đúng bộ file đã duyệt.
+
+**Ngoài phạm vi — đơn vị sản xuất làm** *(✅ Chốt lại 2026-12-01)*: bản in sẵn sàng in — lề tràn, đường bế, mép dán, tấm trải phẳng của túi, lót trắng cho ly trong, chuẩn PDF/X.
 
 **Ngoài phạm vi hiện tại (phạm vi sau):** thư viện mẫu có sẵn cho khách chọn; tự tách màu theo **kỹ thuật in**; nhiều người cùng sửa một bản thiết kế. Kỹ thuật in của quy cách cũng là phạm vi sau ([01 §4.10](../../warehouse/01-product-creation/README.md)).
 
@@ -47,11 +51,11 @@ Snapshot (qua SKU riêng) được dùng ở các bước sau:
 | Actor | Vai trò |
 |-------|---------|
 | **Khách hàng sỉ (B2B Customer)** — chủ sở hữu | Trên sàn: bấm **"Thiết kế"** ở một quy cách để tạo bản thiết kế; tải ảnh / logo, đặt lên khuôn 2D, thêm chữ, xem trước 3D; **lưu**, xem lại trong **mẫu thiết kế của tôi** ([13](../13-catalog/README.md)); xoá bản nháp; **gửi duyệt** (có thể kèm yêu cầu báo giá); **tạo bản sửa** từ bản đã duyệt; **yêu cầu báo giá** từ bản đã duyệt. Tạo và đóng **dự án thiết kế** (mọi bản thiết kế thuộc một dự án — BR-23), thêm bản, **chuyển bản** sang dự án khác, quản lý **thư viện tài nguyên** của dự án; **gửi duyệt cả bộ** (có thể kèm yêu cầu báo giá); **yêu cầu báo giá cả dự án**, bỏ dòng khỏi yêu cầu đang mở. Duyệt **mẫu in** của Đơn sản xuất ([17](../17-order-management/README.md)). |
-| **Quản lý kinh doanh (Sales Manager)** | Khai báo **cấu hình in** (khuôn 2D, vùng in, lề, model 3D, ràng buộc file) cho quy cách ([01 §4.10](../../warehouse/01-product-creation/README.md)). Không duyệt bản thiết kế, không thấy hàng chờ duyệt; bản đang chờ duyệt chỉ xem được qua yêu cầu báo giá đang mở (BR-03) *(✅ Chốt lại 2026-11-20: chuyển việc duyệt thiết kế sang Điều phối sản xuất; bỏ "duyệt và gửi Đơn sản xuất" — [17](../17-order-management/README.md) BR-23)*. **Không tạo, không sửa bản thiết kế** và **không đóng yêu cầu báo giá** từ thiết kế — chỉ xem yêu cầu *(✅ Đã chốt 2026-11-29)*. |
+| **Quản lý kinh doanh (Sales Manager)** | Khai báo **cấu hình in** (model 3D, khoảng không in, ràng buộc file) cho quy cách ([01 §4.10](../../warehouse/01-product-creation/README.md)). Không duyệt bản thiết kế, không thấy hàng chờ duyệt; bản đang chờ duyệt chỉ xem được qua yêu cầu báo giá đang mở (BR-03) *(✅ Chốt lại 2026-11-20: chuyển việc duyệt thiết kế sang Điều phối sản xuất; bỏ "duyệt và gửi Đơn sản xuất" — [17](../17-order-management/README.md) BR-23)*. **Không tạo, không sửa bản thiết kế** và **không đóng yêu cầu báo giá** từ thiết kế — chỉ xem yêu cầu *(✅ Đã chốt 2026-11-29)*. |
 | **Nhân viên Sale (Sales Staff)** | **Nhận yêu cầu báo giá** từ bản thiết kế hoặc **cả dự án** qua [chat](../16-sales-chat/README.md); tra thiết kế đã duyệt và SKU riêng của khách để báo giá ([14](../14-cart-and-order/README.md)). Với yêu cầu cả dự án: được báo khi yêu cầu **đủ điều kiện báo giá** (mọi dòng đã `Approved`) rồi mới lập báo giá; **đóng yêu cầu** kèm lý do khi yêu cầu treo (BR-25). Không thiết kế, không sửa bản thiết kế của khách. |
 | **Điều phối sản xuất (Production Coordinator)** *(thêm 2026-11-07)* | **Duyệt kỹ thuật + kiểm duyệt nội dung** bản thiết kế khách gửi: **Duyệt** hoặc **Trả lại** kèm lý do (quyền **Duyệt kỹ thuật thiết kế**); với **lượt duyệt dự án**, xem cả bộ cạnh nhau và kiểm thêm sự đồng bộ giữa các bản (§4.10) *(✅ Chốt lại 2026-11-20; trước đây Quản lý kinh doanh)*. Lập và gửi **Đơn sản xuất** cho SKU riêng ([17](../17-order-management/README.md)) — snapshot của SKU được đính kèm; tải file theo quyền. |
-| **Đơn vị sản xuất** *(ngoài hệ thống — xưởng của công ty hoặc đối tác ngoài)* | Nhận bộ file chốt kèm Đơn sản xuất; in **mẫu in thử** theo bộ file khi Đơn sản xuất cần duyệt mẫu in ([17](../17-order-management/README.md)); không thao tác trong module này. |
-| **Hệ thống** | Quét mã độc file tải lên; dựng xem trước 2D / 3D; **preflight** khi gửi duyệt; khi duyệt: **xuất bộ file** (file in PDF/X), tính checksum, chốt snapshot, **sinh SKU thành phẩm riêng**. Kiểm lại checksum khi gắn báo giá / đơn / Đơn sản xuất và khi cấp link tải. Mở chat kèm thẻ yêu cầu báo giá (nhiều dòng khi yêu cầu cả dự án — [16](../16-sales-chat/README.md)). Chạy preflight từng bản khi gửi duyệt cả bộ, mở và tự đóng **lượt duyệt dự án**; mở **yêu cầu báo giá dự án** khi gửi cả bộ kèm yêu cầu, báo Sale khi yêu cầu đủ điều kiện báo giá, bỏ dòng của bản bị xoá (BR-25). Ghi lịch sử quyết định. |
+| **Đơn vị sản xuất** *(ngoài hệ thống — xưởng của công ty hoặc đối tác ngoài)* | Nhận bộ file chốt kèm Đơn sản xuất; **tự dựng bản in** (lề tràn, đường bế, mép dán, tách màu) từ file mô tả thiết kế; in **mẫu in thử** theo bộ file khi Đơn sản xuất cần duyệt mẫu in ([17](../17-order-management/README.md)); không thao tác trong module này. |
+| **Hệ thống** | Quét mã độc file tải lên; dựng xem trước 2D / 3D; **preflight** khi gửi duyệt; khi duyệt: **đóng dấu file mô tả thiết kế**, sinh hướng dẫn sản xuất, tính checksum, chốt snapshot, **sinh SKU thành phẩm riêng**. Kiểm lại checksum khi gắn báo giá / đơn / Đơn sản xuất và khi cấp link tải. Mở chat kèm thẻ yêu cầu báo giá (nhiều dòng khi yêu cầu cả dự án — [16](../16-sales-chat/README.md)). Chạy preflight từng bản khi gửi duyệt cả bộ, mở và tự đóng **lượt duyệt dự án**; mở **yêu cầu báo giá dự án** khi gửi cả bộ kèm yêu cầu, báo Sale khi yêu cầu đủ điều kiện báo giá, bỏ dòng của bản bị xoá (BR-25). Ghi lịch sử quyết định. |
 
 - Khách là **người tạo duy nhất** của bản thiết kế; người duyệt luôn là nhân viên Điều phối sản xuất *(✅ Chốt lại 2026-11-20; trước đây Quản lý kinh doanh)*, nên người duyệt không bao giờ là người tạo.
 - Khả năng nhìn thấy theo trạng thái: xem BR-03.
@@ -66,7 +70,7 @@ Snapshot (qua SKU riêng) được dùng ở các bước sau:
 |--------|-------|----------|
 | Khách hàng & chủ sở hữu | Tài khoản khách hàng đang đăng nhập, **thuộc đúng một khách sỉ** ([18](../18-customer-information/README.md)); hệ thống gán | Có |
 | Sản phẩm & quy cách | Một sản phẩm in theo mẫu (`CUSTOMIZABLE`) và một **quy cách** (dung tích, chất liệu…) `Active`, **đã có khuôn in** ([01 §4.10](../../warehouse/01-product-creation/README.md)) | Có |
-| **Cấu hình in của quy cách** | Do Quản lý kinh doanh khai báo ở [01 §4.10](../../warehouse/01-product-creation/README.md): **khuôn 2D** (bản trải phẳng, kích thước thật), **vùng in**, **lề an toàn**, **lề tràn**, **model 3D** (xem trước), **ràng buộc file** (độ phân giải tối thiểu ở kích thước in thật, định dạng, dung lượng tối đa) | Có (khuôn 2D + vùng in); model 3D không bắt buộc |
+| **Cấu hình in của quy cách** | Do Quản lý kinh doanh khai báo ở [01 §4.10](../../warehouse/01-product-creation/README.md): **model 3D** (kích thước thật — đo kích thước, xem trước 3D), **khoảng không in**, **ràng buộc file** (độ phân giải tối thiểu ở kích thước in thật, định dạng, dung lượng tối đa); **khuôn 2D** và **vùng in** hệ thống dựng từ kích thước | Có (model 3D bắt buộc) |
 | Tên thiết kế | ≤ 200 ký tự, khách đặt | Có |
 | **Ảnh / logo tải lên** | File khách tải lên, đúng **định dạng** và **dung lượng** theo ràng buộc file của quy cách | Không khi lưu nháp; bản gửi duyệt phải có ít nhất một phần tử (ảnh hoặc chữ) |
 | **Bố cục (layout)** | Các phần tử đặt trên khuôn 2D: ảnh (vị trí, góc xoay, kích thước), chữ (nội dung, phông, cỡ, màu, vị trí, góc xoay) | Có khi gửi duyệt |
@@ -76,7 +80,7 @@ Snapshot (qua SKU riêng) được dùng ở các bước sau:
 | Yêu cầu báo giá cả dự án *(tuỳ chọn)* | Các bản được chọn trong dự án — `Pending Review`, bị trả lại (`Draft`) hoặc `Approved` (BR-25.2); khi kèm gửi duyệt cả bộ thì là các bản trong lô gửi (§4.10). **Số thùng** mong muốn từng bản (số nguyên ≥ 1), **một ngày giao mong muốn chung** (nếu có) — §4.11 | Không |
 | **Quyết định duyệt** | **Duyệt** / **Trả lại**; nhận xét (≤ 2.000 ký tự) — bắt buộc khi Trả lại | Có (người duyệt) |
 
-> ⚠️ Giả định: ràng buộc file mặc định khi Quản lý kinh doanh chưa chỉnh — độ phân giải tối thiểu **300 DPI** ở kích thước in thật; định dạng ảnh tải lên **PNG / JPG / SVG / PDF**; dung lượng tối đa **50 MB mỗi file**. Xem [open-questions B34](../../open-questions/README.md).
+> ⚠️ Giả định: ràng buộc file mặc định khi Quản lý kinh doanh chưa chỉnh — độ phân giải tối thiểu **300 DPI** ở kích thước in thật; định dạng ảnh tải lên **PNG / JPEG / WEBP** *(cập nhật 2026-12-01)*; dung lượng tối đa **50 MB mỗi file**. Xem [open-questions B34](../../open-questions/README.md).
 
 ### Output
 
@@ -84,7 +88,7 @@ Snapshot (qua SKU riêng) được dùng ở các bước sau:
 |---------|-------|----------|
 | **Bản thiết kế (design)** | Trạng thái, quy cách, bố cục, ảnh tải lên, ảnh xem trước, kết quả preflight gần nhất, quyết định duyệt, phiên bản | Khách (chủ sở hữu), Điều phối sản xuất (người duyệt); Sale, Quản lý kinh doanh (theo BR-03 — bản đang chờ duyệt chỉ qua yêu cầu báo giá đang mở) *(✅ Chốt lại 2026-11-20: Quản lý kinh doanh không còn đọc bản đang chờ duyệt)* |
 | **Kết quả preflight** | Đạt / Không đạt, kèm **danh sách lỗi cụ thể** (phần tử nào, lỗi gì) | Khách |
-| **Bộ file xuất** | Sinh tự động khi duyệt; mỗi file một **vai trò** (bảng dưới) | [17](../17-order-management/README.md), khách, Sale |
+| **Bộ file xuất** | Trình thiết kế xuất khi khách gửi duyệt; khi duyệt hệ thống đóng dấu file mô tả và sinh hướng dẫn sản xuất; mỗi file một **vai trò** (bảng dưới) | [17](../17-order-management/README.md), khách, Sale |
 | **Design snapshot** | Bộ file xuất + nội dung thiết kế (bố cục, ảnh gốc khách tải lên) lúc duyệt, checksum từng file và checksum cả bộ, người và thời điểm duyệt. Bất biến. | [14](../14-cart-and-order/README.md), [17](../17-order-management/README.md) |
 | **SKU thành phẩm riêng của khách** | SKU mới thuộc sản phẩm và quy cách của bản thiết kế, gắn khách sở hữu và snapshot; chỉ khách đó thấy và được báo giá / đặt | [01](../../warehouse/01-product-creation/README.md), [13](../13-catalog/README.md), [14](../14-cart-and-order/README.md), [17](../17-order-management/README.md), [03](../../warehouse/03-receipt/README.md), [20](../../warehouse/20-inventory-control/README.md) |
 | **Yêu cầu báo giá** | Số thùng, ngày giao mong muốn, gắn bản thiết kế / SKU riêng; hiện thành **thẻ yêu cầu báo giá** trong chat | [16](../16-sales-chat/README.md), [14](../14-cart-and-order/README.md) |
@@ -98,23 +102,14 @@ Snapshot (qua SKU riêng) được dùng ở các bước sau:
 
 | Vai trò | Nội dung | Người dùng chính |
 |---------|----------|------------------|
-| `PRINT_READY` | File in **PDF/X-4** theo khuôn: đúng kích thước thật, có lề tràn. Nội dung **vector**, **mỗi phần tử một lớp** (lớp in) và một lớp **hướng dẫn kỹ thuật không in**. Ly: **một trang mỗi vùng in**; ly giấy có **đường bế**. **Ly nhựa PET trong**: **không có đường bế** (in lên ly đã thành hình), thêm lớp **lót trắng (mực White)** nằm dưới hình. **Túi giấy**: **một trang tấm trải phẳng** (bế, gấp ống, dán mép, gấp đáy — kích thước theo [01 §4.10](../../warehouse/01-product-creation/README.md)), có đường bế | Đơn vị sản xuất (qua Đơn sản xuất) |
-| `CUSTOMER_PREVIEW` | Ảnh xem trước 2D (và 3D nếu quy cách có model 3D) | Khách, Điều phối sản xuất, Sale |
-| `TECHNICAL_SPEC` | **File mô tả thiết kế** sinh từ cấu hình in và bố cục, nhiều trang **A4 ngang**: quy cách, kích thước khuôn và vùng in, vị trí / kích thước / màu từng phần tử, độ phân giải hiệu dụng của từng ảnh, phông và mã màu chữ, **ô xác nhận bản in thử**; túi giấy có thêm trang **tấm trải phẳng** | Điều phối sản xuất, đơn vị sản xuất |
-| `PRODUCTION_INSTRUCTION` | Hướng dẫn sản xuất **sinh mặc định từ quy cách thùng** (số cái / thùng, kích thước, khối lượng thùng — [01](../../warehouse/01-product-creation/README.md)) và yêu cầu đóng thùng (đơn vị sản xuất đóng thùng trước khi giao về kho); túi giấy ghi thêm kích thước tấm `Wt × Ht`, mép dán, gấp miệng, gấp đáy | Đơn vị sản xuất |
+| `PRINT_READY` | **File mô tả thiết kế** (PDF) theo khuôn 2D, **kích thước thật**: đường thân sản phẩm và đường vùng in, ảnh / chữ đặt **đúng vị trí, kích thước** khách đã chọn; **một trang mỗi vùng in** (ly: hình quạt thân ly; túi: từng mặt). **Không có** lề tràn, đường bế, mép dán, tấm trải phẳng — đơn vị sản xuất tự dựng bản in từ file này *(✅ Chốt lại 2026-12-01; mã vai trò giữ `PRINT_READY`)* | Đơn vị sản xuất (qua Đơn sản xuất) |
+| `CUSTOMER_PREVIEW` | Ảnh xem trước 2D và 3D | Khách, Điều phối sản xuất, Sale |
+| `TECHNICAL_SPEC` | **File đặc tả thiết kế** sinh từ cấu hình in và bố cục, nhiều trang **A4 ngang**: quy cách, kích thước sản phẩm và vùng in, vị trí / kích thước / màu từng phần tử, độ phân giải hiệu dụng của từng ảnh, phông và mã màu chữ, **ô xác nhận bản in thử** | Điều phối sản xuất, đơn vị sản xuất |
+| `PRODUCTION_INSTRUCTION` | Hướng dẫn sản xuất **sinh mặc định từ quy cách thùng** (số cái / thùng, kích thước, khối lượng thùng — [01](../../warehouse/01-product-creation/README.md)) và yêu cầu đóng thùng (đơn vị sản xuất đóng thùng trước khi giao về kho) | Đơn vị sản xuất |
 
 **Tệp gốc của khách** — ảnh, logo khách tải lên mà bố cục đã duyệt dùng (nằm trong design snapshot) được **gửi kèm bộ file** cho đơn vị sản xuất qua Đơn sản xuất ([17](../17-order-management/README.md)), cùng cơ chế link tải có kiểm checksum (BR-10): nhà in cần logo gốc để tách màu khi in màu pha (flexo, in khô).
 
-> ⚠️ Giả định *(cập nhật 2026-11-18)*: file in theo chuẩn **PDF/X-4**, nội dung vector, OutputIntent **ISO Coated v2 (FOGRA39)**; quanh vùng lề tràn có **lề trắng 5 mm** (trái, phải, trên) và **dải thông tin (slug) 14 mm** phía dưới. Xem [open-questions B35](../../open-questions/README.md).
-
-Hộp trang của file `PRINT_READY` (gốc toạ độ ở góc dưới-trái vùng lề tràn; `W × H` = khung lề tràn của vùng in, với túi giấy là tấm kèm lề tràn — [01 §4.10](../../warehouse/01-product-creation/README.md)):
-
-| Hộp | Giá trị | Ví dụ ly 12oz | Ví dụ túi ([01 §4.10](../../warehouse/01-product-creation/README.md)) |
-|-----|---------|---------------|------|
-| MediaBox | `[−5 mm, −14 mm, W + 5 mm, H + 5 mm]` — lề trắng trái / phải / trên, slug dưới | 296,54 × 144,53 mm | 796 × 417 mm |
-| BleedBox | `[0, 0, W, H]` — đúng khung lề tràn | 286,54 × 125,53 mm | 786 × 398 mm |
-| TrimBox | Khung bao đường cắt, cùng gốc với BleedBox | 279,67 × 120,85 mm | 780 × 392 mm |
-| CropBox | Không đặt (bằng MediaBox) | — | — |
+> ✅ Chốt lại 2026-12-01 *(thay giả định file in chuẩn **PDF/X-4**, OutputIntent FOGRA39, lề trắng, dải thông tin và bảng hộp trang của 2026-11-18)*: `PRINT_READY` là **file mô tả**, không theo chuẩn PDF/X; đơn vị sản xuất dựng file in theo chuẩn và máy in của mình. Xem [open-questions B35](../../open-questions/README.md).
 
 ---
 
@@ -122,7 +117,7 @@ Hộp trang của file `PRINT_READY` (gốc toạ độ ở góc dưới-trái v
 
 ### 4.1. Bắt đầu thiết kế
 
-1. Trên trang chi tiết sản phẩm ([13](../13-catalog/README.md)), khách chọn một quy cách và bấm **"Thiết kế"**. Nút chỉ có ở quy cách `Active` **đã có khuôn in** (khuôn 2D + vùng in — [01 §4.10](../../warehouse/01-product-creation/README.md)) của sản phẩm còn dùng được.
+1. Trên trang chi tiết sản phẩm ([13](../13-catalog/README.md)), khách chọn một quy cách và bấm **"Thiết kế"**. Nút chỉ có ở quy cách `Active` **đã có khuôn in** (cấu hình in: model 3D + kích thước — [01 §4.10](../../warehouse/01-product-creation/README.md)) của sản phẩm còn dùng được.
 2. Hệ thống tạo **bản thiết kế** ở `Draft`, chủ sở hữu là tài khoản khách đang đăng nhập (BR-01), gắn sản phẩm, quy cách và **dự án** khách chọn — một dự án `Active` của chính khách, còn chỗ (BR-23.2; khách chưa có dự án thì tạo dự án trước — §4.9); khách đặt tên (đổi được khi còn `Draft`).
 3. Khách cũng tạo bản thiết kế mới từ **mẫu thiết kế của tôi** (chọn dự án, sản phẩm, quy cách), **ngay trong một dự án thiết kế** (§4.9), hoặc tạo **bản sửa** từ bản đã duyệt (§4.7).
 
@@ -130,21 +125,21 @@ Hộp trang của file `PRINT_READY` (gốc toạ độ ở góc dưới-trái v
 
 ### 4.2. Thiết kế trên khuôn 2D & xem trước 3D
 
-4. Trình thiết kế hiện **khuôn 2D** của quy cách theo kích thước thật, đánh dấu **vùng in**, **lề an toàn** và **lề tràn**.
+4. Trình thiết kế hiện **khuôn 2D** của quy cách theo kích thước thật với **hai đường**: đường **thân sản phẩm** và đường **vùng in** (màu đỏ); phần ngoài vùng in được phủ mờ ([01 §4.10](../../warehouse/01-product-creation/README.md)). Ly: một khuôn hình quạt; túi: từng mặt.
 5. Khách **tải ảnh / logo lên** (hệ thống quét mã độc, kiểm định dạng và dung lượng ngay — BR-04), đặt lên khuôn: **kéo, xoay, đổi kích thước**; **thêm chữ**.
-6. Khách **xem trước 3D** bố cục trên **model 3D** của quy cách.
+6. Khách **xem trước 3D** bố cục trên **model 3D** của quy cách: khuôn 2D cuộn lại đúng thành thân sản phẩm, nên hình nằm trên 3D đúng chỗ đã đặt trên 2D.
 
-   > ⚠️ Giả định: xem trước 3D dựng **phía trình duyệt của khách**, có **ảnh tĩnh dựng sẵn** làm dự phòng khi thiết bị không dựng được; quy cách **chưa có model 3D** thì khách chỉ xem trước 2D, vẫn thiết kế và gửi duyệt được. Xem [open-questions B7, B36](../../open-questions/README.md).
+   > ⚠️ Giả định: xem trước 3D dựng **phía trình duyệt của khách**, có **ảnh tĩnh dựng sẵn** làm dự phòng khi thiết bị không dựng được. Model 3D bắt buộc trong cấu hình in *(✅ Chốt lại 2026-12-01)*. Xem [open-questions B7, B36](../../open-questions/README.md).
 7. Khách **lưu**. Mỗi lần lưu tăng **phiên bản** bản thiết kế (BR-11). Bản `Draft` sửa tự do, không giới hạn số lần lưu.
 8. Khách xem lại mọi bản thiết kế của mình (mọi trạng thái trừ `Archived`) trong **mẫu thiết kế của tôi** ([13](../13-catalog/README.md)).
 9. Khách **xoá bản nháp** → `Archived` (BR-16). Chỉ bản `Draft` xoá được.
 
 ### 4.3. Gửi duyệt & kiểm tự động (preflight)
 
-10. Khách bấm **"Gửi duyệt"** (hoặc **"Gửi duyệt và yêu cầu báo giá"** — §4.8). Hệ thống chạy **preflight** trên phiên bản đang lưu (BR-05):
+10. Khách bấm **"Gửi duyệt"** (hoặc **"Gửi duyệt và yêu cầu báo giá"** — §4.8). **Trình thiết kế xuất bộ file** từ phiên bản đang lưu: `PRINT_READY` (file mô tả thiết kế), `CUSTOMER_PREVIEW`, `TECHNICAL_SPEC` (§3); bộ file phải khớp bố cục và cấu hình in hiện hành, lệch thì khách xuất lại *(✅ Chốt lại 2026-12-01)*. Hệ thống chạy **preflight** trên phiên bản đang lưu (BR-05):
     - có ít nhất một phần tử trên khuôn;
     - mỗi ảnh đạt **độ phân giải tối thiểu ở kích thước in thật** (theo ràng buộc file của quy cách);
-    - chữ, logo nằm **trong vùng in và lề an toàn**; không phần tử nào vượt ra ngoài **vùng in + lề tràn**;
+    - mọi ảnh, chữ, logo nằm **trong vùng in**; riêng **nền phủ kín vùng in** được cắt theo vùng in *(✅ Chốt lại 2026-12-01: bỏ lề an toàn, lề tràn)*;
     - mọi file đúng **định dạng**, **dung lượng**;
     - quy cách và sản phẩm **còn dùng được** (quy cách `Active`, sản phẩm `Approved` / `Published`) và quy cách **đã có quy cách thùng** ([01](../../warehouse/01-product-creation/README.md)) — ✅ đã chốt 2026-11-05, xem [open-questions B25](../../open-questions/README.md).
 11. **Không đạt** → hệ thống báo **lỗi cụ thể** (phần tử nào, lỗi gì, ví dụ "logo.png chỉ đạt 180 DPI ở kích thước in, cần ≥ 300"); bản thiết kế **vẫn `Draft`**, khách sửa rồi gửi lại.
@@ -162,10 +157,10 @@ Hộp trang của file `PRINT_READY` (gốc toạ độ ở góc dưới-trái v
     - **Trả lại** kèm **lý do** (bắt buộc, ≤ 2.000 ký tự) → bản thiết kế về `Draft`; khách thấy lý do ở mẫu thiết kế của tôi, sửa rồi gửi duyệt lại (preflight chạy lại).
 15. Quyết định gắn với **đúng phiên bản** đang chờ duyệt (BR-11).
 
-### 4.5. Chốt thiết kế: xuất bộ file, snapshot & SKU riêng
+### 4.5. Chốt thiết kế: chốt bộ file, snapshot & SKU riêng
 
 16. Khi Điều phối sản xuất **Duyệt**, hệ thống làm trong **cùng một bước** (BR-09):
-    - **xuất bộ file** từ bố cục và cấu hình in: `PRINT_READY` (file in PDF/X theo khuôn, kích thước thật, lề tràn), `CUSTOMER_PREVIEW` (ảnh xem trước 2D / 3D), `TECHNICAL_SPEC`, `PRODUCTION_INSTRUCTION` (sinh mặc định từ quy cách thùng) — §3;
+    - **chốt bộ file** khách đã gửi duyệt (`PRINT_READY` — file mô tả thiết kế, `CUSTOMER_PREVIEW`, `TECHNICAL_SPEC` — §4.3), **đóng dấu** file mô tả thiết kế và **sinh** `PRODUCTION_INSTRUCTION` từ quy cách thùng — §3 *(✅ Chốt lại 2026-12-01)*;
     - chốt **design snapshot**: bộ file xuất + nội dung thiết kế, tính checksum từng file và cả bộ, kiểm file lưu trữ khớp;
     - **sinh SKU thành phẩm riêng** thuộc sản phẩm và quy cách của bản thiết kế, gắn khách sở hữu và snapshot ([01 §4.8](../../warehouse/01-product-creation/README.md)); **quy cách thùng** (số cái chuẩn / thùng — cơ sở để khách đặt theo số thùng ở [14](../14-cart-and-order/README.md); kích thước, khối lượng) của SKU lấy theo quy cách, chỉnh được ở [01](../../warehouse/01-product-creation/README.md);
     - chuyển bản thiết kế → `Approved`. Bản thiết kế từ đây **không sửa được nữa** (BR-08).
@@ -178,7 +173,7 @@ SKU riêng **không hiện giá trên sàn** (sàn ẩn giá — [13](../13-cata
 ### 4.6. Dùng thiết kế đã duyệt
 
 18. Sale tra **danh sách thiết kế đã duyệt và SKU riêng** của khách (lọc theo sản phẩm hoặc SKU) và xem trước, để chọn SKU riêng vào **dòng báo giá / đơn hàng** ([14](../14-cart-and-order/README.md)).
-19. Khi đơn thiếu hàng của SKU riêng, Điều phối sản xuất lập và gửi **Đơn sản xuất** ([17](../17-order-management/README.md)) — không qua duyệt *(✅ Chốt lại 2026-11-20, 17 BR-23)*; lúc gửi hệ thống kiểm lại checksum file in; snapshot của SKU được **đính kèm** Đơn sản xuất, đơn vị sản xuất nhận bộ file chốt (`PRINT_READY`, `TECHNICAL_SPEC`, `PRODUCTION_INSTRUCTION`) và **tệp gốc của khách** (ảnh, logo bố cục đã dùng — §3) qua link tải có kiểm checksum.
+19. Khi đơn thiếu hàng của SKU riêng, Điều phối sản xuất lập và gửi **Đơn sản xuất** ([17](../17-order-management/README.md)) — không qua duyệt *(✅ Chốt lại 2026-11-20, 17 BR-23)*; lúc gửi hệ thống kiểm lại checksum file mô tả thiết kế; snapshot của SKU được **đính kèm** Đơn sản xuất, đơn vị sản xuất nhận bộ file chốt (`PRINT_READY`, `TECHNICAL_SPEC`, `PRODUCTION_INSTRUCTION`) và **tệp gốc của khách** (ảnh, logo bố cục đã dùng — §3) qua link tải có kiểm checksum; đơn vị sản xuất tự dựng bản in từ các file này.
     - **Duyệt mẫu in** ([17](../17-order-management/README.md)) — khi Đơn sản xuất bật cờ "cần duyệt mẫu in" (mặc định bật cho lần sản xuất đầu của SKU), đơn vị sản xuất in mẫu thử **theo đúng bộ file của snapshot**; khách xem ảnh / video mẫu ở mẫu thiết kế của tôi ([13](../13-catalog/README.md)) hoặc thẻ trong [chat](../16-sales-chat/README.md), rồi **Duyệt** hoặc **Yêu cầu in lại**.
     - Duyệt mẫu in **không sửa snapshot** (BR-14). Mẫu lỗi in hoặc khách muốn in lại cùng file → in lại vòng mới ở 17. Khách cần **sửa file thiết kế** → tạo bản sửa (§4.7), sinh SKU riêng mới, đổi SKU dòng đơn theo quy trình ở [17](../17-order-management/README.md).
 20. Mỗi lần gắn (báo giá, đơn, Đơn sản xuất) và mỗi lần cấp link tải, hệ thống kiểm (BR-10):
@@ -192,7 +187,7 @@ SKU riêng **không hiện giá trên sàn** (sàn ẩn giá — [13](../13-cata
     - **sao chép nội dung** (bố cục, ảnh) từ snapshot cũ;
     - ghi nguồn là snapshot cũ;
     - **thuộc cùng dự án** với bản gốc nếu dự án đó `Active` và còn chỗ; khách cũng chọn được một dự án `Active` khác của mình. Dự án của bản gốc đã đóng hoặc đã đủ bản thì khách **phải chọn** một dự án `Active` khác; chưa chọn thì hệ thống từ chối, không tạo bản sửa. Bản sửa không bao giờ đứng lẻ (BR-22, BR-23.3).
-22. Bản sửa đi lại từ §4.2. Khi bản sửa được duyệt, hệ thống xuất bộ file mới, sinh **snapshot mới và SKU riêng mới**. Snapshot và SKU cũ giữ nguyên, nên báo giá, đơn, Đơn sản xuất và tồn kho đã dùng SKU cũ không bị ảnh hưởng (BR-12).
+22. Bản sửa đi lại từ §4.2. Khi bản sửa được duyệt, hệ thống chốt bộ file mới, sinh **snapshot mới và SKU riêng mới**. Snapshot và SKU cũ giữ nguyên, nên báo giá, đơn, Đơn sản xuất và tồn kho đã dùng SKU cũ không bị ảnh hưởng (BR-12).
 
     **Nhân bản sang quy cách khác** *(✅ Đã chốt 2026-11-25)* — từ một bản thiết kế của mình (trừ bản đã xoá), khách bấm **"Nhân bản"** và chọn **một quy cách khác của cùng sản phẩm** (đã có khuôn in). Hệ thống tạo **bản thiết kế mới** ở `Draft`: sao chép ảnh, bố cục đã khớp vào vùng in của quy cách đích, ghi nguồn là bản gốc; bản gốc không đổi. Bản nhân bản theo **cùng quy tắc dự án như bản sửa** (bước 21): vào dự án của bản nguồn nếu `Active` và còn chỗ, không thì khách phải chọn một dự án `Active` khác (BR-23.3). Bản nhân bản đi lại từ §4.2 và được duyệt riêng.
 
@@ -229,7 +224,7 @@ Ràng buộc tương ứng ở module khác: [13](../13-catalog/README.md) BR-16
 
 > ⚠️ Giả định: mỗi dự án tối đa **20 bản thiết kế** (không tính `Archived`); dự án đã đủ thì không tạo bản mới, bản sửa hay chuyển bản vào được; dự án đã đóng (`Archived`) **không mở lại**. Xem [open-questions B42](../../open-questions/README.md).
 >
-> ⚠️ Giả định: thư viện tài nguyên tối đa **30 file** mỗi dự án; file tải vào thư viện kiểm theo ràng buộc file mặc định (định dạng PNG / JPG / SVG / PDF, ≤ 50 MB — giả định B34); khi đặt lên một bản, kiểm lại theo ràng buộc file của quy cách bản đó. Xem [open-questions B43](../../open-questions/README.md).
+> ⚠️ Giả định: thư viện tài nguyên tối đa **30 file** mỗi dự án; file tải vào thư viện kiểm theo ràng buộc file mặc định (định dạng PNG / JPEG / WEBP, ≤ 50 MB — giả định B34); khi đặt lên một bản, kiểm lại theo ràng buộc file của quy cách bản đó. Xem [open-questions B43](../../open-questions/README.md).
 
 ### 4.10. Gửi duyệt cả bộ (lượt duyệt dự án)
 
@@ -243,7 +238,7 @@ Ràng buộc tương ứng ở module khác: [13](../13-catalog/README.md) BR-16
 
     Dự án chỉ có **một** bản `Draft` thì khách gửi duyệt lẻ (§4.3), có thể kèm yêu cầu báo giá (§4.8) — BR-23.7.
 32. Điều phối sản xuất mở lượt duyệt, xem các bản **cạnh nhau**. Với từng bản, kiểm như §4.4; với cả bộ, kiểm thêm **sự đồng bộ** (logo, màu, chữ giữa các bản). Điều phối sản xuất **quyết định từng bản** (BR-20):
-    - **Duyệt** → §4.5 cho bản đó (xuất bộ file, snapshot, SKU riêng);
+    - **Duyệt** → §4.5 cho bản đó (chốt bộ file, snapshot, SKU riêng);
     - **Trả lại** kèm lý do → bản đó về `Draft`;
     - **"Duyệt tất cả"** → hệ thống duyệt **lần lượt** từng bản còn chờ; bản nào không duyệt được (BR-09) thì ở lại `Pending Review`, các bản khác vẫn được duyệt.
 33. Bản bị trả lại: khách sửa rồi gửi duyệt lại — **gửi lẻ** (§4.3) hoặc trong **lượt duyệt dự án mới**. Lượt duyệt **tự đóng** khi mọi bản trong lượt đã có quyết định (duyệt hoặc trả lại).
@@ -276,7 +271,7 @@ Ràng buộc tương ứng ở module khác: [13](../13-catalog/README.md) BR-16
 | Trạng thái | Ý nghĩa | Chuyển tiếp cho phép | Ai thực hiện |
 |------------|---------|----------------------|--------------|
 | `Draft` | Khách đang thiết kế: tải ảnh, đặt bố cục, xem trước, lưu; sửa tự do | → `Pending Review` (gửi duyệt lẻ hoặc **gửi duyệt cả bộ** từ dự án, **preflight đạt**); → `Archived` (khách xoá bản nháp) | Chủ sở hữu; Hệ thống (preflight) |
-| `Pending Review` | Đã qua preflight, chờ Điều phối sản xuất duyệt kỹ thuật và kiểm duyệt nội dung; khoá sửa | → `Approved` (Duyệt — xuất bộ file, chốt snapshot, sinh SKU riêng); → `Draft` (Trả lại, kèm lý do) | Điều phối sản xuất; Hệ thống (xuất file, snapshot, SKU) |
+| `Pending Review` | Đã qua preflight, chờ Điều phối sản xuất duyệt kỹ thuật và kiểm duyệt nội dung; khoá sửa | → `Approved` (Duyệt — chốt bộ file, snapshot, sinh SKU riêng); → `Draft` (Trả lại, kèm lý do) | Điều phối sản xuất; Hệ thống (chốt bộ file, snapshot, SKU) |
 | `Approved` | Đã duyệt; bộ file, snapshot và SKU riêng đã sinh; bất biến | *(cuối)* — đổi nội dung = tạo bản sửa (bản thiết kế mới); yêu cầu báo giá được | Chủ sở hữu (tạo bản sửa, yêu cầu báo giá) |
 | `Archived` | Bản nháp khách đã xoá; không còn hiện ở mẫu thiết kế của tôi; giữ lịch sử | *(cuối)* | Chủ sở hữu |
 
@@ -287,7 +282,7 @@ stateDiagram-v2
     Draft --> Draft: Lưu / preflight không đạt
     Draft --> PendingReview: Gửi duyệt lẻ hoặc cả bộ, preflight đạt
     PendingReview --> Draft: Điều phối sản xuất trả lại, có lý do
-    PendingReview --> Approved: Duyệt, xuất file PDF/X, chốt snapshot, sinh SKU riêng
+    PendingReview --> Approved: Duyệt, chốt bộ file và snapshot, sinh SKU riêng
     Draft --> Archived: Khách xoá bản nháp
     Approved --> [*]
     Archived --> [*]
@@ -351,16 +346,16 @@ Lịch sử của dự án (BR-13):
 ### Business rules
 
 - **BR-01:** Mỗi bản thiết kế thuộc **đúng một khách**, **một sản phẩm `CUSTOMIZABLE`** và **một quy cách**. Chủ sở hữu là tài khoản khách hàng đang hoạt động **của chính khách đó** (mỗi khách một tài khoản đăng nhập) và là **người tạo duy nhất**; nhân viên không tạo, không sửa bản thiết kế của khách.
-- **BR-02:** Chỉ bắt đầu thiết kế được trên quy cách `Active` của sản phẩm `Approved` / `Published` **đã có khuôn in** (khuôn 2D + vùng in — [01 §4.10](../../warehouse/01-product-creation/README.md)).
+- **BR-02:** Chỉ bắt đầu thiết kế được trên quy cách `Active` của sản phẩm `Approved` / `Published` **đã có cấu hình in** (model 3D + kích thước — [01 §4.10](../../warehouse/01-product-creation/README.md)).
 - **BR-03:** **Phạm vi nhìn thấy.** Bản `Draft` chỉ chủ sở hữu thấy. Bản `Pending Review` thêm Điều phối sản xuất (hàng chờ duyệt) và nhân viên xem qua **yêu cầu báo giá đang mở** gắn bản đó — Sale, Quản lý kinh doanh (chỉ xem) *(✅ Chốt lại 2026-11-20: Quản lý kinh doanh không còn thấy hàng chờ duyệt, chỉ còn đường yêu cầu báo giá)*. Thiết kế **đã duyệt** và SKU riêng thì Sale, Quản lý kinh doanh và Điều phối sản xuất tra được theo khách (để báo giá, lập đơn, lập Đơn sản xuất). Khách chỉ thấy thiết kế và SKU của chính mình; với người khác coi như không tồn tại.
 
   > ⚠️ Giả định: nhân viên **không xem** bản `Draft` của khách (khách cần hỗ trợ thì gửi ảnh chụp / mô tả qua chat). Xem [open-questions B38](../../open-questions/README.md).
 - **BR-04:** File tải lên phải đúng **định dạng**, **dung lượng** theo ràng buộc file của quy cách và qua **quét mã độc**; sai thì từ chối ngay, không lưu. Chỉ bản `Draft` nhận file và sửa bố cục.
-- **BR-05:** **Preflight bắt buộc** trước `Pending Review`: có phần tử; độ phân giải tối thiểu ở kích thước in thật; chữ / logo trong vùng in và lề an toàn, không vượt vùng in + lề tràn; định dạng, dung lượng; quy cách / sản phẩm còn dùng được và **quy cách đã có quy cách thùng** (✅ đã chốt 2026-11-05 — [open-questions B25](../../open-questions/README.md)). Không đạt thì báo lỗi cụ thể và bản thiết kế ở lại `Draft`.
+- **BR-05:** **Preflight bắt buộc** trước `Pending Review`: có phần tử; độ phân giải tối thiểu ở kích thước in thật; mọi ảnh, chữ, logo **nằm trong vùng in** (nền phủ kín vùng in được cắt theo vùng in — *✅ Chốt lại 2026-12-01: bỏ lề an toàn, lề tràn*); định dạng, dung lượng; quy cách / sản phẩm còn dùng được và **quy cách đã có quy cách thùng** (✅ đã chốt 2026-11-05 — [open-questions B25](../../open-questions/README.md)). Không đạt thì báo lỗi cụ thể và bản thiết kế ở lại `Draft`.
 - **BR-06:** **Preflight không thay cho duyệt người.** Chỉ Điều phối sản xuất đang hoạt động (quyền **Duyệt kỹ thuật thiết kế**, mặc định gán Điều phối sản xuất — *✅ Chốt lại 2026-11-20; trước đây Quản lý kinh doanh*) được Duyệt / Trả lại; mỗi lần duyệt gồm **duyệt kỹ thuật** và **kiểm duyệt nội dung**. Trả lại bắt buộc lý do.
 - **BR-07:** Bản `Pending Review` **khoá sửa**: không nhận file, không đổi bố cục, không xoá. Muốn sửa thì chờ kết quả duyệt.
 - **BR-08:** **Snapshot bất biến từ lúc duyệt.** Snapshot gồm bộ file xuất, nội dung thiết kế, checksum SHA-256 của từng file và của cả bộ. Bản `Approved` không nhận file, không sửa bố cục, không xoá.
-- **BR-09:** **Duyệt = xuất bộ file + snapshot + SKU riêng, trong cùng một bước.** Không xuất được bộ file hoặc không sinh được SKU riêng (ví dụ trùng mã, sản phẩm / quy cách đã ngừng) thì việc duyệt bị từ chối, bản thiết kế ở lại `Pending Review`.
+- **BR-09:** **Duyệt = chốt bộ file (đóng dấu file mô tả thiết kế, sinh hướng dẫn sản xuất) + snapshot + SKU riêng, trong cùng một bước.** Bộ file không còn khớp bố cục / cấu hình in, không chốt được bộ file hoặc không sinh được SKU riêng (ví dụ trùng mã, sản phẩm / quy cách đã ngừng) thì việc duyệt bị từ chối, bản thiết kế ở lại `Pending Review`.
 - **BR-10:** **Toàn vẹn thiết kế.**
   - SKU riêng chỉ được báo giá, đặt và đưa vào Đơn sản xuất cho **đúng khách sở hữu**.
   - Ở mọi lần dùng (gắn báo giá / đơn / Đơn sản xuất, tải file), file lưu trữ phải khớp checksum đã chốt.
@@ -399,17 +394,17 @@ Lịch sử của dự án (BR-13):
 
 | Tình huống | Hướng xử lý |
 |------------|-------------|
-| Quy cách chưa có khuôn in (khuôn 2D + vùng in) | Không có nút "Thiết kế"; khách liên hệ Sale qua chat, Quản lý kinh doanh khai báo cấu hình in ở [01 §4.10](../../warehouse/01-product-creation/README.md). |
-| Quy cách có khuôn nhưng chưa có model 3D | Khách chỉ xem trước 2D, vẫn thiết kế và gửi duyệt được (⚠️ giả định §4.2). |
+| Quy cách chưa có cấu hình in (model 3D + kích thước) | Không có nút "Thiết kế"; khách liên hệ Sale qua chat, Quản lý kinh doanh khai báo cấu hình in ở [01 §4.10](../../warehouse/01-product-creation/README.md). |
 | Thiết bị của khách không dựng được 3D | Hiện ảnh tĩnh dự phòng (⚠️ giả định §4.2). |
 | Ảnh khách tải lên độ phân giải thấp | Lưu nháp được; khi gửi duyệt preflight báo lỗi phần tử đó (DPI thực tế ở kích thước in so với ngưỡng); bản thiết kế ở lại `Draft`. |
-| Logo / chữ lấn ra ngoài lề an toàn | Preflight không đạt, chỉ rõ phần tử; khách kéo vào trong rồi gửi lại. |
+| Logo / chữ lấn ra ngoài vùng in | Preflight không đạt, chỉ rõ phần tử; khách kéo vào trong rồi gửi lại. |
 | Quy cách chưa có quy cách thùng khi khách gửi duyệt | Preflight không đạt (BR-05); khách liên hệ Sale, Quản lý kho khai báo quy cách thùng ([01](../../warehouse/01-product-creation/README.md)). |
 | Điều phối sản xuất trả lại (vi phạm bản quyền, chữ quá nhỏ…) | Về `Draft` kèm lý do; khách sửa, gửi duyệt lại (preflight chạy lại). |
 | Khách muốn sửa khi bản đang `Pending Review` | Không sửa được (BR-07); chờ kết quả duyệt, hoặc tạo bản thiết kế mới. |
 | Hai người cùng thao tác trên một bản thiết kế (khách mở hai tab; hai Điều phối sản xuất cùng duyệt) | Người sau bị từ chối vì phiên bản đã đổi (BR-11); tải lại rồi làm tiếp. |
 | Quy cách / sản phẩm bị khoá hoặc ngừng khi bản đang `Pending Review` | Không sinh được SKU riêng → duyệt bị từ chối (BR-09); Điều phối sản xuất trả lại kèm lý do, khách chọn quy cách khác bằng bản thiết kế mới. |
-| Xuất bộ file PDF/X lỗi khi duyệt | Duyệt bị từ chối, bản thiết kế ở lại `Pending Review` (BR-09); Điều phối sản xuất duyệt lại sau. |
+| Không chốt được bộ file khi duyệt (đóng dấu, sinh hướng dẫn sản xuất lỗi) | Duyệt bị từ chối, bản thiết kế ở lại `Pending Review` (BR-09); Điều phối sản xuất duyệt lại sau. |
+| Quản lý kinh doanh sửa cấu hình in sau khi khách gửi duyệt | Bộ file không còn khớp cấu hình in → không duyệt được (BR-09); Điều phối sản xuất trả lại kèm lý do, khách xuất lại bộ file và gửi duyệt lại. |
 | Khách đã đạt số bản nháp tối đa | Không tạo bản mới; khách xoá bớt bản nháp (⚠️ giả định §4.1). |
 | "Gửi duyệt và yêu cầu báo giá" nhưng bản bị trả lại | Thẻ yêu cầu báo giá vẫn ở chat; Sale chờ tới khi bản đó được gửi lại và duyệt mới lập báo giá (BR-15). ⚠️ Giả định — xem [open-questions B40](../../open-questions/README.md). |
 | Khách muốn đổi thiết kế sau khi đã duyệt | Tạo bản sửa từ snapshot (§4.7) → gửi duyệt → duyệt → SKU riêng mới. |
@@ -448,11 +443,11 @@ Lịch sử của dự án (BR-13):
 
 | Module | Quan hệ |
 |--------|---------|
-| [01 · Product Creation](../../warehouse/01-product-creation/README.md) | Sản phẩm `CUSTOMIZABLE`, quy cách và **cấu hình in** của quy cách (khuôn 2D, vùng in, lề, model 3D, ràng buộc file — §4.10) mà khách thiết kế trên đó; quy cách thùng là điều kiện preflight; SKU thành phẩm riêng của khách được sinh vào sản phẩm khi bản thiết kế được duyệt (§4.8) |
+| [01 · Product Creation](../../warehouse/01-product-creation/README.md) | Sản phẩm `CUSTOMIZABLE`, quy cách và **cấu hình in** của quy cách (model 3D, kích thước, khuôn 2D, vùng in, ràng buộc file — §4.10) mà khách thiết kế trên đó; quy cách thùng là điều kiện preflight; SKU thành phẩm riêng của khách được sinh vào sản phẩm khi bản thiết kế được duyệt (§4.8) |
 | [13 · Catalog](../13-catalog/README.md) | Nút **"Thiết kế"** trên quy cách có khuôn in; **mẫu thiết kế của tôi** — tạo, sửa, xem lại, gửi duyệt, xoá bản nháp, tạo bản sửa, yêu cầu báo giá; **dự án thiết kế** (mọi bản thiết kế thuộc một dự án; thư viện tài nguyên, chuyển bản, gửi duyệt cả bộ kèm yêu cầu báo giá, yêu cầu báo giá cả dự án); SKU riêng, tình trạng còn hàng và **mẫu in chờ duyệt** |
 | [14 · Báo giá, Đơn hàng & Hợp đồng](../14-cart-and-order/README.md) | Sale lập báo giá từ yêu cầu báo giá (số thùng gợi ý, ngày giao khách yêu cầu) — **một báo giá nhiều dòng** khi yêu cầu cả dự án, lập khi mọi dòng đã `Approved` (BR-25); dòng báo giá / đơn / hợp đồng dùng SKU riêng mang snapshot; hệ thống kiểm khách và checksum khi gắn |
 | [16 · Sales Chat](../16-sales-chat/README.md) | Hội thoại gắn ngữ cảnh bản thiết kế / SKU riêng (hoặc dự án) kèm **thẻ yêu cầu báo giá** (nhiều dòng khi yêu cầu cả dự án, mỗi dòng có trạng thái, "đã duyệt x/y"); thông báo Sale yêu cầu **đủ điều kiện báo giá**; thẻ duyệt mẫu in |
-| [17 · Order Management](../17-order-management/README.md) | Đơn sản xuất đính kèm snapshot (file in PDF/X) của SKU riêng gửi đơn vị sản xuất; **duyệt mẫu in** theo snapshot (khách cần sửa file → quay về 12 tạo bản sửa, SKU mới); đổi SKU của đơn đã chốt theo quy trình thay đổi đơn |
+| [17 · Order Management](../17-order-management/README.md) | Đơn sản xuất đính kèm snapshot (file mô tả thiết kế) của SKU riêng gửi đơn vị sản xuất, đơn vị sản xuất tự dựng bản in; **duyệt mẫu in** theo snapshot (khách cần sửa file → quay về 12 tạo bản sửa, SKU mới); đổi SKU của đơn đã chốt theo quy trình thay đổi đơn |
 | [18 · Customer Information](../18-customer-information/README.md) | Chủ sở hữu là tài khoản đăng nhập của khách; thiết kế và SKU riêng gắn theo khách |
 | [03 · Receipt](../../warehouse/03-receipt/README.md) | Nhập kho thành phẩm theo SKU riêng khi đơn vị sản xuất giao hàng |
 | [20 · Inventory Control](../../warehouse/20-inventory-control/README.md) | Tồn và ATP của SKU riêng (chỉ dành cho khách sở hữu) |

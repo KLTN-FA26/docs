@@ -18,7 +18,7 @@ Tất cả sơ đồ vẽ bằng **Mermaid**. Trên GitHub/GitLab và hầu hế
 > - **Hàng hoàn** (RTO, hàng khách trả) nhập lại qua **phiếu nhập loại Hàng hoàn** vào khu `QUARANTINE` ([03](../warehouse/03-receipt/README.md)).
 > - **Không còn khu kiểm thùng riêng:** kiểm thùng & dán nhãn giao hàng làm tại **khu xuất hàng (`DISPATCH`)** — thùng lấy xong đưa thẳng về đây, kiểm, dán nhãn tại chỗ, gom shipment, chờ xe. Đích lấy hàng là `DISPATCH` (mặc định) hoặc `STAGING` ([06](../warehouse/06-warehouse-map-slotting/README.md) BR-22, [07](../warehouse/07-picking/README.md)).
 >
-> **Đã chốt 2026-11-05 (khách tự thiết kế):** **chỉ khách tự thiết kế** trên app — trên **khuôn 2D** của quy cách (cấu hình in do Quản lý kinh doanh khai báo — [01](../warehouse/01-product-creation/README.md) §4.10), có **xem trước 3D**; bỏ luồng khách đưa mẫu cho Sale, nhân viên thiết kế hộ *(✅ Chốt lại 2026-11-30: bỏ việc Sale thiết kế hộ khách - chỉ khách tự thiết kế (thay phần tương ứng của quyết định 2026-11-29))*. Gửi duyệt → hệ thống **preflight** → **Quản lý kinh doanh** *(✅ Chốt lại 2026-11-20: nay Điều phối sản xuất)* duyệt kỹ thuật & kiểm duyệt nội dung → hệ thống **xuất file in PDF/X**, chốt snapshot, sinh SKU riêng. Vòng đời bản thiết kế `Draft` / `Pending Review` / `Approved` / `Archived`. Đặt hàng từ bản thiết kế = **yêu cầu báo giá** gửi Sale ([12](../ecommerce/12-product-design/README.md), §3.1).
+> **Đã chốt 2026-11-05 (khách tự thiết kế):** **chỉ khách tự thiết kế** trên app — trên **khuôn 2D** của quy cách (cấu hình in do Quản lý kinh doanh khai báo — [01](../warehouse/01-product-creation/README.md) §4.10), có **xem trước 3D**; bỏ luồng khách đưa mẫu cho Sale, nhân viên thiết kế hộ *(✅ Chốt lại 2026-11-30: bỏ việc Sale thiết kế hộ khách - chỉ khách tự thiết kế (thay phần tương ứng của quyết định 2026-11-29))*. Gửi duyệt → hệ thống **preflight** → **Quản lý kinh doanh** *(✅ Chốt lại 2026-11-20: nay Điều phối sản xuất)* duyệt kỹ thuật & kiểm duyệt nội dung → hệ thống **xuất file in PDF/X** *(✅ Chốt lại 2026-12-01: nay chốt **file mô tả thiết kế** do trình thiết kế xuất khi gửi duyệt; đơn vị sản xuất tự dựng bản in)*, chốt snapshot, sinh SKU riêng. Vòng đời bản thiết kế `Draft` / `Pending Review` / `Approved` / `Archived`. Đặt hàng từ bản thiết kế = **yêu cầu báo giá** gửi Sale ([12](../ecommerce/12-product-design/README.md), §3.1).
 >
 > **✅ Đã chốt 2026-11-05 (giao hàng):** **bỏ gửi kiện qua hãng** — **mọi đơn giao nguyên chuyến**, đi qua kế hoạch xếp hàng 3D; bỏ bước Sale chọn cách giao. Mỗi xe / chuyến có **mã chuyến nội bộ** (gửi hãng khi đặt xe) và **mã vận đơn** của hãng — từ **webhook** của hãng, **nhập hàng loạt từ file** hoặc **nhập tay**; **bắt buộc có mã vận đơn trước khi ký bàn giao**. Hãng có webhook thì **mốc hành trình** và kết quả giao tự cập nhật; không có webhook / sự kiện chưa về thì **Quản lý kho ghi tay**; hãng báo sai thì Quản lý kho sửa tay kèm lý do ([09](../warehouse/09-shipping/README.md) §4.1, §4.4, §4.5). Hệ thống không chủ động gọi API hãng (phạm vi sau).
 >
@@ -538,13 +538,13 @@ Chi tiết: [12 · Thiết kế của khách](../ecommerce/12-product-design/REA
 flowchart TD
     ENTRY(["Khách sỉ xem sản phẩm, quy cách trên sàn — sàn không hiện giá<br/>chat với Sale"]) --> PATH{"Hàng in theo<br/>mẫu mới?"}
     PATH -->|Có| DESIGN["Khách bấm Thiết kế trên quy cách đã có khuôn in (13)<br/>tải ảnh / logo, đặt lên khuôn 2D, thêm chữ, xem trước 3D<br/>lưu — bản thiết kế Draft trong một dự án thiết kế (12)<br/>dùng logo từ thư viện dự án"]
-    DESIGN --> SUBMIT["Khách bấm Gửi duyệt, Gửi duyệt và yêu cầu báo giá<br/>hoặc Gửi duyệt cả bộ từ dự án — từ 2 bản, tất cả hoặc không<br/>có thể kèm yêu cầu báo giá dự án"]
-    SUBMIT --> PREFLIGHT{"Hệ thống preflight từng bản<br/>độ phân giải ở kích thước in, vùng in / lề an toàn<br/>định dạng, dung lượng, quy cách đã có quy cách thùng"}
+    DESIGN --> SUBMIT["Khách bấm Gửi duyệt, Gửi duyệt và yêu cầu báo giá<br/>hoặc Gửi duyệt cả bộ từ dự án — từ 2 bản, tất cả hoặc không<br/>có thể kèm yêu cầu báo giá dự án<br/>trình thiết kế xuất bộ file mô tả từ bố cục"]
+    SUBMIT --> PREFLIGHT{"Hệ thống preflight từng bản<br/>độ phân giải ở kích thước in, phần tử nằm trong vùng in<br/>định dạng, dung lượng, quy cách đã có quy cách thùng"}
     PREFLIGHT -->|"Không đạt: báo lỗi cụ thể, vẫn Draft"| DESIGN
     PREFLIGHT -->|Đạt| PENDING["Bản thiết kế: Pending Review — khoá sửa"]
     PENDING --> REVIEW{"Điều phối sản xuất duyệt kỹ thuật<br/>và kiểm duyệt nội dung<br/>lượt duyệt dự án: xem cả bộ, quyết định từng bản"}
     REVIEW -->|"Trả lại, kèm lý do: về Draft"| DESIGN
-    REVIEW -->|Duyệt| SNAP["Hệ thống xuất bộ file: file in PDF/X, xem trước 2D / 3D, đặc tả<br/>chốt design snapshot bất biến, checksum<br/>sinh SKU thành phẩm riêng của khách, quy cách thùng theo quy cách — Approved"]
+    REVIEW -->|Duyệt| SNAP["Hệ thống chốt bộ file: file mô tả thiết kế, xem trước 2D / 3D, đặc tả<br/>chốt design snapshot bất biến, checksum<br/>sinh SKU thành phẩm riêng của khách, quy cách thùng theo quy cách — Approved"]
     SNAP --> RFQ["Khách bấm Yêu cầu báo giá: số thùng, ngày giao mong muốn<br/>hoặc Yêu cầu báo giá cả dự án: bản chờ duyệt / bị trả lại / Approved, số thùng từng bản, một ngày giao chung<br/>Sale được báo khi mọi dòng Approved<br/>mở chat với Sale kèm thẻ yêu cầu báo giá — nhiều dòng khi cả dự án (16)"]
     PENDING -.->|"Đã gửi kèm yêu cầu báo giá:<br/>Sale nhận ngay, chỉ lập báo giá khi Approved"| RFQ
     PATH -->|"Không — SKU riêng của khách đã có"| QUOTE
@@ -607,13 +607,13 @@ stateDiagram-v2
     Draft --> Draft: Lưu / preflight không đạt
     Draft --> PendingReview: Gửi duyệt lẻ hoặc cả bộ, preflight đạt
     PendingReview --> Draft: Điều phối sản xuất trả lại, có lý do
-    PendingReview --> Approved: Duyệt, xuất file PDF/X, chốt snapshot, sinh SKU riêng
+    PendingReview --> Approved: Duyệt, chốt bộ file và snapshot, sinh SKU riêng
     Draft --> Archived: Khách xoá bản nháp
     Approved --> [*]
     Archived --> [*]
 ```
 
-> ⚠️ Giả định: thẻ yêu cầu báo giá gửi kèm lúc gửi duyệt vẫn mở khi bản bị trả lại, đi tiếp theo bản đó; bản `Archived` thì thẻ đóng ([open-questions B40](../open-questions/README.md)). Ràng buộc file mặc định, chuẩn PDF/X-4, thiếu model 3D: [open-questions B34–B36](../open-questions/README.md).
+> ⚠️ Giả định: thẻ yêu cầu báo giá gửi kèm lúc gửi duyệt vẫn mở khi bản bị trả lại, đi tiếp theo bản đó; bản `Archived` thì thẻ đóng ([open-questions B40](../open-questions/README.md)). Ràng buộc file mặc định, file mô tả thay file in PDF/X, model 3D bắt buộc: [open-questions B34–B36](../open-questions/README.md).
 
 **Dự án thiết kế (Design Project)** *(✅ Đã chốt 2026-11-06 — [open-questions B41](../open-questions/README.md))* — gom nhiều bản thiết kế của một bộ nhận diện; mọi bản thuộc đúng một dự án (✅ chốt lại 2026-11-25 — [12](../ecommerce/12-product-design/README.md) BR-23); không thêm trạng thái cho bản thiết kế. Vòng đời dự án: `Active` → `Archived` (khách đóng khi không còn bản `Pending Review`; không mở lại — ⚠️ giả định B42). Chi tiết [12](../ecommerce/12-product-design/README.md) §4.9–§4.11, §5.4.
 
