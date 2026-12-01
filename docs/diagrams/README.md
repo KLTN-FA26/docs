@@ -278,8 +278,12 @@ flowchart TD
     PACKED --> PAY_WARN["Cảnh báo nếu đợt BEFORE_DELIVERY chưa thu<br/>không chặn kiểm thùng"]
     PART --> PAY_WARN
 
-    PAY_WARN --> FTL["Giao nguyên chuyến — mọi đơn<br/>Load Planning 3D theo quy cách thùng — kế hoạch Confirmed<br/>mỗi xe một chuyến, sinh mã chuyến nội bộ"]
-    FTL --> BOOK["Đặt xe với hãng ngoài hệ thống, gửi hãng mã chuyến nội bộ<br/>ghi nhận đặt xe — chuyến Vehicle Booked"]
+    PAY_WARN --> FTL["Giao nguyên chuyến — mọi đơn<br/>Load Planning 3D theo quy cách thùng — kế hoạch Confirmed<br/>tắt ghép đơn: một kế hoạch một khách, một địa chỉ<br/>mỗi xe một chuyến, sinh mã chuyến nội bộ"]
+    FTL --> PRICE{"Giá đặt xe chưa VAT ≥ ngân sách chuyến × (1 + ngưỡng)?<br/>hãng API: giá hãng ước tính lúc đặt<br/>hãng khác: Dispatch Staff nhập giá"}
+    PRICE -->|"Có — chặn đặt xe"| OVERRUN["Gửi yêu cầu duyệt kèm ghi chú<br/>Quản lý kinh doanh duyệt / từ chối, khác người gửi"]
+    OVERRUN -->|"Từ chối: hãng khác / giá thấp hơn / xin lại"| PRICE
+    OVERRUN -->|Duyệt| BOOK
+    PRICE -->|"Không / chuyến không có ngân sách"| BOOK["Đặt xe với hãng ngoài hệ thống, gửi hãng mã chuyến nội bộ<br/>ghi nhận đặt xe, lưu giá đặt — chuyến Vehicle Booked"]
     BOOK --> LOADING["Bắt đầu xếp — chuyến Loading<br/>quét LPN theo sơ đồ từng xe"]
     LOADING --> WAYBILL{"Chuyến đã có mã vận đơn?"}
     WAYBILL -->|"Chưa — chặn ký bàn giao"| WB_IN["Điền mã vận đơn, biển số, tài xế:<br/>webhook của hãng / nhập hàng loạt từ file / nhập tay<br/>hãng tích hợp API: mã đơn có từ lúc hệ thống tạo đơn khi đặt xe"]
@@ -370,6 +374,7 @@ sequenceDiagram
         PAY-->>CHECKER: Cảnh báo số tiền (không chặn kiểm thùng)
     end
     DISP->>SHIP: Load Planning 3D → kế hoạch Confirmed, mỗi xe một chuyến (mã chuyến nội bộ)
+    Note over DISP,SHIP: Mỗi lần đặt xe: lưu giá đặt chưa VAT, so với ngân sách chuyến<br/>vượt từ ngưỡng thì chờ Quản lý kinh doanh duyệt (09 BR-32, BR-33)
     alt Hãng tích hợp API đặt xe
         DISP->>SHIP: Ghi nhận đặt xe: giờ hẹn lấy, thứ tự điểm giao
         SHIP->>CARRIER: Tạo đơn ở hãng — điểm 0 kho xuất, mỗi shipment một điểm giao
@@ -510,7 +515,7 @@ stateDiagram-v2
 
 ### 2.5. Vòng đời kế hoạch chuyến xe (Load Plan — giao nguyên chuyến)
 
-Chi tiết: [09 · Shipping §4.2, §5.3](../warehouse/09-shipping/README.md#42-giao-nguyên-chuyến--lập-kế-hoạch-xếp-hàng-3d-load-planning). Dùng cho **mọi đơn** — mọi đơn giao nguyên chuyến, không còn gửi kiện qua hãng *(✅ Đã chốt 2026-11-05)*: kế hoạch chứa nguyên shipment `Ready to Dispatch` đã kiểm thùng, thuộc **một kho** (kho xuất của các đơn); một kế hoạch / một xe chở được nhiều đơn. **Kiện là thùng LPN**, kích thước / khối lượng theo quy cách thùng của SKU ([09](../warehouse/09-shipping/README.md) BR-17). Khi chốt, mỗi xe là một chuyến bàn giao có **mã chuyến nội bộ** (`Planned` → `Vehicle Booked` → `Loading` → `Dispatched` — [09](../warehouse/09-shipping/README.md) §5.2); chuyến phải có **mã vận đơn** (webhook / file / nhập tay) trước khi ký bàn giao ([09](../warehouse/09-shipping/README.md) BR-23). Kế hoạch không có nhánh gỡ kiện vì huỷ đơn — đơn đã có thùng dán nhãn thì không huỷ được; bỏ kiện khỏi kế hoạch (thùng hư hỏng, đơn chưa thu đợt `BEFORE_DELIVERY`) thì mở lại về `Planned` khi chưa xe nào bắt đầu xếp. Đã có xe bắt đầu xếp thì chỉ **huỷ có kiểm soát** (cả kế hoạch hoặc một xe) hoặc **bỏ xe `Planned` khỏi kế hoạch** khi mọi xe khác đã rời kho ([09](../warehouse/09-shipping/README.md) BR-14) *(Quyết định 02/11/2026)*. Huỷ có kiểm soát một xe đang xếp: chuyến `Planned` mới của xe dùng cùng sơ đồ, **trừ khi có kiện bị gỡ khỏi xe** — kiện đó bị loại khỏi kế hoạch (lý do `REMOVED_FROM_VEHICLE`, trả về khu `DISPATCH` chờ kế hoạch khác) và chuyến mới dùng **sơ đồ tính lại cho các kiện còn lại**; xe không còn kiện nào thì bị huỷ, không sinh chuyến mới *(✅ Đã chốt 2026-11-05)*.
+Chi tiết: [09 · Shipping §4.2, §5.3](../warehouse/09-shipping/README.md#42-giao-nguyên-chuyến--lập-kế-hoạch-xếp-hàng-3d-load-planning). Dùng cho **mọi đơn** — mọi đơn giao nguyên chuyến, không còn gửi kiện qua hãng *(✅ Đã chốt 2026-11-05)*: kế hoạch chứa nguyên shipment `Ready to Dispatch` đã kiểm thùng, thuộc **một kho** (kho xuất của các đơn); một kế hoạch / một xe chở được nhiều đơn — *(✅ Chốt lại 2026-12-01)* khi tắt **ghép đơn trên xe** (mặc định) thì chỉ đơn của cùng khách tới cùng địa chỉ ([09](../warehouse/09-shipping/README.md) BR-34). Đặt xe lưu **giá đặt**, so với **ngân sách chuyến**; vượt từ ngưỡng thì chờ Quản lý kinh doanh duyệt ([09](../warehouse/09-shipping/README.md) BR-32, BR-33, §5.4). **Kiện là thùng LPN**, kích thước / khối lượng theo quy cách thùng của SKU ([09](../warehouse/09-shipping/README.md) BR-17). Khi chốt, mỗi xe là một chuyến bàn giao có **mã chuyến nội bộ** (`Planned` → `Vehicle Booked` → `Loading` → `Dispatched` — [09](../warehouse/09-shipping/README.md) §5.2); chuyến phải có **mã vận đơn** (webhook / file / nhập tay) trước khi ký bàn giao ([09](../warehouse/09-shipping/README.md) BR-23). Kế hoạch không có nhánh gỡ kiện vì huỷ đơn — đơn đã có thùng dán nhãn thì không huỷ được; bỏ kiện khỏi kế hoạch (thùng hư hỏng, đơn chưa thu đợt `BEFORE_DELIVERY`) thì mở lại về `Planned` khi chưa xe nào bắt đầu xếp. Đã có xe bắt đầu xếp thì chỉ **huỷ có kiểm soát** (cả kế hoạch hoặc một xe) hoặc **bỏ xe `Planned` khỏi kế hoạch** khi mọi xe khác đã rời kho ([09](../warehouse/09-shipping/README.md) BR-14) *(Quyết định 02/11/2026)*. Huỷ có kiểm soát một xe đang xếp: chuyến `Planned` mới của xe dùng cùng sơ đồ, **trừ khi có kiện bị gỡ khỏi xe** — kiện đó bị loại khỏi kế hoạch (lý do `REMOVED_FROM_VEHICLE`, trả về khu `DISPATCH` chờ kế hoạch khác) và chuyến mới dùng **sơ đồ tính lại cho các kiện còn lại**; xe không còn kiện nào thì bị huỷ, không sinh chuyến mới *(✅ Đã chốt 2026-11-05)*.
 
 ```mermaid
 stateDiagram-v2
@@ -550,7 +555,7 @@ flowchart TD
     SNAP --> RFQ["Khách bấm Yêu cầu báo giá: số thùng, ngày giao mong muốn<br/>hoặc Yêu cầu báo giá cả dự án: bản chờ duyệt / bị trả lại / Approved, số thùng từng bản, một ngày giao chung<br/>Sale được báo khi mọi dòng Approved<br/>mở chat với Sale kèm thẻ yêu cầu báo giá — nhiều dòng khi cả dự án (16)"]
     PENDING -.->|"Đã gửi kèm yêu cầu báo giá:<br/>Sale nhận ngay, chỉ lập báo giá khi Approved"| RFQ
     PATH -->|"Không — SKU riêng của khách đã có"| QUOTE
-    RFQ --> QUOTE["Sale lập báo giá (14) — một báo giá nhiều dòng khi yêu cầu cả dự án, mọi dòng Approved<br/>số thùng khách nêu là gợi ý, ngày giao mong muốn → ngày giao khách yêu cầu<br/>số thùng từng dòng, đơn giá / cái do Sale nhập — điền sẵn từ bảng giá riêng nội bộ, không có thì giá chuẩn của quy cách<br/>bậc giá và MOQ theo số thùng, hiệu lực<br/>SKU sản xuất lần đầu: thêm dòng phí khuôn / bản in"]
+    RFQ --> QUOTE["Sale lập báo giá (14) — một báo giá nhiều dòng khi yêu cầu cả dự án, mọi dòng Approved<br/>số thùng khách nêu là gợi ý, ngày giao mong muốn → ngày giao khách yêu cầu<br/>số thùng từng dòng, đơn giá / cái do Sale nhập — điền sẵn từ bảng giá riêng nội bộ, không có thì giá chuẩn của quy cách<br/>bậc giá và MOQ theo số thùng, hiệu lực<br/>SKU sản xuất lần đầu: thêm dòng phí khuôn / bản in<br/>địa chỉ giao — chọn trong sổ hoặc thêm mới, kho dự kiến xuất, số thùng từng đợt<br/>ước tính ngân sách vận chuyển → phụ phí / thùng từng dòng, Sale sửa không cần duyệt<br/>dòng phí vận chuyển = Σ phụ phí × số thùng"]
     QUOTE --> PRICE_CHECK{"Sale bấm Gửi — hệ thống đo từng bậc so với giá tham chiếu<br/>có bậc giảm quá ngưỡng (cấu hình, mặc định 10%)<br/>hoặc không có giá tham chiếu? (14 BR-10)"}
     PRICE_CHECK -->|Không| Q_SENT["Gửi báo giá cho khách — Sent<br/>khách thấy giá trên báo giá / thẻ báo giá trong chat"]
     PRICE_CHECK -->|Có| PRICE_REVIEW["Chờ duyệt giá — vẫn Draft, khách không thấy, khoá sửa và gửi<br/>báo Quản lý kinh doanh trong ứng dụng<br/>lưu giá tham chiếu, nguồn, mức giảm từng bậc (14 BR-24)"]
@@ -561,8 +566,8 @@ flowchart TD
     Q_RESP -->|"Yêu cầu sửa"| Q_REV["Changes Requested → bản sửa mới"]
     Q_REV --> QUOTE
     Q_RESP -->|"Hết hiệu lực"| Q_EXP(["Báo giá: Expired"])
-    Q_RESP -->|"Chấp nhận, chọn số thùng ≥ MOQ"| ACCEPT["Báo giá: Accepted"]
-    ACCEPT --> ORDER["Sale tạo đơn từ báo giá<br/>chốt số thùng, số cái / thùng, đơn giá / cái, dòng phí khuôn / bản in<br/>Đơn: Draft — báo giá Converted"]
+    Q_RESP -->|"Chấp nhận, chọn số thùng ≥ MOQ"| ACCEPT["Báo giá: Accepted<br/>chốt luôn địa chỉ giao trên báo giá"]
+    ACCEPT --> ORDER["Sale tạo đơn từ báo giá<br/>chốt số thùng, số cái / thùng, đơn giá / cái, dòng phí khuôn / bản in, dòng phí vận chuyển<br/>giao tới địa chỉ trên báo giá — không lấy địa chỉ mặc định<br/>Đơn: Draft — báo giá Converted"]
 
     ORDER --> CONTRACT["Sale lập hợp đồng mua bán — Draft<br/>các bên, dòng hàng và giá, dòng phí khuôn / bản in<br/>điều khoản giao: một địa chỉ, lịch giao — các đợt giao, cửa sổ giao, số thùng từng SKU<br/>số lần in mẫu miễn phí — mặc định từ cấu hình chung<br/>lịch thanh toán: ON_SIGNING / BEFORE_DELIVERY / AFTER_DELIVERY<br/>đợt trước / sau giao gắn được một đợt giao"]
     CONTRACT --> TERMS{"Có Điều khoản khác hoặc<br/>phạt / dung sai / bảo hành khác chuẩn?"}
