@@ -174,7 +174,7 @@ Catalog là **lớp hiển thị tiêu thụ dữ liệu** từ [Product Creatio
 
    Mẫu in được in theo đúng file in đã chốt của bản thiết kế; khách muốn **sửa thiết kế** thì tự **tạo bản sửa** từ bản `Approved` ngay trong mục này và gửi duyệt ([12](../12-product-design/README.md)); duyệt xong sinh SKU riêng mới, Sale đổi SKU của dòng đơn theo [17](../17-order-management/README.md) — không làm trong bước duyệt mẫu. Cùng thao tác duyệt mẫu có trên thẻ hành động trong [chat](../16-sales-chat/README.md); làm ở một nơi thì nơi kia hiện kết quả.
 6. Từ mỗi mẫu, khách có thể **mở chat với Sale** gắn ngữ cảnh mẫu thiết kế (hỏi tư vấn, góp ý).
-7. **Dự án thiết kế** — mọi bản thiết kế luôn thuộc một **dự án** của khách ([12](../12-product-design/README.md) BR-23); trong mục này, khách tạo dự án để gom các bản của một bộ nhận diện ([12](../12-product-design/README.md) §4.9–§4.11):
+7. **Dự án thiết kế** — mọi bản thiết kế luôn thuộc một **dự án** của khách ([12](../12-product-design/README.md) BR-23); bấm "Thiết kế" mà không chọn dự án thì bản vào **dự án mặc định** "Thiết kế của tôi", hệ thống tự tạo khi chưa có (BR-23.2, *✅ Chốt lại 2026-12-01*); trong mục này, khách tạo dự án để gom các bản của một bộ nhận diện ([12](../12-product-design/README.md) §4.9–§4.11):
    - tạo bản mới ngay trong dự án, **chuyển** bản sẵn có từ dự án `Active` khác sang (trừ bản `Pending Review`, bản trong yêu cầu báo giá dự án đang mở, bản của dự án đã đóng); không có thao tác gỡ bản khỏi dự án;
    - tải logo / ảnh vào **thư viện tài nguyên** của dự án một lần, dùng lại khi thiết kế từng bản;
    - xem các bản **cạnh nhau** (ảnh xem trước, trạng thái);
