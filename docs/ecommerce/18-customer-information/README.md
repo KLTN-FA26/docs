@@ -151,6 +151,7 @@ Quản lý **hồ sơ khách sỉ (customer profile)** và dữ liệu đi kèm:
    - Địa chỉ đầu tiên của mỗi loại thành địa chỉ mặc định.
    - Mỗi loại có tối đa một địa chỉ mặc định.
    - Xoá hoặc bỏ mặc định địa chỉ mặc định → hệ thống tự chọn một địa chỉ khác cùng loại làm mặc định.
+   - *(✅ 2026-12-01)* Sale thêm **địa chỉ giao mới ngay trên báo giá** thì địa chỉ được lưu vào sổ như thêm ở đây ([14](../14-cart-and-order/README.md) BR-38); báo giá giữ **bản chụp** địa chỉ, sửa / xoá địa chỉ trong sổ sau đó không đổi báo giá. Địa chỉ mặc định **không** còn được tự lấy làm địa chỉ giao khi tạo đơn từ báo giá — đơn giao tới địa chỉ trên báo giá khách đã chấp nhận.
 9. **Bảo mật** — đổi mật khẩu, xem & thu hồi phiên đăng nhập.
 
 ### 4.3. Trạng thái khách
