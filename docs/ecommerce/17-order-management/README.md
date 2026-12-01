@@ -249,7 +249,7 @@ Order Management là **lớp điều hành** (orchestration): nó không tự l�
 
 26. Sửa có ảnh hưởng tiền → tạo khoản thu thêm / hoàn tiền tương ứng ([15](../15-payment/README.md)).
 
-    **Đổi địa chỉ giao** dùng ô gợi ý địa chỉ như sổ địa chỉ ([18](../18-customer-information/README.md) BR-13); địa chỉ mới thay cả toạ độ (BR-32).
+    **Đổi địa chỉ giao** chọn một địa chỉ **có sẵn trong sổ địa chỉ** của khách — bước này không gõ địa chỉ mới nên không có ô gợi ý địa chỉ; đơn nhận địa chỉ cùng toạ độ của mục đã chọn, nếu mục đó có (BR-32). Địa chỉ chưa có trong sổ thì thêm vào sổ địa chỉ trước ([18](../18-customer-information/README.md) §4.2 bước 8, BR-13).
 
 ### 4.8. Huỷ đơn (Cancellation)
 
@@ -612,7 +612,7 @@ Cờ **Trễ** (`DELIVERY_LATE` — §4.12) gắn thêm cho đợt chưa bàn gi
 - **BR-29:** **Giao theo lịch giao.** Hàng giữ cho đơn được tính cho đợt giao sớm nhất trước; Quản lý kho release theo đợt; shipment của một đợt **chỉ được bàn giao từ ngày bắt đầu cửa sổ giao** của đợt đó ([09](../../warehouse/09-shipping/README.md) BR-04) — release, lấy hàng, kiểm thùng làm trước được. Khách đồng ý nhận sớm thì dời cửa sổ giao (BR-28). Mọi đợt giao từ cùng kho xuất (BR-22), về cùng địa chỉ ([14](../14-cart-and-order/README.md) BR-23). Trạng thái đơn không thêm mới: giữa đợt đầu và đợt cuối đơn ở `Partially Fulfilled` (§4.5); tình trạng từng đợt là trạng thái hiển thị (§5.5).
 - **BR-30:** **Lịch sản xuất & cảnh báo trễ** *(✅ Đã chốt 2026-11-07)*. Hệ thống sinh cảnh báo `AT_RISK`, `PRODUCTION_LATE`, `PO_NEEDED`, `DELIVERY_LATE` theo §4.12 (tính lại khi dữ liệu đổi và quét mỗi đêm), báo Điều phối sản xuất, Sale và Sales Manager (`DELIVERY_LATE` báo Sale, Sales Manager và Quản lý kho của kho xuất — không báo Điều phối sản xuất); cảnh báo **không chặn** thao tác và tự đóng khi điều kiện không còn. `PO_NEEDED` dùng **thời gian sản xuất chuẩn** của danh mục đơn vị sản xuất (⚠️ mặc định 14 ngày — [open-questions B44](../../open-questions/README.md)).
 - **BR-31:** **Đơn sản xuất bù** *(✅ Đã chốt 2026-11-07)*. Thùng thuộc lô một Đơn sản xuất bị ghi giảm `DAMAGED` (đã duyệt) sau khi nhập kho → hệ thống báo Điều phối sản xuất. Điều phối sản xuất lập Đơn sản xuất **loại bù** cho **đơn bán còn thiếu do thùng lỗi**: bắt buộc tham chiếu **Đơn sản xuất gốc** và **phiếu điều chỉnh ghi giảm**; cùng đơn bán, SKU, kho nhận; số thùng ≤ số thùng đã ghi giảm và ≤ phần còn thiếu của đợt giao. Duyệt, gửi, nhập kho như Đơn sản xuất thường (BR-23). Không lập bù khi thùng lỗi là hàng dư hoặc đơn bán đã huỷ / đóng phần còn lại (§4.13). ⚠️ Cách báo và đơn giá gia công mặc định là giả định — [open-questions B45](../../open-questions/README.md).
-- **BR-32:** **Đổi địa chỉ giao thay cả toạ độ** *(✅ Đã chốt 2026-12-01)*. Đổi địa chỉ giao (§4.7, trong giới hạn của BR-16) ghi **địa chỉ mới cùng toạ độ của nó** (có khi người dùng chọn một gợi ý — [18](../18-customer-information/README.md) BR-13); toạ độ của địa chỉ cũ **không được giữ lại**. Địa chỉ mới gõ tay thì đơn không còn toạ độ. Lịch sử đổi địa chỉ giữ địa chỉ cũ như trước.
+- **BR-32:** **Đổi địa chỉ giao thay cả toạ độ** *(✅ Đã chốt 2026-12-01)*. Đổi địa chỉ giao (§4.7, trong giới hạn của BR-16) chọn một địa chỉ có sẵn trong sổ địa chỉ của khách và ghi **địa chỉ đó cùng toạ độ của nó** (mục sổ địa chỉ có toạ độ khi được lưu từ một gợi ý — [18](../18-customer-information/README.md) BR-13); toạ độ của địa chỉ cũ **không được giữ lại**. Mục sổ địa chỉ không có toạ độ (gõ tay) thì đơn không còn toạ độ. Lịch sử đổi địa chỉ giữ địa chỉ cũ như trước.
 
 ### Edge case
 
