@@ -83,7 +83,7 @@ Doanh nghiệp **không có đội xe riêng**: mọi lần giao đều do đơn
 |---------|----------|
 | **Chuyến bàn giao (Load)** — một xe của kế hoạch; **mã chuyến nội bộ**; một hãng; danh sách shipment; mã vận đơn, biển số, tài xế; trạng thái (§5.2) | Dispatch Staff, Quản lý kho |
 | **Phiếu đặt xe** — mã chuyến nội bộ, hãng, loại xe, kho xuất, sơ đồ xếp (PDF) của xe | Gửi hãng khi đặt xe |
-| **Đơn đặt xe ở hãng** *(hãng tích hợp API đặt xe)* — điểm lấy hàng (kho xuất), các điểm giao theo thứ tự (mỗi điểm một shipment: địa chỉ, người nhận, mã shipment), giờ hẹn lấy, mã dịch vụ theo loại xe; mã đơn hãng trả về | Đơn vị vận chuyển (qua API); mã đơn làm mã vận đơn của chuyến |
+| **Đơn đặt xe ở hãng** *(hãng tích hợp API đặt xe)* — điểm lấy hàng (kho xuất), các điểm giao theo thứ tự (mỗi điểm một shipment: địa chỉ, toạ độ nếu có — BR-29, người nhận, mã shipment), giờ hẹn lấy, mã dịch vụ theo loại xe; mã đơn hãng trả về | Đơn vị vận chuyển (qua API); mã đơn làm mã vận đơn của chuyến |
 | **Biên bản bàn giao (Manifest)** — danh sách kiện của chuyến; mã chuyến, mã vận đơn; người đại diện hãng, biển số, tài xế; xác nhận đã ký | Đối soát với hãng vận chuyển |
 | **Cập nhật trạng thái đơn**: `Shipped` → `Delivered` / `Delivery Failed` / `Returned` | 17 Order Management, 15 Payment (mốc giao hàng của đợt `AFTER_DELIVERY`), [21 E-invoice](../../ecommerce/21-e-invoice/README.md) (shipment `Delivered` sinh hoá đơn nháp; **thời điểm hãng báo giao thành công** là ngày lập hoá đơn — ✅ đã chốt 2026-11-06) |
 | **Thông tin vận chuyển cho khách** — tên hãng, mã vận đơn, biển số, **mốc hành trình** (đã lấy hàng, đang giao, đã giao) kèm thời điểm, theo từng xe | 17 Order Management (trang đơn ở cổng khách), thông báo "đã bàn giao vận chuyển" |
@@ -147,6 +147,7 @@ Doanh nghiệp **không có đội xe riêng**: mọi lần giao đều do đơn
    | Xác thực header & khoá API | Kiểu tích hợp API đặt xe: **khoá API** để gọi hãng (staging / production) và **thông tin xác thực hãng gửi kèm header** của webhook (API key / Bearer / Basic — khi hãng không ký sự kiện); không hiển thị lại sau khi lưu |
    | Mã dịch vụ theo loại xe | Kiểu tích hợp API đặt xe: mỗi loại xe ứng với mã dịch vụ của hãng theo thành phố; kích thước lòng xe, tải trọng do Quản lý kho khai báo theo thực tế |
    | Ánh xạ lý do giao thất bại | Bảng lý do của hãng → mã lý do nội bộ (§4.3 bước 3). Lý do không có trong bảng → `OTHER`, ghi chú là lý do gốc của hãng |
+   | **Điểm lấy hàng theo kho** | Kiểu tích hợp API đặt xe: với mỗi kho xuất, địa chỉ lấy hàng **như hãng đọc được**, tỉnh / thành (chọn mã dịch vụ), người liên hệ, điện thoại; **toạ độ** nếu Quản lý kho chọn một gợi ý địa chỉ ([18](../../ecommerce/18-customer-information/README.md) BR-13) *(✅ 2026-12-01)* |
 
    > ⚠️ Giả định: hãng tích hợp API đặt xe chỉ có dịch vụ **nội thành theo từng thành phố** (mã dịch vụ gắn thành phố) và xe **khoảng 500 kg – 2 tấn**; kho xuất và mọi điểm giao của chuyến phải cùng thành phố của mã dịch vụ. Tài liệu API của hãng không nêu kích thước lòng xe. Xem [open-questions E24](../../open-questions/README.md).
 
@@ -609,6 +610,7 @@ stateDiagram-v2
   - Huỷ đặt xe, mở lại kế hoạch, huỷ có kiểm soát hoặc gỡ shipment khỏi xe đã đặt → hệ thống **huỷ đơn ở hãng** rồi (nếu cần) tạo đơn mới cho chuyến mới; hãng không cho huỷ (tài xế đã lấy hàng) hoặc huỷ lỗi → báo Dispatch Staff xử lý trực tiếp với hãng.
   - Kho xuất và mọi điểm giao phải thuộc **khu vực phục vụ** của mã dịch vụ (ví dụ cùng thành phố — ⚠️ giả định E24); điểm giao ngoài khu vực thì chọn hãng khác cho chuyến. Hệ thống **không tự kiểm** khu vực phục vụ của điểm giao (mã dịch vụ chọn theo tỉnh của điểm lấy hàng); điểm giao ngoài khu vực do **hãng từ chối** khi tạo đơn → tạo lỗi, chuyến giữ `Planned`.
   - Mọi lần gọi API hãng (tạo, huỷ) lưu nhật ký (yêu cầu, kết quả, lỗi).
+  - **Toạ độ** *(✅ Đã chốt 2026-12-01)*: khi tạo đơn ở hãng, **điểm lấy hàng** và **từng điểm giao** được gửi **vĩ độ / kinh độ cùng địa chỉ chữ** nếu có (điểm lấy hàng: toạ độ của điểm lấy hàng theo kho; điểm giao: toạ độ trên địa chỉ giao của đơn — [14](../../ecommerce/14-cart-and-order/README.md) BR-24, [17](../../ecommerce/17-order-management/README.md) BR-32); điểm không có toạ độ chỉ gửi địa chỉ chữ như trước, hãng tự định vị. Lý do: hãng có thể từ chối đơn vì không định vị được địa chỉ chữ, trong khi địa chỉ giao đã khoá từ khi thùng đầu tiên dán nhãn ([08](../08-packing/README.md) BR-04) nên không sửa được lúc đặt xe.
 
 ### Edge case
 

@@ -52,7 +52,7 @@ Quản lý **hồ sơ khách sỉ (customer profile)** và dữ liệu đi kèm:
 | Tài khoản đăng nhập | Email người liên hệ (khoá đăng nhập; không đổi được), số điện thoại; mật khẩu do khách đặt khi kích hoạt | Sale / Khách |
 | Điều khoản thương mại | **Lịch thanh toán mặc định** (các đợt: tên, %, mốc `ON_SIGNING` / `BEFORE_DELIVERY` / `AFTER_DELIVERY`, N ngày; tổng 100%), **hạn mức công nợ** (≥ 0), **kỳ hạn công nợ** (0–365 ngày) | Sale (ban đầu) + Kế toán duyệt |
 | Bảng giá riêng (giá nội bộ) | Bậc giá theo số thùng + đơn giá / cái cho từng SKU riêng của khách; chỉ nhân viên xem, không hiện trên sàn | Quản lý kinh doanh ([13](../13-catalog/README.md)) |
-| Sổ địa chỉ | Địa chỉ **giao hàng** và **xuất hoá đơn** (nhiều địa chỉ mỗi loại), mỗi loại một địa chỉ mặc định. Địa chỉ Việt Nam hai cấp (phường / xã, tỉnh / thành); bắt buộc tên người nhận, điện thoại, địa chỉ chi tiết | Khách / Sale |
+| Sổ địa chỉ | Địa chỉ **giao hàng** và **xuất hoá đơn** (nhiều địa chỉ mỗi loại), mỗi loại một địa chỉ mặc định. Địa chỉ Việt Nam hai cấp (phường / xã, tỉnh / thành); bắt buộc tên người nhận, điện thoại, địa chỉ chi tiết. **Toạ độ** (vĩ độ / kinh độ) không bắt buộc, chỉ có khi người dùng chọn một gợi ý địa chỉ (BR-13) | Khách / Sale |
 | Nhóm khách | Mã nhóm (cố định), tên, mô tả | Quản lý kinh doanh |
 | Dữ liệu phái sinh | Lịch sử báo giá, đơn & hợp đồng, **dư nợ & quá hạn**, bản thiết kế khách tự làm (kể cả bản đã duyệt) và SKU theo mẫu của khách, lịch sử chat | 12, 14, 15, 16, 17 |
 
@@ -64,7 +64,7 @@ Quản lý **hồ sơ khách sỉ (customer profile)** và dữ liệu đi kèm:
 |---------|----------|
 | **Customer profile** | 14, 15, 16, 17, báo cáo |
 | **Thông tin pháp lý** (bên mua) điền sẵn vào hợp đồng | [14](../14-cart-and-order/README.md) |
-| **Địa chỉ & người nhận** cho đơn | [14](../14-cart-and-order/README.md) |
+| **Địa chỉ & người nhận** cho đơn (kèm toạ độ nếu có — BR-13) | [14](../14-cart-and-order/README.md) |
 | **Thông tin bên mua cho hoá đơn** — tên công ty, mã số thuế, địa chỉ xuất hoá đơn mặc định (không có thì địa chỉ đăng ký kinh doanh), email nhận hoá đơn | [21](../21-e-invoice/README.md) |
 | **Lịch thanh toán mặc định** cho báo giá và hợp đồng | [14](../14-cart-and-order/README.md) |
 | **Hạn mức & kỳ hạn công nợ** | [14](../14-cart-and-order/README.md) (cảnh báo khi gửi hợp đồng), [15](../15-payment/README.md) (kiểm tín dụng, hạn đợt trả sau) |
@@ -109,6 +109,7 @@ Quản lý **hồ sơ khách sỉ (customer profile)** và dữ liệu đi kèm:
    - Địa chỉ đầu tiên của mỗi loại thành địa chỉ mặc định.
    - Mỗi loại có tối đa một địa chỉ mặc định.
    - Xoá hoặc bỏ mặc định địa chỉ mặc định → hệ thống tự chọn một địa chỉ khác cùng loại làm mặc định.
+   - **Gợi ý địa chỉ** *(✅ 2026-12-01)*: gõ địa chỉ chi tiết từ 3 ký tự → hệ thống gợi ý địa chỉ từ dịch vụ bản đồ (Goong); chọn một gợi ý → điền địa chỉ chi tiết và lưu toạ độ. Vẫn gõ tay được; sửa chữ sau khi chọn thì toạ độ bị xoá (BR-13).
 9. **Bảo mật** — đổi mật khẩu, xem & thu hồi phiên đăng nhập.
 
 ### 4.3. Trạng thái khách
@@ -192,6 +193,16 @@ stateDiagram-v2
 - **BR-12:** **Thông tin xuất hoá đơn** *(✅ Đã chốt 2026-11-06)*: trước khi Kế toán phát hành hoá đơn cho khách ([21](../21-e-invoice/README.md) BR-06), hồ sơ phải có **mã số thuế** (10 số, 10-3, hoặc 12 số với hộ kinh doanh) và **email nhận hoá đơn**; thiếu thì hoá đơn bị chặn phát hành và Sale bổ sung. Địa chỉ trên hoá đơn lấy **địa chỉ xuất hoá đơn mặc định**, không có thì lấy **địa chỉ đăng ký kinh doanh**. Hoá đơn đã phát hành giữ thông tin tại lúc lập, không đổi theo hồ sơ.
 
   > ⚠️ Giả định: mọi khách đều nhận hoá đơn có mã số thuế; cách chọn địa chỉ trên hoá đơn như trên. Xem [open-questions G14](../../open-questions/README.md).
+- **BR-13:** **Gợi ý địa chỉ & toạ độ** *(✅ Đã chốt 2026-12-01)* — áp cho mọi ô nhập địa chỉ: sổ địa chỉ trên cổng khách và điểm lấy hàng của hãng ([09](../../warehouse/09-shipping/README.md) BR-29). Màn nhân viên **không có ô nhập địa chỉ của khách**: nhân viên xem sổ địa chỉ, và đổi địa chỉ giao của đơn chọn một mục có sẵn trong sổ, mang theo toạ độ của mục đó ([17](../17-order-management/README.md) BR-32). Ở các ô nhập địa chỉ:
+  - Gõ địa chỉ chi tiết **từ 3 ký tự** → hệ thống gợi ý địa chỉ từ dịch vụ bản đồ **Goong**; chỉ tìm khi người dùng ngừng gõ một nhịp ngắn (debounce), không tìm theo từng phím.
+  - **Chọn một gợi ý** → điền địa chỉ chi tiết và lưu **toạ độ** (vĩ độ / kinh độ, nguồn `GOONG`). Phường / xã, tỉnh / thành chỉ điền sẵn khi tên Goong trả về khớp **đúng một** mục của danh mục đơn vị hành chính; không khớp thì người dùng chọn như hiện nay.
+  - **Toạ độ chỉ đến từ gợi ý người dùng đã chọn.** Hệ thống **không tự tra toạ độ** từ chữ người dùng gõ: tra mù một địa chỉ mơ hồ có thể ra sai chỗ mà không báo (ví dụ "Lô CN3 KCN Quang Minh" ra một nơi ở Hưng Yên thay vì Mê Linh, Hà Nội).
+  - **Gõ tay vẫn được** (hãng khác, nơi bản đồ chưa có): khi đó **không có toạ độ**, ô nhập hiện một dòng trạng thái trung tính "Chưa xác định vị trí trên bản đồ" (có toạ độ: "Đã xác định vị trí trên bản đồ"). **Thiếu toạ độ không bao giờ chặn lưu.**
+  - **Sửa chữ địa chỉ chi tiết sau khi đã chọn gợi ý → toạ độ bị xoá** (địa chỉ không còn là địa chỉ đã chọn trên bản đồ).
+  - Dịch vụ gợi ý không có kết quả, lỗi hoặc chưa cấu hình → ô hoạt động như ô nhập thường, **không báo lỗi** (chỉ dòng trạng thái).
+  - Vĩ độ và kinh độ luôn đi cùng nhau: cả hai có, hoặc cả hai trống.
+
+  > ⚠️ Giả định: **không bổ sung toạ độ** cho địa chỉ đã có trước ngày áp dụng; chỉ địa chỉ tạo mới hoặc sửa sau đó mới có toạ độ. Xem [open-questions G15](../../open-questions/README.md).
 
 ### Edge case
 
@@ -209,6 +220,8 @@ stateDiagram-v2
 | Nghi tài khoản bị chiếm (login lạ) | Thu hồi phiên; Quản lý kinh doanh tạm chặn (`Blocked`) nếu cần |
 | Khách quá hạn công nợ kéo dài | Kế toán hạ hạn mức (có thể về 0 — hợp đồng mới không có đợt trả sau); hợp đồng mới có đợt trả sau bị treo tín dụng khi ký ([15](../15-payment/README.md)) |
 | Kế toán hạ hạn mức khi khách đang có hợp đồng đã ký | Hợp đồng đã ký giữ nguyên lịch thanh toán; hạn mức mới chỉ áp cho hợp đồng sau |
+| Địa chỉ không có trên bản đồ Goong (khu công nghiệp mới, lô đất…) / dịch vụ gợi ý lỗi | Gõ tay như trước; địa chỉ lưu không có toạ độ, không chặn lưu (BR-13) |
+| Người dùng chọn gợi ý rồi sửa lại chữ | Toạ độ bị xoá; chọn lại một gợi ý nếu muốn có toạ độ (BR-13) |
 
 ---
 
@@ -223,4 +236,5 @@ stateDiagram-v2
 | [21 · E-invoice](../21-e-invoice/README.md) | Thông tin bên mua trên hoá đơn: tên công ty, mã số thuế, địa chỉ xuất hoá đơn / đăng ký kinh doanh, email nhận hoá đơn (BR-12) |
 | [12 · Design Management](../12-product-design/README.md) | Khách này tự tạo và là chủ sở hữu các bản thiết kế và SKU theo mẫu sinh ra từ đó |
 | [13 · Catalog](../13-catalog/README.md) | Bảng giá riêng của khách là giá nội bộ (giá gợi ý cho Sale), không hiển thị trên sàn; trạng thái hồ sơ quyết định khách xem tình trạng còn hàng |
+| [09 · Shipping](../../warehouse/09-shipping/README.md) | Toạ độ của địa chỉ giao được gửi cho hãng tích hợp API đặt xe khi đặt xe (BR-13, 09 BR-29) |
 | [00 · System Overview](../../00-system-overview/README.md) | Persona khách hàng |
