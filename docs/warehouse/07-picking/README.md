@@ -72,6 +72,7 @@ Picking là **bước mở đầu luồng Fulfillment**: Picking → [Kiểm th�
 | **Báo thiếu**: đơn treo lý do `INVENTORY`, phiếu kiểm kê mù cho thùng đó | 17, 20 |
 | **Hàng chờ cất lại (put-back)** của task bị huỷ | Nhân viên kho |
 | Task lấy hàng `Picked` → mở phần kiểm thùng | 08 Kiểm thùng & Dán nhãn |
+| **Phiếu lấy hàng (PDF)** của task — chỉ để đọc, không đổi dữ liệu (§4.6) | Picker |
 
 ---
 
@@ -143,6 +144,17 @@ Picking là **bước mở đầu luồng Fulfillment**: Picking → [Kiểm th�
     - dòng `Staged` (chưa trừ tồn): thùng chuyển từ khu chờ xuất về bin, ghi một dòng sổ `MOVE`.
 
     Thùng giữ nguyên mã LPN và số lượng. Đơn chỉ huỷ được khi **chưa có thùng nào được dán nhãn giao hàng** ([08](../08-packing/README.md), [17](../../ecommerce/17-order-management/README.md)).
+
+### 4.6. In phiếu lấy hàng
+
+> **Đã chốt 2026-12-01.**
+
+15. **In phiếu** — người xem được danh sách lấy hàng của task (người được giao, Quản lý kho của kho xuất) bấm **In phiếu lấy hàng**. Hệ thống tạo **một file PDF** để xem trước, in hoặc tải xuống. In lại được bất cứ lúc nào.
+16. **Nội dung phiếu:**
+    - đầu phiếu: mã task, mã đơn, kho xuất, người được giao, đích lấy hàng (khu xuất hàng `DISPATCH` hoặc khu chờ xuất `STAGING`), thời điểm tạo task;
+    - mỗi dòng lấy hàng một hàng, **sắp theo mã vị trí rồi SKU**: mã vị trí kèm **mã vạch Code 128** như nhãn vị trí ([06](../06-warehouse-map-slotting/README.md) §4.3), SKU và tên sản phẩm, lô, **mã LPN**, số cái chuẩn / thùng, trạng thái dòng, một ô trống để đánh dấu tay.
+17. **Mã LPN chỉ in dạng chữ**, không in mã vạch hay QR. Dòng chỉ xác nhận bằng quét **nhãn LPN thật trên thùng** (BR-10); một mã LPN quét được trên giấy sẽ cho xác nhận dòng mà không cần đứng trước thùng.
+18. **In phiếu chỉ để đọc:** không đổi trạng thái task hay dòng, không trừ, không giữ tồn. Đánh dấu trên giấy không thay bước quét (§4.2 bước 5). Phiếu là bản tại lúc in; trạng thái mới nhất xem trên hệ thống.
 
 ---
 
