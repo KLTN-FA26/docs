@@ -142,7 +142,7 @@ Doanh nghiệp **không có đội xe riêng**: mọi lần giao đều do đơn
 
    | Thuộc tính | Ý nghĩa |
    |------------|---------|
-   | **Kiểu kết nối** *(✅ 2026-11-06)* | **Webhook theo chuyến** — hãng đẩy sự kiện kèm mã chuyến nội bộ (§4.5). **Không có webhook** — mã vận đơn nhập bằng file / tay (§4.4), kết quả giao do Quản lý kho ghi tay (§4.3). **Tích hợp API đặt xe** — hệ thống tạo / huỷ đơn ở hãng (§4.2 bước 6), hãng đẩy trạng thái đơn và từng điểm giao qua webhook (§4.5) |
+   | **Kiểu kết nối** *(✅ 2026-11-06)* | **Webhook theo chuyến** — hãng đẩy sự kiện kèm mã chuyến nội bộ (§4.5). **Không có webhook** — mã vận đơn nhập bằng file / tay (§4.4), kết quả giao do Quản lý kho ghi tay (§4.3). **Tích hợp API đặt xe** — hệ thống hỏi giá tham khảo (BR-30) rồi tạo / huỷ đơn ở hãng (§4.2 bước 6), hãng đẩy trạng thái đơn và từng điểm giao qua webhook (§4.5) |
    | Khoá bí mật | Kiểu webhook theo chuyến: bắt buộc; dùng để **xác thực chữ ký** từng sự kiện. Quản lý kho đổi khoá khi hãng cấp khoá mới; khoá không hiển thị lại sau khi lưu |
    | Xác thực header & khoá API | Kiểu tích hợp API đặt xe: **khoá API** để gọi hãng (staging / production) và **thông tin xác thực hãng gửi kèm header** của webhook (API key / Bearer / Basic — khi hãng không ký sự kiện); không hiển thị lại sau khi lưu |
    | Mã dịch vụ theo loại xe | Kiểu tích hợp API đặt xe: mỗi loại xe ứng với mã dịch vụ của hãng theo thành phố; kích thước lòng xe, tải trọng do Quản lý kho khai báo theo thực tế |
@@ -611,10 +611,10 @@ stateDiagram-v2
   - Hệ thống **tạo đơn khi ghi nhận đặt xe**; tạo lỗi thì chuyến giữ `Planned`, không có mã vận đơn, Dispatch Staff sửa hoặc chọn hãng khác.
   - Huỷ đặt xe, mở lại kế hoạch, huỷ có kiểm soát hoặc gỡ shipment khỏi xe đã đặt → hệ thống **huỷ đơn ở hãng** rồi (nếu cần) tạo đơn mới cho chuyến mới; hãng không cho huỷ (tài xế đã lấy hàng) hoặc huỷ lỗi → báo Dispatch Staff xử lý trực tiếp với hãng.
   - Kho xuất và mọi điểm giao phải thuộc **khu vực phục vụ** của mã dịch vụ (ví dụ cùng thành phố — ⚠️ giả định E24); điểm giao ngoài khu vực thì chọn hãng khác cho chuyến. Hệ thống **không tự kiểm** khu vực phục vụ của điểm giao (mã dịch vụ chọn theo tỉnh của điểm lấy hàng); điểm giao ngoài khu vực do **hãng từ chối** khi tạo đơn → tạo lỗi, chuyến giữ `Planned`.
-  - Mọi lần gọi API hãng (tạo, huỷ) lưu nhật ký (yêu cầu, kết quả, lỗi).
+  - Mọi lần gọi API hãng (tạo, huỷ, ước tính giá — BR-30) lưu nhật ký (yêu cầu, kết quả, lỗi).
   - **Toạ độ** *(✅ Đã chốt 2026-12-01)*: khi tạo đơn ở hãng, **điểm lấy hàng** và **từng điểm giao** được gửi **vĩ độ / kinh độ cùng địa chỉ chữ** nếu có (điểm lấy hàng: toạ độ của điểm lấy hàng theo kho; điểm giao: toạ độ trên địa chỉ giao của đơn — [14](../../ecommerce/14-cart-and-order/README.md) BR-24, [17](../../ecommerce/17-order-management/README.md) BR-32); điểm không có toạ độ chỉ gửi địa chỉ chữ như trước, hãng tự định vị. Lý do: hãng có thể từ chối đơn vì không định vị được địa chỉ chữ, trong khi địa chỉ giao đã khoá từ khi thùng đầu tiên dán nhãn ([08](../08-packing/README.md) BR-04) nên không sửa được lúc đặt xe.
 - **BR-30:** **Giá tham khảo khi đặt xe qua API** *(✅ Đã chốt 2026-12-01)* — áp cho hãng **tích hợp API đặt xe**, ở bước đặt xe (§4.2 bước 6):
-  - Trước khi tạo đơn, hệ thống được gọi **ước tính giá** của hãng cho **mọi loại xe đã khai báo mã dịch vụ** ở tỉnh của chuyến (bảng mã dịch vụ theo loại xe, §4.1 bước 2), với đúng điểm lấy hàng, các điểm giao và giờ hẹn lấy mà đơn sẽ gửi.
+  - Trước khi tạo đơn, hệ thống được gọi **ước tính giá** của hãng cho **mọi loại xe đã khai báo mã dịch vụ** ở tỉnh của chuyến (bảng mã dịch vụ theo loại xe, §4.1 bước 2), với đúng điểm lấy hàng, các điểm giao (kể cả toạ độ nếu có — BR-29) và giờ hẹn lấy mà đơn sẽ gửi.
   - Giá hiện kèm **thời điểm lấy giá** ("Giá tham khảo lúc HH:mm dd/MM"): hãng không giữ giá, giá lúc tạo đơn có thể khác.
   - **Loại xe theo kế hoạch xếp xe** của chuyến được chọn sẵn và là **loại được đặt**; các loại xe khác chỉ để so sánh, không chọn được. Muốn đổi loại xe → mở lại kế hoạch xếp xe và lập lại sơ đồ (§4.2 bước 1–5), vì sơ đồ 3D gắn với loại xe.
   - Giá tham khảo **không bao giờ** được lưu làm giá đặt xe, và không vào đơn, hợp đồng, hoá đơn hay dòng phí vận chuyển của khách (phí vận chuyển do Sale nhập — [14](../../ecommerce/14-cart-and-order/README.md) BR-20); chỉ ghi nhật ký lời gọi.
@@ -684,4 +684,4 @@ stateDiagram-v2
 | [16 · Sales Chat](../../ecommerce/16-sales-chat/README.md) | Kênh CSKH xử lý đơn trễ / khiếu nại giao hàng; khách xin file vận đơn / POD qua Sale |
 | [21 · E-invoice](../../ecommerce/21-e-invoice/README.md) | Shipment `Delivered` (kèm ngày giao thành công) sinh hoá đơn nháp; sửa tay kết quả giao → huỷ nháp hoặc điều chỉnh giảm hoá đơn đã phát hành |
 | [00 · System Overview §5](../../00-system-overview/README.md) | Bước 3 (cuối) của luồng Fulfillment |
-| Hãng tích hợp API đặt xe (ngoài hệ thống) | Hệ thống tạo / huỷ đơn (mỗi chuyến một đơn, mỗi shipment một điểm giao); hãng đẩy trạng thái đơn và từng điểm giao qua webhook (BR-29, §4.5) |
+| Hãng tích hợp API đặt xe (ngoài hệ thống) | Hệ thống hỏi giá tham khảo trước khi đặt (BR-30), tạo / huỷ đơn (mỗi chuyến một đơn, mỗi shipment một điểm giao); hãng đẩy trạng thái đơn và từng điểm giao qua webhook (BR-29, §4.5) |
