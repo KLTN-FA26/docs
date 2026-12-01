@@ -203,18 +203,20 @@ flowchart TD
     RT_REJ --> RT_SCAN
     RT_BELONG -->|"Có — quét xong"| RT_CONFIRM["Xác nhận phiếu hàng hoàn — Closed, không mở nhiệm vụ cất<br/>thùng Consumed → In Stock tại khu QUARANTINE<br/>tồn Quarantine, không thuộc ATP<br/>báo 17 hàng đã về"]
     RT_CONFIRM --> RT_WHY{"Shipment hoàn về do ai?"}
-    RT_WHY -->|"Do hãng: LOST, DAMAGED / khách trả theo RMA"| RT_MONEY["Căn cứ đơn Returned và hoàn tiền — 15"]
-    RT_WHY -->|"Mọi lý do khác, kể cả OTHER và không lý do — 2026-12-01"| RT_HOLD["Chỉ nhập hàng, không động tiền<br/>đơn treo DELIVERY_FAILED tới khi Sale quyết định ca — 17 §4.15"]
+    RT_WHY -->|"Do hãng: LOST, DAMAGED / khách trả theo RMA / đơn có RMA còn mở"| RT_MONEY["Căn cứ đơn Returned và hoàn tiền — 15"]
+    RT_WHY -->|"Mọi lý do khác, kể cả OTHER và không lý do — 2026-12-01"| RT_HOLD["Chỉ nhập hàng, không động tiền<br/>đơn treo DELIVERY_FAILED tới khi Sale quyết định ca — 17 §4.15<br/>treo khác tạm dừng"]
+    RT_WHY -->|"Sale đã chấm dứt ca trước khi hàng về — 2026-12-01"| RT_BOOK["Chỉ nhập hàng<br/>không treo đơn, không ca mới, không phí lần hai"]
     RT_MONEY --> RT_DECIDE{"Quản lý kho quyết định<br/>từng thùng"}
     RT_HOLD --> RT_DECIDE
+    RT_BOOK --> RT_DECIDE
     RT_DECIDE -->|"Dùng được — gỡ cách ly"| RT_PA["Mở nhiệm vụ cất — 05<br/>tồn vẫn Quarantine tới khi cất xong"]
-    RT_PA --> RT_AVAIL(["Cất lên bin → tồn Available<br/>dùng cho đơn sau của chính khách sở hữu SKU, FIFO<br/>ca còn mở: giữ theo SKU cho chuyến giao lại của đơn"])
+    RT_PA --> RT_AVAIL(["Cất lên bin → tồn Available<br/>dùng cho đơn sau của chính khách sở hữu SKU, FIFO<br/>ca còn mở: giữ theo SKU cho chuyến giao lại của đơn,<br/>chỉ sau khi thùng của chính ca cất xong, đúng số đã về"])
     RT_DECIDE -->|"Không dùng được"| RT_WO(["Ghi giảm cả thùng bằng điều chỉnh tồn có duyệt — 20<br/>lỗi sản xuất đổi trả với đơn vị sản xuất ngoài hệ thống"])
 ```
 
 > ✅ Đã chốt 2026-11-05: phiếu hàng hoàn lập tại **kho xuất của đơn**, đóng ngay khi xác nhận; thùng hoàn về thiếu so với shipment / RMA thì xác nhận các thùng thực có, phần thiếu xử lý ngoài hệ thống; thùng đã bị mở vẫn nhận vào cách ly; thùng giữ mã LPN gốc, ngày nhập dùng cho FIFO là ngày nhập lại; gỡ cách ly mở nhiệm vụ cất, tồn vẫn `Quarantine` tới khi cất xong. Xem [open-questions](../open-questions/README.md).
 >
-> ✅ Chốt lại 2026-12-01 (hàng hoàn không do lỗi hãng — [open-questions D58](../open-questions/README.md)): shipment hoàn về **không do lỗi hãng** thì phiếu hàng hoàn **chỉ nhập hàng** (không đóng số lượng, không hoàn tiền), hàng giữ (theo SKU) cho chuyến giao lại trong lúc ca còn mở, đơn treo `DELIVERY_FAILED` chờ Sale quyết định (sau chấm dứt, thùng là tồn tự do của SKU riêng của khách) — §3.6, [17](../ecommerce/17-order-management/README.md) §4.15. Lỗi do hãng giữ luật cũ.
+> ✅ Chốt lại 2026-12-01 (hàng hoàn không do lỗi hãng — [open-questions D58](../open-questions/README.md)): shipment hoàn về **không do lỗi hãng** thì phiếu hàng hoàn **chỉ nhập hàng** (không đóng số lượng, không hoàn tiền), hàng giữ (theo SKU) cho chuyến giao lại trong lúc ca còn mở, đơn treo `DELIVERY_FAILED` chờ Sale quyết định (sau chấm dứt, thùng là tồn tự do của SKU riêng của khách) — §3.6, [17](../ecommerce/17-order-management/README.md) §4.15. Lỗi do hãng giữ luật cũ. *(✅ 2026-12-01 theo backend)* Ca đã chấm dứt trước khi hàng về → phiếu chỉ nhập hàng; đơn có yêu cầu trả hàng còn mở → vẫn tất toán như luật cũ.
 
 ---
 
@@ -298,11 +300,11 @@ flowchart TD
     FAILED -->|"Hãng giao lại thành công"| DELIVERED
     DELIVERED -.->|"Hãng báo sai: Quản lý kho sửa tay, có lý do"| FAILED
     FAILED -->|"Hàng hoàn về kho xuất — lỗi do hãng"| RTO(["Đơn: Returned — nhập lại qua phiếu Hàng hoàn vào QUARANTINE, §1.3<br/>xử lý hoàn tiền"])
-    FAILED -->|"Hàng hoàn về kho xuất — không do lỗi hãng, 2026-12-01"| RTO_HOLD["Ca giao thất bại chờ Sale quyết định, §3.6<br/>đợt sau không release<br/>kho nhận hàng, phiếu chỉ nhập hàng, §1.3 → Đơn: On Hold, lý do DELIVERY_FAILED"]
+    FAILED -->|"Hãng báo hoàn hàng — không do lỗi hãng, 2026-12-01"| RTO_HOLD["Ca giao thất bại chờ Sale quyết định, §3.6<br/>mở khi hãng báo, hàng đang trên đường về; đợt sau không release<br/>kho nhận hàng, phiếu chỉ nhập hàng, §1.3 → Đơn: On Hold, lý do DELIVERY_FAILED"]
     RTO_HOLD --> RTO_DEC{"Sale ghi quyết định"}
-    RTO_DEC -->|"Giao lại riêng / giao kèm đợt sau<br/>nhập phí giao lại, 0 được"| REDELIVER["Shipment mới cùng đơn, cùng đợt<br/>release, lấy hàng, kiểm thùng, xếp xe, bàn giao"]
+    RTO_DEC -->|"Giao lại riêng / giao kèm đợt sau, chỉ sau khi kho nhận hàng<br/>nhập phí giao lại, 0 được; rút lại được trước release"| REDELIVER["Shipment mới cùng đơn, cùng đợt<br/>kèm đợt sau: đợt đó release được ngay, cùng kho<br/>hàng hoàn đi trên một xe chở đợt đó<br/>release, lấy hàng, kiểm thùng, xếp xe, bàn giao"]
     REDELIVER --> SHIPPED
-    RTO_DEC -->|"Chấm dứt — khách muốn huỷ hẳn"| TERMINATE(["Đóng phần chưa giao<br/>phí huỷ theo điều khoản huỷ, thừa hoàn, thiếu thành công nợ"])
+    RTO_DEC -->|"Chấm dứt — từ lúc hãng báo, thoả thuận hoặc thông báo"| TERMINATE(["Đóng phần chưa giao, kể cả hàng còn trên đường về<br/>phí huỷ theo điều khoản huỷ, thừa hoàn, thiếu thành công nợ"])
     DELIVERED --> AUTO["Mỗi đêm: sau 7 ngày, mọi đợt Paid,<br/>không có yêu cầu trả hàng, mọi lần giao có hoá đơn phát hành — Đơn: Completed"]
     AUTO --> CLOSED(["Sau 30 ngày: Closed"])
 ```
@@ -422,15 +424,15 @@ sequenceDiagram
         alt Lỗi do hãng (LOST, DAMAGED)
             OM->>PAY: Đơn Returned, xử lý hoàn tiền (15) — luật cũ
         else Không do lỗi hãng (mọi lý do trừ thất lạc, hư hỏng) — 2026-12-01
-            OM->>OM: Mở ca giao thất bại chờ Sale, đợt sau không release — kho xác nhận phiếu Hàng hoàn (chỉ nhập hàng, không động tiền) thì đơn On Hold, lý do DELIVERY_FAILED
+            OM->>OM: Mở ca giao thất bại chờ Sale ngay khi hãng báo hoàn hàng, đợt sau không release — kho xác nhận phiếu Hàng hoàn (chỉ nhập hàng, không động tiền) thì đơn On Hold, lý do DELIVERY_FAILED, treo khác tạm dừng
             SALE-->>CUST: Liên hệ khách (ngoài hệ thống / chat) — hệ thống không tự nhắn khách
-            alt Giao lại riêng / giao kèm đợt sau
-                SALE->>OM: Ghi nguyên nhân thực tế, quyết định, phí giao lại (chưa thuế, 0 được, hệ thống gợi ý số)
-                WM->>SHIP: Release shipment mới chở hàng hoàn (cùng đơn, cùng đợt — kèm đợt sau thì cùng lúc, cùng xe), giao như thường
-                SHIP->>PAY: Bàn giao xong, phí giao lại > 0 thành khoản phí có thuế GTGT, vào dư nợ
-            else Chấm dứt
-                SALE->>OM: Ghi chấm dứt, nhập phí huỷ theo điều khoản huỷ (0 được)
-                OM->>PAY: Đóng phần chưa giao — phí huỷ trừ tiền đã thu, thừa hoàn, thiếu thành khoản phí huỷ
+            alt Giao lại riêng / giao kèm đợt sau (chỉ sau khi kho nhận hàng)
+                SALE->>OM: Ghi nguyên nhân thực tế, quyết định, phí giao lại (chưa thuế, 0 được, hệ thống gợi ý số) — rút lại được trước release
+                WM->>SHIP: Release shipment mới chở hàng hoàn (cùng đơn, cùng đợt — kèm đợt sau thì đợt đó release được ngay, cùng kho, cùng lúc, hàng hoàn trên một xe chở đợt đó), giao như thường
+                SHIP->>PAY: Chuyến Delivered (hoàn về lần nữa thì theo nguyên nhân Sale ghi trên ca mới) — phí giao lại > 0 thành khoản phí có thuế GTGT, vào dư nợ (thất lạc, hư hỏng, đơn đã chấm dứt, nguyên nhân khác thì bỏ phí)
+            else Chấm dứt (từ lúc hãng báo hoàn hàng)
+                SALE->>OM: Ghi chấm dứt, căn cứ thoả thuận hoặc thông báo, nhập phí huỷ theo điều khoản huỷ (0 được)
+                OM->>PAY: Đóng phần chưa giao, kể cả hàng còn trên đường về, chỉ huỷ việc hàng chưa rời kho — phí huỷ trừ tiền đã thu, thừa hoàn, thiếu thành khoản phí huỷ
             end
         end
     end
@@ -842,22 +844,23 @@ stateDiagram-v2
 
 ### 3.6. Ca giao thất bại — hàng hoàn không do lỗi hãng *(✅ Đã chốt 2026-12-01)*
 
-Chi tiết: [17 · Order Management §4.15, §5.7](../ecommerce/17-order-management/README.md), [open-questions D58](../open-questions/README.md). Ca mở khi hãng báo hoàn hàng **không do lỗi hãng** (mọi lý do trừ `LOST`, `DAMAGED` — kể cả `OTHER` và không có lý do): đợt sau không release; kho xác nhận phiếu nhập hàng hoàn thì đơn treo `DELIVERY_FAILED` tới khi ca đang mở cuối cùng được quyết. Giao lại (riêng; hoặc kèm đợt sau sớm nhất chưa release — release cùng lúc, cùng xe) đi bằng **shipment mới** của cùng đơn, cùng đợt; Sale **bắt buộc nhập phí giao lại** (chưa thuế, 0 được, hệ thống gợi ý số; > 0 chỉ khi lỗi của khách) cho cả hai; khoản phí mở khi chuyến chở hàng hoàn bàn giao. Không giao lại một phần. Hàng hoàn ở đợt cuối thì không có giao kèm đợt sau. Khách không trả lời: nhắc Sale sau N ngày kể từ khi hàng về kho (mặc định 7), không tự chấm dứt. Lỗi do hãng không qua ca này (luật cũ).
+Chi tiết: [17 · Order Management §4.15, §5.7](../ecommerce/17-order-management/README.md), [open-questions D58](../open-questions/README.md). Ca mở khi hãng báo hoàn hàng **không do lỗi hãng** (mọi lý do trừ `LOST`, `DAMAGED` — kể cả `OTHER` và không có lý do) — Sale thấy ca trong lúc hàng đang trên đường về: đợt sau không release; kho xác nhận phiếu nhập hàng hoàn thì đơn treo `DELIVERY_FAILED` (treo khác tạm dừng) tới khi ca đang mở cuối cùng được quyết. *(✅ Chốt chi tiết 2026-12-01 theo backend)* Giao lại chỉ **sau khi kho nhận hàng** (riêng; hoặc kèm một đợt sau **release được ngay**, **cùng kho** — release cùng lúc, hàng hoàn đi trong kế hoạch xếp xe của đợt, trên **một xe chở đợt đó** — đợt dùng được nhiều xe, đi riêng chỉ khi cho giao một phần; nhiều shipment hoàn về đi kèm được cùng một đợt), đi bằng **shipment mới** của cùng đơn, cùng đợt; rút lại được **trước release** (nhả hàng giữ thừa, N ngày vẫn tính từ ngày hàng về). Sale **bắt buộc nhập phí giao lại** (chưa thuế, 0 được, hệ thống gợi ý số; > 0 chỉ khi lỗi của khách) cho cả hai; khoản phí theo **nguyên nhân Sale ghi trên ca** (đến hạn khi chuyến `Delivered`; chuyến hoàn về lần nữa thì theo ca mới), bị bỏ khi chuyến thất lạc, hư hỏng, đơn đã chấm dứt, nguyên nhân không phải của khách, hoặc lần giao bị sửa thành thất bại không do khách. Chấm dứt được **từ lúc hãng báo hoàn hàng**, căn cứ **thoả thuận** hoặc **thông báo** (thông báo chỉ khi hàng đã về và đã qua N ngày); chuyến giao lại đã lấy hàng chưa bàn giao vẫn chấm dứt được; chấm dứt chỉ huỷ việc mà hàng chưa rời kho. Đợt chỉ "Đã giao" khi chuyến giao lại `Delivered`. Không giao lại một phần. Hàng hoàn ở đợt cuối thì không có giao kèm đợt sau. Khách không trả lời: nhắc Sale sau N ngày kể từ khi hàng về kho (mặc định 7), không tự chấm dứt. Lỗi do hãng không qua ca này (luật cũ).
 
 ```mermaid
 stateDiagram-v2
     [*] --> Open: Hãng báo hoàn hàng, không do lỗi hãng
     Open --> Open: Kho nhận hàng hoàn, đơn treo DELIVERY_FAILED
     Open --> Open: Quá N ngày từ khi hàng về kho, nhắc Sale
-    Open --> Redelivery: Sale ghi giao lại riêng / giao kèm đợt sau, nhập phí giao lại
-    Open --> Cancelled: Sale ghi chấm dứt, nhập phí huỷ
-    Redelivery --> Redelivered: Shipment chở hàng hoàn bàn giao, mở khoản phí giao lại
-    Redelivery --> Cancelled: Rút quyết định trước khi bàn giao, chấm dứt
+    Open --> Redelivery: Hàng đã về kho, Sale ghi giao lại riêng / giao kèm đợt sau, nhập phí giao lại
+    Redelivery --> Open: Sale rút quyết định trước khi release, đơn treo lại
+    Open --> Cancelled: Sale ghi chấm dứt, thoả thuận hoặc thông báo, nhập phí huỷ
+    Redelivery --> Redelivered: Shipment chở hàng hoàn bàn giao
+    Redelivery --> Cancelled: Chấm dứt trước khi bàn giao, hàng đã lấy cất lại
     Redelivered --> [*]
     Cancelled --> [*]
 ```
 
-> `Open` = Chờ Sale quyết định · `Redelivery` = Đang giao lại · `Redelivered` = Đã giao lại · `Cancelled` = Đã chấm dứt. Quyết định giao lại rút lại trước khi bàn giao thì không có phí giao lại; chuyến giao lại thất bại lần nữa thì mở **ca mới** ([open-questions D58](../open-questions/README.md)).
+> `Open` = Chờ Sale quyết định · `Redelivery` = Đang giao lại · `Redelivered` = Đã giao lại · `Cancelled` = Đã chấm dứt. Quyết định giao lại rút lại trước release, hoặc chấm dứt trước khi bàn giao, thì không có phí giao lại; ở `Redelivered`, khoản phí đến hạn khi chuyến `Delivered` (hoàn về lần nữa thì theo nguyên nhân Sale ghi trên ca mới), bị bỏ nếu thất lạc, hư hỏng, đơn đã chấm dứt, nguyên nhân khác hoặc lần giao bị sửa thành thất bại không do khách; chuyến giao lại thất bại lần nữa thì mở **ca mới** ([open-questions D58](../open-questions/README.md)).
 
 ---
 
