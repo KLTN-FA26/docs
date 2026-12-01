@@ -566,7 +566,7 @@ flowchart TD
     Q_RESP -->|"Yêu cầu sửa"| Q_REV["Changes Requested → bản sửa mới"]
     Q_REV --> QUOTE
     Q_RESP -->|"Hết hiệu lực"| Q_EXP(["Báo giá: Expired"])
-    Q_RESP -->|"Chấp nhận, chọn số thùng ≥ MOQ"| ACCEPT["Báo giá: Accepted<br/>chốt luôn địa chỉ giao trên báo giá"]
+    Q_RESP -->|"Chấp nhận đúng số thùng Sale đã báo<br/>muốn đổi số lượng thì yêu cầu sửa"| ACCEPT["Báo giá: Accepted<br/>chốt luôn địa chỉ giao trên báo giá"]
     ACCEPT --> ORDER["Sale tạo đơn từ báo giá<br/>chốt số thùng, số cái / thùng, đơn giá / cái, dòng phí khuôn / bản in, dòng phí vận chuyển<br/>giao tới địa chỉ trên báo giá — không lấy địa chỉ mặc định<br/>Đơn: Draft — báo giá Converted"]
 
     ORDER --> CONTRACT["Sale lập hợp đồng mua bán — Draft<br/>các bên, dòng hàng và giá, dòng phí khuôn / bản in<br/>điều khoản giao: một địa chỉ, lịch giao — các đợt giao, cửa sổ giao, số thùng từng SKU<br/>số lần in mẫu miễn phí — mặc định từ cấu hình chung<br/>lịch thanh toán: ON_SIGNING / BEFORE_DELIVERY / AFTER_DELIVERY<br/>đợt trước / sau giao gắn được một đợt giao"]
