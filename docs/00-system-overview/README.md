@@ -257,7 +257,7 @@ flowchart TB
     INVENTORY --> PICK
     PICK -- khu chờ xuất / khu xuất hàng --> PACK
     PACK --> SHIP
-    PAY -. chặn bàn giao nếu đợt trước giao chưa thu .-> SHIP
+    PAY -. cảnh báo khi bàn giao nếu đợt trước giao chưa thu .-> SHIP
     SHIP --> OM
     SHIP -- giao thành công sinh hoá đơn nháp --> EINV
     CO -. dòng đơn & thuế suất .-> EINV
