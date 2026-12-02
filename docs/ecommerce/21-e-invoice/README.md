@@ -40,7 +40,7 @@ Hoá đơn **không quyết định thanh toán**: các đợt thanh toán, côn
 
 | Trường | Mô tả | Bắt buộc |
 |--------|-------|----------|
-| **Shipment `Delivered`** | Từ [09](../../warehouse/09-shipping/README.md): mã shipment (thuộc đúng một đơn — [08](../../warehouse/08-packing/README.md) BR-03), các thùng LPN đã giao theo dòng đơn, **ngày giao thành công** (thời điểm hãng báo giao thành công — từ webhook, hoặc Quản lý kho ghi theo hãng báo lại) | Có |
+| **Shipment `Delivered`** | Từ [09](../../warehouse/09-shipping/README.md): mã shipment (thuộc đúng một đơn — [08](../../warehouse/08-packing/README.md) BR-03), các thùng LPN đã giao theo dòng đơn, **ngày giao thành công** (ngày giao Quản lý kho ghi theo hãng báo lại — *Quyết định 02/12/2026*) | Có |
 | **Dòng đơn & dòng phí** | Từ [14](../14-cart-and-order/README.md): SKU, tên hàng, số cái / thùng, **đơn giá / cái**, **thuế suất VAT** đã chốt của dòng (thuế suất của hợp đồng — dùng để đối chiếu); dòng phí khuôn / bản in, dòng phí vận chuyển (nếu có) kèm thuế suất; *(✅ 2026-11-29)* **phụ phí vận chuyển** của các phụ lục đổi địa chỉ giao ([17](../17-order-management/README.md) BR-34): số tiền chưa thuế và thuế suất ghi trên phụ lục; *(✅ 2026-12-01)* **phí giao lại** của ca giao thất bại ([17](../17-order-management/README.md) §4.15): số tiền chưa thuế Sale nhập, gắn shipment chở hàng hoàn | Có |
 | **Thông tin bên mua** | Từ hồ sơ khách ([18](../18-customer-information/README.md)), chụp lại lúc tạo nháp: tên công ty, **mã số thuế**, địa chỉ trên hoá đơn, **email nhận hoá đơn** | Có (mã số thuế, email: bắt buộc trước khi phát hành — BR-06) |
 | **Cấu hình kết nối nhà cung cấp hoá đơn điện tử** | Môi trường, thông tin xác thực, tài khoản nhà cung cấp, mẫu số, ký hiệu hoá đơn | Có (cấu hình) |
@@ -72,16 +72,16 @@ Hoá đơn **không quyết định thanh toán**: các đợt thanh toán, côn
 
 ### 4.1. Tạo hoá đơn nháp khi giao thành công
 
-1. Shipment chuyển `Delivered` ([09](../../warehouse/09-shipping/README.md) §4.3 — từ webhook của hãng hoặc Quản lý kho ghi tay) → hệ thống tạo **một hoá đơn gốc `Draft`** cho shipment đó, nếu shipment chưa có hoá đơn gốc còn hiệu lực (BR-01).
+1. Shipment chuyển `Delivered` ([09](../../warehouse/09-shipping/README.md) §4.3 — Quản lý kho ghi tay) → hệ thống tạo **một hoá đơn gốc `Draft`** cho shipment đó, nếu shipment chưa có hoá đơn gốc còn hiệu lực (BR-01).
 2. Hệ thống điền sẵn:
    - **bên mua**: chụp từ hồ sơ khách ([18](../18-customer-information/README.md)) — tên công ty, mã số thuế, địa chỉ trên hoá đơn, email nhận hoá đơn;
    - **dòng hàng**: gom các thùng của shipment theo dòng đơn — tên hàng (tên SKU), đơn vị tính **cái**, số lượng = số thùng × số cái / thùng, đơn giá / cái của dòng đơn và **thuế suất có hiệu lực tại ngày lập hoá đơn**; thuế suất này khác thuế suất đã chốt của dòng đơn ([14](../14-cart-and-order/README.md) BR-21) thì hoá đơn nháp gắn cờ `TAX_RATE_DIFFERS_FROM_CONTRACT` để Kế toán xem; tiền thuế = thành tiền dòng × thuế suất, làm tròn tới đồng; ghi chú số thùng;
    - **dòng phí** khuôn / bản in và phí vận chuyển của đơn (nếu có): đưa vào **hoá đơn gốc đầu tiên** của đơn;
    - *(✅ 2026-11-29)* **phụ phí vận chuyển** của phụ lục đổi địa chỉ giao (nếu có): một **dòng phí** "Phụ phí vận chuyển do đổi địa điểm giao hàng", thuế như dòng phí vận chuyển, cũng trên **hoá đơn gốc đầu tiên** của đơn (BR-15);
    - *(✅ 2026-12-01)* **phí giao lại** (nếu > 0, đã đến hạn, chưa lên hoá đơn nào): khi shipment là **shipment chở hàng hoàn** của một ca giao thất bại, thêm một **dòng phí** "Phí giao lại" trên **chính hoá đơn của shipment đó**, có thuế GTGT; phí của một chuyến chở hàng hoàn **đã hoàn về lần nữa** thì lên hoá đơn của shipment giao thành công **kế tiếp** của đơn (BR-16);
-   - **ngày lập** = ngày giao thành công của shipment, theo **thời điểm hãng báo giao thành công** (không phải thời điểm hệ thống nhận sự kiện).
+   - **ngày lập** = ngày giao thành công của shipment **Quản lý kho ghi** theo hãng báo lại *(Quyết định 02/12/2026)*.
 
-   > ✅ Đã chốt 2026-11-06: thời điểm chuyển giao hàng — và là **ngày lập hoá đơn** — là khi **hãng vận chuyển báo giao thành công cho khách**: lấy thời điểm hãng báo trong sự kiện webhook; hãng không có webhook thì lấy ngày giao do Quản lý kho ghi theo thông tin hãng báo lại ([09](../../warehouse/09-shipping/README.md) §4.3, §4.5). Webhook về trễ không làm đổi ngày lập. Xem [open-questions G8](../../open-questions/README.md).
+   > ✅ Đã chốt 2026-11-06: thời điểm chuyển giao hàng — và là **ngày lập hoá đơn** — là khi **hãng vận chuyển báo giao thành công cho khách**: lấy ngày giao do Quản lý kho ghi theo thông tin hãng báo lại ([09](../../warehouse/09-shipping/README.md) §4.3). *(Cập nhật Quyết định 02/12/2026: bỏ webhook của hãng — ngày lập luôn là ngày Quản lý kho ghi.)* Xem [open-questions G8](../../open-questions/README.md).
 
    > ⚠️ Giả định: **dòng phí khuôn / bản in và dòng phí vận chuyển** nằm trên **hoá đơn gốc đầu tiên** của đơn, theo thuế suất có hiệu lực tại ngày lập hoá đơn; tổng các hoá đơn của đơn có thể lệch vài đồng so với tổng hợp đồng do làm tròn tiền thuế từng hoá đơn và không điều chỉnh phần lệch này. Xem [open-questions G9](../../open-questions/README.md).
 
@@ -215,7 +215,7 @@ stateDiagram-v2
 - **BR-14:** **Gửi lại email hoá đơn là quyền riêng** *(✅ Đã chốt 2026-11-29)*. Gửi lại email hoá đơn đã phát hành không đi theo quyền sửa thông tin pháp lý của khách; quyền này cấp cho các vai trò gửi lại được trước khi tách quyền, gồm **Kế toán** — nên thu quyền sửa thông tin pháp lý của Kế toán ([18](../18-customer-information/README.md) BR-28) không làm mất nút gửi lại. Thông báo **"hoá đơn chưa gửi được email"** gửi cho người giữ quyền gửi lại; thông báo **"thiếu thông tin bên mua"** vẫn gửi cho người sửa được thông tin pháp lý (Sale).
 - **BR-15:** **Phụ phí vận chuyển khi đổi địa chỉ sau khi ký** ([15](../15-payment/README.md) BR-24, [17](../17-order-management/README.md) BR-34) *(✅ Đã chốt 2026-11-29 — thay "như phí huỷ")*: là tiền **dịch vụ vận chuyển**, không phải tiền bồi thường (khác BR-12), nên **chịu thuế GTGT và được xuất hoá đơn như dòng phí vận chuyển** của đơn:
   - **thuế**: nhóm `STANDARD` như dòng phí vận chuyển (⚠️ [open-questions D31](../../open-questions/README.md)); số Sale nhập là **chưa gồm thuế**; trên hoá đơn dùng thuế suất có hiệu lực **ngày lập hoá đơn**, khác thuế suất ghi trên phụ lục thì gắn cờ `TAX_RATE_DIFFERS_FROM_CONTRACT`, khoản thu ở [15](../15-payment/README.md) không tính lại (như D34);
-  - **hoá đơn nào**: phụ phí nằm **trọn** (không chia theo lần giao) trên **hoá đơn gốc đầu tiên** của đơn lập sau khi phụ lục có hiệu lực — phụ lục chỉ lập được trước khi thùng đầu tiên dán nhãn, nên đó luôn là hoá đơn gốc đầu tiên của đơn, giống dòng phí khuôn / bản in. Một đơn có nhiều phụ lục có phụ phí thì một dòng phí mang tổng các phụ phí;
+  - **hoá đơn nào**: phụ phí nằm **trọn** (không chia theo lần giao) trên **hoá đơn gốc đầu tiên** của đơn lập sau khi phụ lục có hiệu lực — phụ lục chỉ lập được trước khi bắt đầu xếp xe, nên đó luôn là hoá đơn gốc đầu tiên của đơn, giống dòng phí khuôn / bản in. Một đơn có nhiều phụ lục có phụ phí thì một dòng phí mang tổng các phụ phí;
   - hoá đơn đã mang phụ phí bị huỷ nháp hoặc **điều chỉnh giảm toàn bộ** (kết quả giao sửa thành thất bại — §4.4, §4.5) thì **hoá đơn gốc lập sau** của đơn mang lại phụ phí;
   - phụ phí bằng 0 → không có dòng; đơn bị huỷ → không có hoá đơn (phần chưa trả của phụ phí được huỷ — [15](../15-payment/README.md) §4.9 bước 28).
 
@@ -243,7 +243,7 @@ stateDiagram-v2
 | Kết quả giao sửa từ thành công sang thất bại, hoá đơn còn `Draft` | Hệ thống tự huỷ nháp (§4.5) |
 | Kết quả giao sửa từ thành công sang thất bại, hoá đơn đã `Issued` | Hệ thống tạo nháp **điều chỉnh giảm toàn bộ**, báo Kế toán (⚠️ §4.4) |
 | Shipment giao thất bại rồi giao lại thành công | Hoá đơn tạo khi lần đầu `Delivered`; trước đó không có hoá đơn |
-| Sự kiện giao thành công của hãng về trễ (sang ngày hôm sau) | Ngày lập vẫn là **thời điểm hãng báo giao thành công**, không phải ngày hệ thống nhận (§4.1) |
+| Quản lý kho ghi giao thành công trễ (sang ngày hôm sau) *(cập nhật Quyết định 02/12/2026)* | Ngày lập là **ngày giao Quản lý kho ghi** theo hãng báo lại, không phải ngày bấm ghi (§4.1) |
 | Hàng hoàn về kho (RTO) | Shipment chưa từng `Delivered` thì không có hoá đơn; không phải điều chỉnh |
 | Hàng hoàn không do lỗi hãng, Sale quyết giao lại riêng có phí giao lại *(✅ 2026-12-01)* | Shipment mới chở hàng hoàn `Delivered` → hoá đơn gốc riêng: các dòng hàng của shipment + dòng **phí giao lại** có thuế GTGT (BR-16) |
 | Hàng hoàn đi kèm chuyến của đợt sau *(✅ 2026-12-01)* | Hai shipment trên cùng chuyến, mỗi shipment một hoá đơn theo đợt của nó; phí giao lại (nếu > 0) nằm trên hoá đơn của shipment chở hàng hoàn, không trên hoá đơn của đợt sau (BR-16) |
