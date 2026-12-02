@@ -464,7 +464,7 @@ stateDiagram-v2
     state "In Progress" as InProgress
     [*] --> Pending: Tạo task lấy hàng (07)
     Pending --> InProgress: Bắt đầu (lấy hàng đã xong)
-    InProgress --> InProgress: Hoàn tất một phần (đơn Partially Fulfilled)
+    InProgress --> InProgress: Hoàn tất một phần (đơn Partially Fulfilled) / Quản lý kho giao phiên (08 BR-12)
     InProgress --> Completed: Hoàn tất đủ (đơn Packed)
     Pending --> Cancelled: Đơn huỷ
     InProgress --> Cancelled: Đơn huỷ (chưa thùng nào dán nhãn)
