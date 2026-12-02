@@ -23,7 +23,7 @@ Module đảm bảo: **đúng đơn – đúng SKU – đủ số thùng – m�
 | **Nhân viên kho (kiểm thùng)** | Bắt đầu phiên kiểm thùng, in & dán **nhãn vận chuyển** của từng thùng, **quét LPN rồi quét mã nhãn vận chuyển** của từng thùng, loại thùng hư hỏng, in lại nhãn hỏng (rồi quét lại), hoàn tất phiên. **Chỉ người bắt đầu phiên** được thao tác tiếp. |
 | **Quản lý kho (Warehouse Manager)** — của kho xuất | **Cho chuyển cả tác vụ** của đơn từ khu chờ xuất sang khu xuất hàng ([07](../07-picking/README.md) §4.3); xử lý khi thiếu thùng (phân bổ lại — [07](../07-picking/README.md) §4.4); thao tác thay nhân viên trên mọi phiên; cách ly thùng hư hỏng ([20](../20-inventory-control/README.md) §4.8); nhận cảnh báo đợt thanh toán `BEFORE_DELIVERY` chưa thu, kèm **thông báo trong ứng dụng** khi hoàn tất kiểm thùng (§4.4 bước 9). |
 | **Nhân viên Sale (Sales Staff)** | Cho phép giao một phần; quyết định với khách khi thiếu thùng mà không phân bổ lại được — gửi thẻ "Đơn thiếu N thùng", khách chọn, Sale thực hiện ([17](../../ecommerce/17-order-management/README.md) §4.14); treo đơn lý do `ADDRESS` khi địa chỉ giao không hợp lệ; nhắc khách thanh toán đợt `BEFORE_DELIVERY` ([17](../../ecommerce/17-order-management/README.md)); nhận **thông báo trong ứng dụng** khi đơn hoàn tất kiểm thùng mà còn đợt `BEFORE_DELIVERY` chưa thu (§4.4 bước 9). |
-| **Hệ thống** | Chỉ mở phiên khi đã lấy hàng xong. Lấy kích thước, khối lượng, cờ cho phép xoay của thùng từ quy cách thùng của SKU. Tính khối lượng quy đổi. Gom thùng thành shipment. Phát mã nhãn vận chuyển cho từng thùng, kiểm cặp LPN – nhãn khi quét. **Khoá huỷ đơn, đổi địa chỉ giao** từ lần **phát nhãn đầu tiên** của đơn (BR-04; [17](../../ecommerce/17-order-management/README.md)). Cảnh báo đợt `BEFORE_DELIVERY` chưa thu; gửi **thông báo trong ứng dụng** cho Quản lý kho của kho xuất và Sale phụ trách đơn (§4.4 bước 9). |
+| **Hệ thống** | Chỉ mở phiên khi đã lấy hàng xong. Lấy kích thước, khối lượng, cờ cho phép xoay của thùng từ quy cách thùng của SKU. Tính khối lượng quy đổi. Gom thùng thành shipment. Phát mã nhãn vận chuyển cho từng thùng; kiểm cặp LPN – nhãn khi quét (nhãn phải là nhãn của đúng thùng đó). **Khoá huỷ đơn, đổi địa chỉ giao** khi thùng đầu tiên của đơn được dán nhãn (đã kiểm — BR-04; [17](../../ecommerce/17-order-management/README.md)). Cảnh báo đợt `BEFORE_DELIVERY` chưa thu; gửi **thông báo trong ứng dụng** cho Quản lý kho của kho xuất và Sale phụ trách đơn (§4.4 bước 9). |
 
 ---
 
@@ -68,7 +68,7 @@ Module đảm bảo: **đúng đơn – đúng SKU – đủ số thùng – m�
 
 3. **Quét hai lần cho từng thùng:**
    1. **Ô trên — quét mã LPN.** Hệ thống kiểm thùng **đã được lấy cho chính task này** (dòng lấy hàng `Picked`), đúng SKU của dòng đơn và chưa được kiểm. Hợp lệ → thùng `Checked`, ô dưới mở.
-   2. **Ô dưới — quét mã nhãn vận chuyển** dán trên thùng. Đạt → thùng `Labeled` = **"Đã kiểm"**; hai ô xoá trắng, trở về ô trên. Điều kiện đạt: BR-14.
+   2. **Ô dưới — quét mã nhãn vận chuyển** dán trên thùng. Đạt → thùng `Labeled` = **"Đã kiểm"**; hai ô xoá trắng, trở về ô trên. Điều kiện đạt: nhãn phải là **nhãn của đúng thùng vừa quét** (BR-14).
    - Thùng không thuộc đơn này, hoặc LPN không đọc được → từ chối, báo Quản lý kho.
    - Quét nhầm ô (nhãn vận chuyển vào ô LPN, hoặc LPN vào ô nhãn) → từ chối, câu báo chỉ rõ ô nào quét mã nào, **không** báo Quản lý kho là thùng lạ.
    - Quét lại thùng đã kiểm cùng nhãn: không ghi thêm, báo "Thùng này đã kiểm xong".
@@ -82,8 +82,8 @@ Module đảm bảo: **đúng đơn – đúng SKU – đủ số thùng – m�
    - **Nội dung nhãn 100 × 150 mm:** mã vạch (QR góc trên, Code 128 dưới cùng) mang **mã nhãn vận chuyển**; mã đầy đủ in **chữ to** dưới mã vạch để nhập tay khi mã vạch hỏng; dòng "mã + phiên bản"; dòng **"LPN: …" chữ nhỏ, không có mã vạch** (*LC-MA*); mã đơn, người nhận, điện thoại, địa chỉ giao, kho gửi / địa chỉ hoàn hàng, SKU, số cái, khối lượng, khối lượng quy đổi, kích thước, ký hiệu không xoay. **Không in:** mã shipment, mã chuyến, số điểm giao, mã vận đơn / hãng, giá.
    - Các **chú thích cố định** trên nhãn (tên từng trường) ghi **song ngữ: tiếng Việt trước, tiếng Anh sau** *(✅ Đã chốt 2026-11-19)*.
    - Thuật ngữ trên màn hình: **"Mã nhãn vận chuyển"** — là mã của **từng thùng**, không phải mã vận đơn của hãng trên chuyến ([09](../09-shipping/README.md)) *(✅ Đã chốt 02/12/2026 tối — LC-TEN-0212)*.
-   > ⚠️ Giả định (*LC-SHEET-0212*, chờ chủ dự án): chủ dự án muốn **một lần in tất cả như phiếu lấy hàng — cột trái là LPN, cột phải là mã cần quét**. Chưa chốt bản in đó **thay** hay **đi kèm** nhãn 100 × 150 mm từng thùng; tạm thời tài liệu giữ **nhãn từng thùng** như trên. Xem [open-questions](../../open-questions/README.md).
-7. **Khoá đơn từ lần phát nhãn đầu** *(✅ Đã chốt 02/12/2026 — LC-KHOA)* — khi nhãn **đầu tiên** của đơn được phát, đơn **không huỷ được, không đổi địa chỉ giao** nữa ([17](../../ecommerce/17-order-management/README.md)); thông tin trên nhãn vì thế không thay đổi. Vì nhãn phát khi bắt đầu phiên nên đơn bị khoá ngay lúc bắt đầu phiên (trừ đơn đang treo, edge case "Đơn đang treo"). ⚠️ Chủ dự án chưa xác nhận hệ quả này (*Q2*).
+   - **Bảng "In toàn bộ" của phiên** *(✅ Đã chốt 02/12/2026 tối — LC-SHEET-0212 "cả hai")*: ngoài nhãn 100 × 150 mm từng thùng (**giữ nguyên, không bị thay**), phiên có nút **"In toàn bộ"** in một bảng cả phiên giống phiếu lấy hàng ([07](../07-picking/README.md)): mỗi thùng một dòng, **cột trái là LPN, cột phải là mã nhãn vận chuyển cần quét**. Bảng giúp nhân viên đối chiếu nhanh, không thay nhãn dán trên thùng.
+7. **Khoá đơn khi dán nhãn** *(giữ quy tắc hiện có; ✅ Đã chốt 02/12/2026 tối — LC-Q2-0212)* — khi **thùng đầu tiên** của đơn được dán nhãn (đã quét đúng cặp LPN + nhãn, `Labeled`), đơn **không huỷ được, không đổi địa chỉ giao** nữa ([17](../../ecommerce/17-order-management/README.md)); thông tin trên nhãn vì thế không thay đổi. **Việc phát và in nhãn khi bắt đầu phiên không khoá đơn.** Nhãn rách, mất → in lại (bên dưới).
    - **In lại:** nhãn rách, mất, mờ, hoặc đổi quy cách → **in lại** từng thùng, kèm lý do (`TORN` / `LOST` / `UNREADABLE` / `SPEC_CHANGED` / `OTHER`): **phiên bản +1, nhãn cũ vô hiệu**, ghi lịch sử in. Thùng phải **quét lại cặp LPN + nhãn mới** (BR-08). Thùng đã vào shipment / đã lên xe thì quét nhãn mới ở xếp xe ([09](../09-shipping/README.md)).
    - **Thùng kiểu cũ:** thùng đã `Labeled` theo cách cũ (mã vạch là LPN) mà chưa bàn giao được đánh dấu **"Cần in lại nhãn"** *(✅ Đã chốt 02/12/2026 — LC-CU-b)*; in lại là có mã nhãn mới.
 
@@ -111,7 +111,7 @@ Module đảm bảo: **đúng đơn – đúng SKU – đủ số thùng – m�
 | `Pending` | Chờ lấy hàng xong / chờ bắt đầu | → `In Progress`, → `Cancelled` | Nhân viên kho |
 | `In Progress` | Đang quét kiểm & dán nhãn; chỉ người bắt đầu (hoặc Quản lý kho) thao tác | → `Completed` (hoàn tất đủ), → `In Progress` (hoàn tất một phần), → `Cancelled` | Nhân viên kho |
 | `Completed` | Đã kiểm đủ thùng & dán nhãn; mọi thùng đã có shipment | *(cuối)*; → `In Progress` **chỉ khi** một shipment `Ready to Dispatch` của đơn bị huỷ ([09](../09-shipping/README.md) §5.1), để kiểm các thùng thay thế *(✅ Đã chốt 2026-11-19)* | Nhân viên kho |
-| `Cancelled` | Đơn bị huỷ khi **chưa phát nhãn cho thùng nào**; thùng vào hàng chờ cất lại | *(cuối)* | Hệ thống |
+| `Cancelled` | Đơn bị huỷ khi **chưa có thùng nào được dán nhãn (đã kiểm)**; thùng vào hàng chờ cất lại | *(cuối)* | Hệ thống |
 
 ```mermaid
 stateDiagram-v2
@@ -121,7 +121,7 @@ stateDiagram-v2
     InProgress --> InProgress: Hoàn tất một phần
     InProgress --> Completed: Hoàn tất đủ
     Pending --> Cancelled: Đơn huỷ
-    InProgress --> Cancelled: Đơn huỷ (chưa phát nhãn)
+    InProgress --> Cancelled: Đơn huỷ (chưa thùng nào dán nhãn)
     Completed --> InProgress: Huỷ shipment Ready to Dispatch (kiểm thùng thay thế)
     Completed --> [*]
     Cancelled --> [*]
@@ -136,7 +136,7 @@ Thùng có **bốn trạng thái** như trước; nhãn có **phiên bản** (`V
 | `To Check` | Thùng đã lấy cho đơn, đang ở khu xuất hàng, chưa quét LPN. Nhãn có thể **đã phát** (phát nhãn không đổi trạng thái) | → `Checked`, → `Removed` | Nhân viên kho |
 | `Checked` | Đã quét đúng LPN (ô trên); **chờ quét mã nhãn vận chuyển** (ô dưới) | → `Labeled` (quét nhãn đạt), → `Removed` | Nhân viên kho |
 | `Labeled` | **"Đã kiểm":** đã quét đúng cặp LPN + nhãn, **đúng phiên bản nhãn mới nhất**; gom vào shipment khi hoàn tất. Sau khi **in lại nhãn**, thùng vẫn `Labeled` nhưng ở dạng **"Đã in lại — quét lại nhãn"** và chưa tính là đã kiểm cho tới khi quét lại cặp | → `Removed` (thùng hư hỏng, khi chưa thuộc shipment); in lại nhãn (ở lại `Labeled`, chờ quét lại) | Nhân viên kho |
-| `Removed` | Bị loại khỏi đơn (hư hỏng; hoặc đơn huỷ khi chưa phát nhãn); **nhãn bị vô hiệu**; thùng vào hàng chờ cất lại — nhân viên **bóc nhãn vận chuyển khi cất lại** | *(cuối)* | Nhân viên kho / Hệ thống |
+| `Removed` | Bị loại khỏi đơn (hư hỏng; hoặc đơn huỷ khi chưa thùng nào dán nhãn); **nhãn bị vô hiệu**; thùng vào hàng chờ cất lại — nhân viên **bóc nhãn vận chuyển khi cất lại** | *(cuối)* | Nhân viên kho / Hệ thống |
 
 Chữ hiển thị trên màn hình: `To Check` = "Chưa kiểm"; `Checked` = "Đã quét LPN — chờ quét nhãn"; `Labeled` = "Đã kiểm" hoặc "Đã in lại — quét lại nhãn"; thùng kiểu cũ = "Cần in lại nhãn".
 
@@ -164,7 +164,7 @@ stateDiagram-v2
 - **BR-01:** Chỉ kiểm thùng khi phần lấy hàng của task đã `Picked` và thùng đã ở khu xuất hàng (thùng ở khu chờ xuất phải được chuyển sang trước — [07](../07-picking/README.md) BR-11). Hoàn tất khi thiếu thùng chỉ được nếu đơn **cho phép giao một phần**, kèm ghi chú.
 - **BR-02:** **Thùng LPN là kiện giao.** Kho không mở thùng, không đóng lại hàng, không gộp nhiều thùng thành một kiện. Không chọn loại kiện, không cân đo, không niêm phong tại kho.
 - **BR-03:** Mỗi thùng và mỗi shipment chỉ thuộc **một đơn**.
-- **BR-04:** **Khoá đơn từ lần phát nhãn đầu tiên** *(✅ Đã chốt 02/12/2026 — LC-KHOA; thay mốc "thùng đầu tiên dán nhãn")*. Từ khi nhãn đầu tiên của đơn được phát, đơn không huỷ được, không đổi địa chỉ giao ([17](../../ecommerce/17-order-management/README.md)); nhãn phát khi bắt đầu phiên nên mốc này tới ngay lúc bắt đầu phiên (⚠️ *Q2* chờ chủ dự án). Đơn bị huỷ trước mốc đó → phiên `Cancelled`, thùng → `Removed`, thùng vào hàng chờ cất lại ([07](../07-picking/README.md) §4.5).
+- **BR-04:** **Khoá đơn từ thùng đầu tiên dán nhãn** *(giữ quy tắc hiện có; ✅ Đã chốt 02/12/2026 tối — LC-Q2-0212: không thêm mốc khoá mới)*. Từ khi thùng đầu tiên của đơn được dán nhãn giao hàng — tức thùng đã quét đúng cặp LPN + nhãn, trạng thái `Labeled` ("Đã kiểm") — đơn không huỷ được, không đổi địa chỉ giao ([17](../../ecommerce/17-order-management/README.md)). **Phát nhãn và in nhãn khi bắt đầu phiên không khoá đơn.** Đơn bị huỷ trước mốc đó → phiên `Cancelled`, thùng → `Removed`, thùng vào hàng chờ cất lại ([07](../07-picking/README.md) §4.5).
 - **BR-05:** Chỉ thùng **đã lấy cho chính task đó** mới được kiểm; mỗi thùng kiểm một lần; quét lại không ghi thêm.
 - **BR-06:** Chỉ **người bắt đầu phiên** thao tác trên phiên đó; Quản lý kho được thao tác thay.
 - **BR-07:** **Kích thước & khối lượng thùng lấy từ quy cách thùng của SKU** ([01](../01-product-creation/README.md)); không nhập tay tại kho. SKU thiếu quy cách thùng thì không in được nhãn và không hoàn tất được tới khi quy cách được bổ sung. Đây là đầu vào của nhãn, bàn giao và kế hoạch xếp hàng ([09](../09-shipping/README.md)).
@@ -172,8 +172,8 @@ stateDiagram-v2
 - **BR-09:** Khối lượng quy đổi = D × R × C (cm) / 6.000 (hệ số cấu hình được).
 - **BR-10:** Kiểm thùng **không trừ tồn**: tồn đã trừ khi lấy thùng sang khu xuất hàng, hoặc khi chuyển cả tác vụ từ khu chờ xuất sang khu xuất hàng ([07](../07-picking/README.md)).
 - **BR-11:** Đợt thanh toán `BEFORE_DELIVERY` chưa thu **không chặn kiểm thùng**, chỉ sinh cảnh báo khi hoàn tất; việc chặn nằm ở bàn giao ([09](../09-shipping/README.md)).
-- **BR-13:** **Cấu trúc mã nhãn vận chuyển** *(✅ Đã chốt 02/12/2026 tối — LC-MA, LC-TEN-0212)*: `<mã đơn>-C<n>-V<v>` (ví dụ `SO-20261126-000001-C3-V2`) — `C<n>` là số thứ tự thùng của đơn, `V<v>` là phiên bản nhãn. Mã vạch trên nhãn mang **mã đầy đủ có `-V<v>`**; mã nhập tay thiếu `-V` bị từ chối để không lọt nhãn cũ (⚠️ *Q5*). **LPN in trên nhãn chỉ là chữ nhỏ, không có mã vạch.** Thùng loại rồi thay bằng thùng mới thì có số `C<n+1>` và mã mới.
-- **BR-14:** **Mức khớp khi quét nhãn** *(✅ Đã chốt 02/12/2026 tối — LC-KHOP-0212 "trong danh sách")*: nhãn quét ở ô dưới đạt khi (a) **thuộc danh sách nhãn của phiên này**, (b) **chưa gắn với thùng khác** (thùng đó chưa `Labeled`), (c) đúng **phiên bản mới nhất**, (d) **cùng SKU và cùng số cái** với thùng vừa quét. Nhãn của thùng khác cùng SKU, cùng số cái được **chấp nhận và đổi chỗ**: hệ thống đổi mã nhãn giữa hai thùng để nhãn gắn vào thùng vừa quét; mỗi lần đổi ghi vào lịch sử in. Khác SKU hoặc khác số cái → từ chối. ⚠️ Dòng "LPN: …" in trên nhãn đã đổi chỗ có thể khác LPN thật của thùng (*Q1* chờ chủ dự án: giữ / bỏ dòng LPN / bắt buộc đúng nhãn của LPN).
+- **BR-13:** **Cấu trúc mã nhãn vận chuyển** *(✅ Đã chốt 02/12/2026 tối — LC-MA, LC-TEN-0212)*: `<mã đơn>-C<n>-V<v>` (ví dụ `SO-20261126-000001-C3-V2`) — `C<n>` là số thứ tự thùng của đơn, `V<v>` là phiên bản nhãn. Mã vạch trên nhãn mang **mã đầy đủ có `-V<v>`**; *(✅ Đã chốt 02/12/2026 tối — LC-Q5-0212)* mã nhập tay **thiếu `-V<v>`** được hiểu là **phiên bản mới nhất** của thùng đó. **LPN in trên nhãn chỉ là chữ nhỏ, không có mã vạch.** Thùng loại rồi thay bằng thùng mới thì có số `C<n+1>` và mã mới.
+- **BR-14:** **Mức khớp khi quét nhãn** *(✅ Đã chốt 02/12/2026 tối — LC-Q1-0212; thay "trong danh sách + đổi chỗ")*: nhãn quét ở ô dưới đạt khi (a) **là nhãn của đúng thùng vừa quét ở ô trên** (mã nhãn gắn với LPN đó), (b) **thuộc danh sách nhãn đã phát của phiên này** (danh sách in ở bước 6), (c) là **phiên bản mới nhất**. **Không đổi chỗ nhãn giữa hai thùng.** Nhãn của thùng khác trong phiên → từ chối "Nhãn của thùng khác"; dán nhầm thì bóc dán lại đúng thùng. Nhờ vậy dòng "LPN: …" in trên nhãn luôn đúng với thùng.
 
 ### Edge case
 
@@ -184,16 +184,16 @@ stateDiagram-v2
 | Quét thùng không thuộc đơn / LPN lạ | Hệ thống từ chối; báo Quản lý kho kiểm lại phần lấy hàng ([07](../07-picking/README.md)) và tồn ([20](../20-inventory-control/README.md)) |
 | Nhãn LPN rách, không quét được | Quản lý kho in lại nhãn LPN theo mã ([03](../03-receipt/README.md)), rồi quét kiểm |
 | Nhân viên khác muốn làm tiếp phiên của người đã bắt đầu | Bị chặn; Quản lý kho làm thay hoặc phân công lại |
-| Khách muốn huỷ đơn hoặc đổi địa chỉ sau khi nhãn đầu tiên đã được phát | Bị chặn (BR-04); Sale xử lý với khách theo [17](../../ecommerce/17-order-management/README.md) |
+| Khách muốn huỷ đơn hoặc đổi địa chỉ sau khi thùng đầu tiên đã dán nhãn (đã kiểm) | Bị chặn (BR-04); Sale xử lý với khách theo [17](../../ecommerce/17-order-management/README.md) |
 | SKU chưa khai báo quy cách thùng | Không in được nhãn; Quản lý kho bổ sung quy cách thùng ở [01](../01-product-creation/README.md) rồi in |
 | Kích thước thực của thùng khác quy cách khai báo | Quản lý kho sửa quy cách thùng ở [01](../01-product-creation/README.md); thùng đã kiểm dùng quy cách mới khi in lại nhãn / lập kế hoạch xe |
 | Đơn còn chờ hàng từ Đơn sản xuất (`Awaiting Stock`) | Chỉ kiểm & giao trước phần đã có khi Sale cho phép giao một phần; nếu không, Quản lý kho giữ thùng ở khu chờ xuất hoặc chờ đủ hàng ([07](../07-picking/README.md)) |
-| Địa chỉ giao không hợp lệ | Phát hiện trước khi phát nhãn: Sale treo đơn lý do `ADDRESS` ([17](../../ecommerce/17-order-management/README.md)), liên hệ khách sửa rồi gỡ treo. Đã phát nhãn: không đổi được; xử lý theo kết quả giao ([09](../09-shipping/README.md)) |
+| Địa chỉ giao không hợp lệ | Phát hiện trước khi dán nhãn: Sale treo đơn lý do `ADDRESS` ([17](../../ecommerce/17-order-management/README.md)), liên hệ khách sửa rồi gỡ treo. Đã dán nhãn: không đổi được; xử lý theo kết quả giao ([09](../09-shipping/README.md)) |
 | Hợp đồng còn đợt `BEFORE_DELIVERY` chưa thu | Hoàn tất vẫn được, kèm cảnh báo; bàn giao bị chặn tới khi đợt đó đã thu |
-| **Dán nhầm nhãn** sang thùng khác (cùng SKU, cùng số cái) | Quét thùng + nhãn vừa dán → hệ thống **đổi chỗ** mã nhãn giữa hai thùng (BR-14); không cần in lại. Khác SKU / số cái → từ chối "Nhãn này in cho mã hàng khác"; dán lại đúng nhãn |
+| **Dán nhầm nhãn** sang thùng khác | Quét thùng + nhãn vừa dán → từ chối "Nhãn của thùng khác" (BR-14); nhân viên bóc nhãn, dán đúng nhãn của thùng rồi quét lại. Không đổi chỗ nhãn, không cần in lại |
 | **Quét nhầm ô** (nhãn vào ô LPN, LPN vào ô nhãn) | Từ chối, câu báo nói rõ ô nào quét mã nào; không báo Quản lý kho |
 | **Quét nhãn cũ** sau khi in lại | Từ chối "Nhãn cũ (v{x}). Dùng nhãn mới v{y}, bóc nhãn cũ"; nhân viên bóc nhãn cũ, dán và quét nhãn mới |
-| Nhãn của thùng đã loại; nhãn không thuộc đơn này; nhãn đã dán cho thùng khác | Từ chối với câu ngắn tương ứng ("Nhãn của thùng đã loại", "Nhãn này không thuộc đơn này", "Nhãn này đã dán cho thùng {LPN}") |
+| Nhãn của thùng đã loại; nhãn không thuộc đơn này; nhãn của thùng khác | Từ chối với câu ngắn tương ứng ("Nhãn của thùng đã loại", "Nhãn này không thuộc đơn này", "Nhãn của thùng khác") |
 | **Thùng bị loại sau khi đã in nhãn** | Nhãn của thùng bị vô hiệu; **bóc nhãn khi cất lại**; thùng thay thế là dòng lấy hàng mới, mã nhãn mới `C<n+1>` |
 | **In lại nhãn khi thùng đã lên xe** | Quét nhãn mới ở xếp xe; ký bàn giao chặn tới khi mọi kiện trên xe đã quét bản mới nhất (BR-08, [09](../09-shipping/README.md)) |
 | Đơn đang treo khi bắt đầu phiên *(bổ sung cho dòng "Đơn đang treo" về chặn dán nhãn)* | Vẫn bắt đầu phiên và quét ô trên; **chưa phát / in được nhãn** (màn hình ghi "Đơn đang tạm giữ ({lý do}). Chờ Sale gỡ rồi in nhãn"), ô dưới khoá; gỡ treo xong nút "In nhãn" hiện ra. Vì nhãn chưa phát nên đơn chưa bị khoá theo BR-04 |
@@ -207,10 +207,10 @@ stateDiagram-v2
 
 | Module | Quan hệ |
 |--------|---------|
-| [07 · Picking](../07-picking/README.md) | Task `Picked` mở phiên kiểm thùng; thùng lấy thẳng về `DISPATCH` hoặc chuyển từ khu chờ xuất; lấy bổ sung cho đơn giao một phần; thùng bị loại / đơn huỷ (trước khi phát nhãn) → hàng chờ cất lại |
+| [07 · Picking](../07-picking/README.md) | Task `Picked` mở phiên kiểm thùng; thùng lấy thẳng về `DISPATCH` hoặc chuyển từ khu chờ xuất; lấy bổ sung cho đơn giao một phần; thùng bị loại / đơn huỷ (trước khi dán nhãn) → hàng chờ cất lại |
 | [09 · Shipping](../09-shipping/README.md) | Nhận shipment `Ready to Dispatch` (thùng LPN, kích thước, khối lượng, cờ xoay, mã nhãn vận chuyển); xếp xe / bàn giao chỉ quét mã nhãn vận chuyển bản mới nhất để lập kế hoạch xếp hàng lên xe — mọi đơn giao nguyên chuyến |
 | [01 · Product Creation](../01-product-creation/README.md) | Quy cách thùng của SKU: số cái chuẩn / thùng, kích thước, khối lượng thùng đầy, cờ cho phép xoay |
-| [17 · Order Management](../../ecommerce/17-order-management/README.md) | Đơn `Packed` / `Partially Fulfilled`; giao một phần do Sale quyết; thông tin giao hàng in trên nhãn; lần phát nhãn đầu tiên là mốc hết huỷ và khoá địa chỉ giao |
+| [17 · Order Management](../../ecommerce/17-order-management/README.md) | Đơn `Packed` / `Partially Fulfilled`; giao một phần do Sale quyết; thông tin giao hàng in trên nhãn; thùng đầu tiên dán nhãn là mốc hết huỷ và khoá địa chỉ giao |
 | [15 · Payment](../../ecommerce/15-payment/README.md) | Cảnh báo đợt `BEFORE_DELIVERY` của hợp đồng chưa thu khi hoàn tất |
 | [20 · Inventory Control](../20-inventory-control/README.md) | Thùng LPN; thùng hư hỏng cách ly ở khu `QUARANTINE` |
 | [03 · Receipt](../03-receipt/README.md) | Nhãn LPN cấp khi nhập kho; in lại nhãn LPN; hàng hoàn chỉ quét LPN (không dùng mã nhãn vận chuyển) |
