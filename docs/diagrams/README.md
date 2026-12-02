@@ -430,7 +430,7 @@ sequenceDiagram
             OM->>PAY: Đơn Returned, xử lý hoàn tiền (15) — luật cũ
         else Không do lỗi hãng (mọi lý do trừ thất lạc, hư hỏng) — 2026-12-01
             OM->>OM: Mở ca giao thất bại chờ Sale ngay khi hãng báo hoàn hàng, đợt sau không release — kho xác nhận phiếu Hàng hoàn (chỉ nhập hàng, không động tiền) thì đơn On Hold, lý do DELIVERY_FAILED, treo khác tạm dừng
-            SALE-->>CUST: Liên hệ khách (ngoài hệ thống / chat) — hệ thống không tự nhắn khách
+            SALE-->>CUST: Liên hệ khách (ngoài hệ thống / chat) — hệ thống chỉ đăng thẻ Giao không thành công vào chat
             alt Giao lại riêng / giao kèm đợt sau (chỉ sau khi kho nhận hàng)
                 SALE->>OM: Ghi nguyên nhân thực tế, quyết định, phí giao lại (chưa thuế, 0 được, hệ thống gợi ý số) — rút lại được trước release
                 WM->>SHIP: Release shipment mới chở hàng hoàn (cùng đơn, cùng đợt — kèm đợt sau thì đợt đó release được ngay, cùng kho, cùng lúc, hàng hoàn trên một xe chở đợt đó), giao như thường
