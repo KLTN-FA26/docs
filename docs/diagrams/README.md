@@ -96,7 +96,7 @@ flowchart TD
     PA_DONE --> HOLD["Thùng cất xong được giữ cho đơn liên quan — 17"]
     HOLD --> ORDER_CHECK{"Mọi Đơn sản xuất của đơn<br/>đã Received và đã giữ đủ thùng?"}
     ORDER_CHECK -->|Chưa| WAIT(["Đơn tiếp tục Awaiting Stock"])
-    ORDER_CHECK -->|Rồi| RTF(["Đơn: Ready to Fulfill → luồng §2"])
+    ORDER_CHECK -->|Rồi| RTF(["Đợt đủ hàng: báo Quản lý kho, chờ xuất kho → luồng §2"])
     HOLD -.->|"thùng lỗi phát hiện sau nhập kho"| DEFECT["Quản lý kho cách ly, ghi giảm DAMAGED có duyệt — 20<br/>hệ thống báo Điều phối sản xuất"]
     DEFECT -.->|"đơn bán còn thiếu: Đơn sản xuất bù<br/>tham chiếu Đơn sản xuất gốc và phiếu điều chỉnh"| PO_DRAFT
 ```
@@ -184,7 +184,7 @@ sequenceDiagram
         WH->>INVSYS: Cất vào khu OVERFLOW → tồn Available, dời lên bin khi có chỗ (11)
     end
     INVSYS->>OM: Giữ thùng cho đơn liên quan
-    OM->>OM: Mọi Đơn sản xuất đã Received, giữ đủ thùng → Ready to Fulfill
+    OM->>OM: Mọi Đơn sản xuất đã Received, giữ đủ thùng → báo Quản lý kho (đợt chờ xuất kho)
     RC->>RC: Cất hết mọi thùng → Closed
     opt Đơn vị sản xuất không giao nốt
         PC->>PO: Đóng thiếu (Closed, có lý do)
@@ -246,9 +246,9 @@ flowchart TD
     AW_CHOICE -->|"Chờ đủ hàng"| AW_BIN["Thùng nằm tại bin, đã giữ cho đơn"]
     AW_CHOICE -->|"Quản lý kho dùng khu chờ xuất: đích STAGING"| TASK
     AW_CHOICE -->|"Sale cho phép giao một phần: đích DISPATCH"| TASK
-    AW_BIN -.->|"thành phẩm nhập kho xuất, cất xong — §1"| RECV["Mọi Đơn sản xuất của đơn đã Received, giữ đủ thùng<br/>Đơn: Ready to Fulfill<br/>đợt BEFORE_DELIVERY → Due"]
+    AW_BIN -.->|"thành phẩm nhập kho xuất, cất xong — §1"| RECV["Mọi Đơn sản xuất của đơn đã Received, giữ đủ thùng<br/>báo Quản lý kho: đợt chờ xuất kho"]
 
-    ENOUGH -->|Đủ| RELEASE["Đơn: Ready to Fulfill — đợt BEFORE_DELIVERY → Due<br/>Quản lý kho của kho xuất release<br/>phân bổ đủ N thùng LPN cụ thể mỗi dòng — bin, lô, FIFO"]
+    ENOUGH -->|Đủ| RELEASE["Quản lý kho của kho xuất release — nút Xuất kho chỉ hiện khi đợt đã giữ đủ thùng<br/>Đơn: Ready to Fulfill (đã xuất kho) — đợt BEFORE_DELIVERY → Due<br/>phân bổ đủ N thùng LPN cụ thể mỗi dòng — bin, lô, FIFO"]
     RELEASE --> TASK
     RECV --> HAS_TASK{"Đơn đã có task?"}
     HAS_TASK -->|Chưa| TASK["Quản lý kho tạo task, giao người<br/>chọn đích lấy hàng: DISPATCH / STAGING<br/>mỗi thùng đã phân bổ một dòng lấy hàng<br/>đơn Ready to Fulfill → Picking, đơn Awaiting Stock giữ nguyên"]
@@ -338,9 +338,9 @@ sequenceDiagram
             WM->>PICKER: Tạo task đích STAGING cho phần có sẵn
             PICKER->>INVSYS: Lấy nguyên thùng về khu STAGING (MOVE, chưa trừ tồn) → task Staged
         end
-        PO-->>OM: Thành phẩm nhập kho xuất đủ (luồng §1) → Ready to Fulfill
+        PO-->>OM: Thành phẩm nhập kho xuất đủ (luồng §1) → báo Quản lý kho; release → Ready to Fulfill
     else Đủ hàng
-        OM->>OM: Ready to Fulfill
+        OM->>OM: Đủ hàng → báo Quản lý kho; Quản lý kho release → Ready to Fulfill
     end
     OM->>PAY: Đợt BEFORE_DELIVERY chuyển Due
     WM->>INVSYS: Release, phân bổ đủ N thùng LPN mỗi dòng tại kho xuất (FIFO)
@@ -532,7 +532,7 @@ flowchart TD
     SNAP --> RFQ["Khách bấm Yêu cầu báo giá: số thùng, ngày giao mong muốn<br/>hoặc Yêu cầu báo giá cả dự án: bản chờ duyệt / bị trả lại / Approved, số thùng từng bản, một ngày giao chung<br/>Sale được báo khi mọi dòng Approved<br/>mở chat với Sale kèm thẻ yêu cầu báo giá — nhiều dòng khi cả dự án (16)"]
     PENDING -.->|"Đã gửi kèm yêu cầu báo giá:<br/>Sale nhận ngay, chỉ lập báo giá khi Approved"| RFQ
     PATH -->|"Không — SKU riêng của khách đã có"| QUOTE
-    RFQ --> QUOTE["Sale lập báo giá (14) — một báo giá nhiều dòng khi yêu cầu cả dự án, mọi dòng Approved<br/>số thùng khách nêu là gợi ý, ngày giao mong muốn → ngày giao khách yêu cầu<br/>số thùng từng dòng, đơn giá / cái do Sale nhập — điền sẵn từ bảng giá riêng nội bộ, không có thì giá chuẩn của quy cách<br/>bậc giá và MOQ theo số thùng, hiệu lực<br/>SKU sản xuất lần đầu: thêm dòng phí khuôn / bản in<br/>địa chỉ giao — chọn trong sổ hoặc thêm mới, kho dự kiến xuất, số thùng từng đợt<br/>ước tính ngân sách vận chuyển → phụ phí / thùng từng dòng, Sale sửa không cần duyệt<br/>dòng phí vận chuyển = Σ phụ phí × số thùng"]
+    RFQ --> QUOTE["Sale lập báo giá (14) — một báo giá nhiều dòng khi yêu cầu cả dự án, mọi dòng Approved<br/>số thùng khách nêu là gợi ý, ngày giao mong muốn → ngày giao khách yêu cầu<br/>dòng từ yêu cầu khoá SKU, Sale không thêm dòng<br/>số thùng từng dòng, giá một thùng do Sale nhập, lưu đơn giá / cái — điền sẵn từ bảng giá riêng nội bộ, không có thì giá chuẩn của quy cách<br/>một bậc từ số thùng của dòng, không MOQ, hiệu lực<br/>SKU sản xuất lần đầu: thêm dòng phí khuôn / bản in<br/>địa chỉ giao — chọn trong sổ hoặc thêm mới, kho dự kiến xuất, số thùng từng đợt<br/>ước tính ngân sách vận chuyển → phụ phí / thùng từng dòng, Sale sửa không cần duyệt<br/>dòng phí vận chuyển = Σ phụ phí × số thùng"]
     QUOTE --> PRICE_CHECK{"Sale bấm Gửi — hệ thống đo từng bậc so với giá tham chiếu<br/>có bậc giảm quá ngưỡng (cấu hình, mặc định 10%)<br/>hoặc không có giá tham chiếu? (14 BR-10)"}
     PRICE_CHECK -->|Không| Q_SENT["Gửi báo giá cho khách — Sent<br/>khách thấy giá trên báo giá / thẻ báo giá trong chat"]
     PRICE_CHECK -->|Có| PRICE_REVIEW["Chờ duyệt giá — vẫn Draft, khách không thấy, khoá sửa và gửi<br/>báo Quản lý kinh doanh trong ứng dụng<br/>lưu giá tham chiếu, nguồn, mức giảm từng bậc (14 BR-24)"]

@@ -122,7 +122,7 @@ Order Management là **lớp điều hành** (orchestration): nó không tự l�
 
 ### 4.1. Tiếp nhận đơn đã xác nhận
 
-1. Đơn từ [14](../14-cart-and-order/README.md) vào xử lý khi `Confirmed`: hợp đồng `Signed`, mọi đợt `ON_SIGNING` đã thu đủ ([15](../15-payment/README.md)), không bị treo tín dụng. Trước đó (`Draft`, `Pending Contract`, `Pending Payment`) đơn chỉ được theo dõi, chưa chọn kho xuất, chưa giữ hàng.
+1. Đơn từ [14](../14-cart-and-order/README.md) vào xử lý khi `Confirmed`: hợp đồng `Signed`, mọi đợt `ON_SIGNING` đã thu đủ ([15](../15-payment/README.md)), không bị treo tín dụng. Trước đó (`Draft`, `Pending Contract`, `Pending Payment`) đơn chỉ được theo dõi, chưa chọn kho xuất, chưa giữ hàng. *(✅ Chủ dự án chốt 2026-12-03 — [open-questions D113](../../open-questions/README.md))* Đơn vừa `Confirmed` thì hệ thống **báo ngay** Sale phụ trách khách (quy tắc chung) **chọn kho xuất**; lượt quét mỗi giờ giữ lại làm lưới an toàn. Trang đơn nêu bước tiếp theo **"Chọn kho xuất"** ở đầu trang cho người có quyền.
 
 ### 4.2. Chọn kho xuất, kiểm tồn & release
 
@@ -153,8 +153,8 @@ Order Management là **lớp điều hành** (orchestration): nó không tự l�
 
    - **Ước tính tải** *(✅ Chốt lại 2026-11-29 — thay "Sale / Quản lý kho ước tính tải")* — **Quản lý kho của kho xuất** ước tính số thùng, m³, kg và số xe dự kiến cho **cả đơn** hoặc cho **một đợt giao** của đơn, từ khi đơn `Confirmed` và đã có kho xuất ([09](../../warehouse/09-shipping/README.md) §4.0). Ước tính **chỉ để tham khảo**: không bước nào của đơn chờ hay kiểm ước tính. Quản lý kho của kho khác không ước tính được đơn này. Sale không ước tính và không xem ước tính: điều Sale cần để trả lời khách là **kho xuất** và **ngày giao dự kiến**, không phải số xe (BR-35).
 5. **Kết quả kiểm tồn:**
-   - **Đủ hàng** → đơn `Ready to Fulfill`; **Quản lý kho của kho xuất release** đơn: hàng giữ được phân bổ vào **các thùng (LPN) cụ thể** (bin, lô) ([20](../../warehouse/20-inventory-control/README.md)), tạo tác vụ lấy hàng và giao người → [Picking](../../warehouse/07-picking/README.md).
-   - **Thiếu hàng** → đợt giao thiếu hiện trong danh sách **đợt giao còn thiếu** của lịch sản xuất (§4.12); **Điều phối sản xuất** lập **Đơn sản xuất** cho phần thiếu (§4.3); khi Đơn sản xuất được gửi (`Sent`) → đơn `Awaiting Stock`. Khách không muốn chờ sản xuất thì Sale giảm số thùng với khách (theo quy tắc sửa đơn §4.7). Sale báo khách và **dời cửa sổ giao** (§4.5) nếu trễ so với lịch giao.
+   - **Đủ hàng** — đợt giao kế tiếp đã giữ đủ thùng → *(✅ Chủ dự án chốt 2026-12-03 — [open-questions D113](../../open-questions/README.md))* hệ thống **báo Quản lý kho của kho xuất** (đợt đủ hàng chờ xuất kho); nút **Xuất kho** chỉ hiện khi đợt kế tiếp đã giữ đủ thùng, chưa đủ thì nêu lý do (đã giữ bao nhiêu / cần bao nhiêu thùng). **Quản lý kho của kho xuất release** đơn → đơn `Ready to Fulfill` (đã xuất kho): hàng giữ được phân bổ vào **các thùng (LPN) cụ thể** (bin, lô) ([20](../../warehouse/20-inventory-control/README.md)), tạo tác vụ lấy hàng và giao người → [Picking](../../warehouse/07-picking/README.md).
+   - **Thiếu hàng** → đợt giao thiếu hiện trong danh sách **đợt giao còn thiếu** của lịch sản xuất (§4.12); *(✅ Chủ dự án chốt 2026-12-03 — [open-questions D113](../../open-questions/README.md))* Sale chọn kho xuất mà đợt còn thiếu thì hệ thống **báo Điều phối sản xuất**; trang đầu của Điều phối sản xuất có hàng việc **"Cần lập đơn sản xuất"** và trang đơn có lối **lập Đơn sản xuất** cho đợt thiếu; **Điều phối sản xuất** lập **Đơn sản xuất** cho phần thiếu (§4.3); khi Đơn sản xuất được gửi (`Sent`) → đơn `Awaiting Stock`. Khách không muốn chờ sản xuất thì Sale giảm số thùng với khách (theo quy tắc sửa đơn §4.7). Sale báo khách và **dời cửa sổ giao** (§4.5) nếu trễ so với lịch giao.
    - **Đơn nhiều đợt giao** — "đủ hàng / thiếu hàng" ở trên xét cho **đợt giao kế tiếp** (đợt sớm nhất chưa bàn giao): đợt 1 đủ thì đơn `Ready to Fulfill` dù đợt sau còn thiếu. Phần thiếu của các đợt sau được Điều phối sản xuất lập Đơn sản xuất **dần theo từng đợt**; hệ thống nhắc bằng cảnh báo `PO_NEEDED` (§4.12).
 
 ### 4.3. Đơn sản xuất (Production Order)
@@ -165,7 +165,7 @@ Order Management là **lớp điều hành** (orchestration): nó không tự l�
 
 > ✅ Đã chốt 2026-11-05, cập nhật 2026-11-07: danh mục Đơn vị sản xuất do **Điều phối sản xuất** khai báo và duy trì (trước đây Sales Manager). Xem [open-questions](../../open-questions/README.md).
 
-6. **Lập Đơn sản xuất** (`Draft`) — **Điều phối sản xuất lập, chỉ từ đơn bán**, cho phần thiếu của **một đợt giao**: đơn `Confirmed` thiếu thành phẩm sau khi đã kiểm tồn SKU riêng tại kho xuất (bước 3); Điều phối sản xuất chọn đợt giao (từ danh sách đợt giao còn thiếu — §4.12), hệ thống điền sẵn các dòng thiếu của đợt đó. Đơn nhiều đợt thì lập dần cho từng đợt, không cần lập hết khi đơn vừa `Confirmed`. Không có Đơn sản xuất bổ sung tồn; **Đơn sản xuất bù** cho hàng lỗi vẫn gắn đơn bán (§4.13).
+6. **Lập Đơn sản xuất** (`Draft`) — **Điều phối sản xuất lập, chỉ từ đơn bán**, cho phần thiếu của **một đợt giao**: đơn `Confirmed` thiếu thành phẩm sau khi đã kiểm tồn SKU riêng tại kho xuất (bước 3); Điều phối sản xuất chọn đợt giao (từ danh sách đợt giao còn thiếu — §4.12), hệ thống điền sẵn các dòng thiếu của đợt đó. Đơn nhiều đợt thì lập dần cho từng đợt, không cần lập hết khi đơn vừa `Confirmed`. *(✅ Chủ dự án chốt 2026-12-03 — [open-questions D113](../../open-questions/README.md))* Đơn **chưa có kho xuất** thì chưa lập được Đơn sản xuất (kho nhận = kho xuất của đơn); danh sách cần lập xếp các đơn đó vào nhóm **"Chờ Sale chọn kho xuất"** kèm Sale phụ trách. Không có Đơn sản xuất bổ sung tồn; **Đơn sản xuất bù** cho hàng lỗi vẫn gắn đơn bán (§4.13).
 
    | Phần | Nội dung |
    |------|----------|
@@ -536,7 +536,7 @@ Báo cáo khác: bảng sức chứa kho ([06](../../warehouse/06-warehouse-map-
 | `Pending Payment` | Hợp đồng đã ký, chờ đợt `ON_SIGNING` | → `Confirmed`, → `Cancelled` | Hệ thống ([15](../15-payment/README.md)) / Sale |
 | `Confirmed` | Hợp đồng đã ký, đủ điều kiện theo hợp đồng; Sale chọn kho xuất, hệ thống kiểm tồn & giữ hàng tại kho xuất; Đơn sản xuất (nếu thiếu) đang lập (chưa gửi) | → `Ready to Fulfill`, → `Awaiting Stock`, → `On Hold`, → `Cancelled` | Sale / Hệ thống |
 | `Awaiting Stock` | Thiếu thành phẩm; có Đơn sản xuất đang mở (đã gửi) | → `Ready to Fulfill`, → `Partially Fulfilled` (giao trước phần có sẵn), → `On Hold`, → `Cancelled` | Hệ thống (nhận đủ hàng) / Sale |
-| `Ready to Fulfill` | Đủ hàng tại kho xuất, chờ / đã được Quản lý kho release | → `Picking`, → `On Hold`, → `Cancelled` | Hệ thống / Quản lý kho → 07 |
+| `Ready to Fulfill` | Quản lý kho đã release đợt kế tiếp đủ hàng — **đã xuất kho** (*(✅ Chủ dự án chốt 2026-12-03 — [open-questions D114](../../open-questions/README.md))*) | → `Picking`, → `On Hold`, → `Cancelled` | Hệ thống / Quản lý kho → 07 |
 | `Picking` | Kho đang lấy nguyên thùng (về khu chờ xuất hoặc khu xuất hàng) | → `Packed` (hoàn tất kiểm thùng đủ), → `Partially Fulfilled` (hoàn tất kiểm thùng một phần — 08 §4.4), → `On Hold`, → `Cancelled` | 07 / 08 |
 | `Packed` | Đã kiểm đủ thùng & dán nhãn giao hàng; **huỷ được tới trước khi bắt đầu xếp xe** (thùng về kệ, nhãn vô hiệu — BR-12), từ đó không huỷ được; bàn giao bị chặn nếu đợt `BEFORE_DELIVERY` chưa thu đủ | → `Shipped`, → `Partially Fulfilled`, → `On Hold`, → `Cancelled` (trước khi xếp xe) | 08 / 09 |
 | `Partially Fulfilled` | Giao một phần: đã **hoàn tất kiểm thùng một phần** (08 §4.4 — kể cả khi phần đã kiểm chưa bàn giao) hoặc đã bàn giao một phần (từ kho xuất); phần còn lại chờ hoặc bị đóng *(✅ Đã chốt 2026-11-12)* | → `Packed` (phần còn lại kiểm đủ khi **chưa có thùng nào bàn giao**), → `Shipped`, → `Delivery Failed`, → `Delivered`, → `Returned`, → `Partially Refunded` (hoàn tiền của shipment hoàn về được ghi nhận khi các shipment khác đã giao — không qua `Returned`) *(✅ Đã chốt 2026-11-19; từ 2026-12-01 chỉ còn cho lỗi do hãng)*, → `On Hold` (kể cả hệ thống treo `DELIVERY_FAILED` khi một shipment hoàn về không do lỗi hãng — §4.15) | 07 / 08 / 09 / 15 |
@@ -623,6 +623,24 @@ stateDiagram-v2
 > Treo tay được từ `Confirmed`, `Awaiting Stock`, `Ready to Fulfill`, `Picking`, `Partially Fulfilled`, `Packed`. Gỡ treo quay về đúng trạng thái trước đó. Sơ đồ chỉ vẽ nhánh treo tín dụng và *(✅ 2026-12-01)* nhánh treo `DELIVERY_FAILED` của hàng hoàn không do lỗi hãng (§4.15) để dễ đọc; treo `DELIVERY_FAILED` đặt khi kho xác nhận phiếu nhập hàng hoàn, không gỡ tay mà gỡ khi Sale quyết định ca đang mở cuối cùng, và trạng thái sau đó theo quyết định (⚠️ D58 điểm D).
 
 > ⚠️ Giả định: Quản lý kho sửa tay được `Delivered` → `Delivery Failed` (và ngược lại) khi hãng báo sai và đơn **chưa hoàn tất**, bắt buộc lý do; mốc giao hàng của đợt `AFTER_DELIVERY` ([15](../15-payment/README.md)) tính lại theo kết quả mới ([09](../../warehouse/09-shipping/README.md) §4.3 bước 5, §5.1). Xem [open-questions E17](../../open-questions/README.md).
+
+### 5.1a. Thanh tiến trình trên trang đơn (nội bộ) *(✅ Chủ dự án chốt 2026-12-03 — [open-questions D114](../../open-questions/README.md))*
+
+Trang đơn trong back office vẽ tiến độ theo **các bước dưới đây**, mỗi bước khớp đúng trạng thái thật (§5.1):
+
+| Bước hiển thị | Trạng thái |
+|---------------|------------|
+| Chờ ký hợp đồng | `Pending Contract` |
+| Chờ thanh toán | `Pending Payment` |
+| Đã xác nhận (chọn kho xuất, giữ hàng) | `Confirmed` |
+| Chờ hàng / đang sản xuất | `Awaiting Stock` |
+| Đã xuất kho | `Ready to Fulfill` (Quản lý kho đã release) |
+| Lấy hàng & kiểm thùng | `Picking`, `Packed` |
+| Đang vận chuyển | `Shipped` |
+| Đã giao | `Delivered` |
+| Hoàn tất | `Completed`, `Closed` |
+
+Đơn `Draft` chưa tới bước nào. Trạng thái rẽ nhánh (treo, giao thất bại, trả hàng, hoàn tiền, huỷ) **giữ các bước đã qua** theo trạng thái trước đó, không lùi về hai bước đầu.
 
 ### 5.2. Trạng thái đơn khách thấy trên cổng
 
@@ -800,7 +818,7 @@ Khoản phí giao lại của ca `Redelivered` đến hạn khi chuyến `Delive
 
 - **BR-01:** Trạng thái đơn là **hợp nhất** từ các module thực thi. Chỉ chuyển theo bảng §5.1 (cả ứng dụng lẫn cơ sở dữ liệu cùng chặn).
 - **BR-02:** Đơn chỉ được chọn kho xuất, giữ hàng và chuyển cho kho khi `Confirmed`: hợp đồng `Signed`, mọi đợt `ON_SIGNING` đã thu đủ, không bị treo tín dụng. *(✅ Đã chốt 2026-11-28)* `Customer Signed` mới là khách đã ký, chờ công ty ký; chưa xác nhận đơn, chưa sinh đợt thanh toán. Công ty ký sau hoặc Sale ghi nhận file hai bên đã ký mới đưa hợp đồng tới `Signed` ([14](../14-cart-and-order/README.md) BR-14, BR-15).
-- **BR-03:** Không release cho kho khi đơn `On Hold` hoặc chưa giữ đủ thùng cho phần sẽ xuất. Release do Quản lý kho của kho xuất thực hiện. *(✅ 2026-12-01 — D58, theo backend)* Cũng không release khi đơn còn **hàng hoàn chờ Sale quyết định** (từ lúc hãng báo hoàn hàng), hoặc hàng giao lại **đã release mà chưa bàn giao**; chuyến giao lại riêng không release khi một đợt của đơn đã release mà chưa bàn giao (BR-38).
+- **BR-03:** Không release cho kho khi đơn `On Hold` hoặc chưa giữ đủ thùng cho phần sẽ xuất. Release do Quản lý kho của kho xuất thực hiện. *(✅ Chủ dự án chốt 2026-12-03 — [open-questions D113](../../open-questions/README.md))* Nút **Xuất kho** chỉ hiện khi đợt kế tiếp đã giữ đủ thùng; đợt chuyển sang đủ hàng thì Quản lý kho của kho xuất được báo. *(✅ 2026-12-01 — D58, theo backend)* Cũng không release khi đơn còn **hàng hoàn chờ Sale quyết định** (từ lúc hãng báo hoàn hàng), hoặc hàng giao lại **đã release mà chưa bàn giao**; chuyến giao lại riêng không release khi một đợt của đơn đã release mà chưa bàn giao (BR-38).
 - **BR-04:** Đơn `Awaiting Stock` phải luôn có ít nhất một **Đơn sản xuất** đang mở đã gửi (`Sent` / `Accepted` / `Sample Pending` / `In Production` / `Partially Received`) cho phần thiếu **của đợt giao kế tiếp**.
 - **BR-05:** **Đơn sản xuất chỉ phát sinh từ đơn bán**, do **Điều phối sản xuất lập** (quyền "Lập Đơn sản xuất" — [00 §2.3](../../00-system-overview/README.md)) cho phần thiếu sau khi đã kiểm tồn SKU riêng tại kho xuất (hàng dư, hàng trả). Đầu đơn có đơn bán liên quan, **đúng một đợt giao** của lịch giao (một đợt có thể có nhiều Đơn sản xuất), khách, đơn vị sản xuất (từ danh mục), **kho nhận = kho xuất của đơn bán**, ngày cần hàng, người lập, người gửi. Dòng là SKU riêng của khách của đơn, **số thùng** nguyên ≥ 1 (kèm số cái / thùng, tổng số cái, quy cách thùng), yêu cầu đóng thùng / dán nhãn, và bắt buộc đính kèm **design snapshot và file mô tả thiết kế** chốt khi bản thiết kế được duyệt ([12](../12-product-design/README.md)). Đơn sản xuất **bù** (BR-31) cũng gắn đơn bán và theo cùng quy tắc.
 - **BR-06:** Đơn sản xuất chỉ **huỷ** khi chưa in hàng loạt (`Draft` / `Sent` / `Accepted` / `Sample Pending`); chỉ **đóng** từ `In Production` (dừng hẳn, chưa nhận gì) hoặc `Partially Received` (đóng thiếu); cả hai bắt buộc lý do, do Điều phối sản xuất thực hiện (hệ thống tự huỷ / đóng khi đơn bán bị huỷ / đóng phần còn lại). `Received` do hệ thống chuyển khi nhập đủ.
