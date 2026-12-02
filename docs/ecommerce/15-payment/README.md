@@ -39,7 +39,7 @@ Ghi nhận **tiền khách chuyển khoản theo từng đợt thanh toán của
 Payment quyết định các mốc tiền của đơn:
 
 - Đợt `ON_SIGNING` thu đủ → đơn `Pending Payment` tự chuyển `Confirmed` ([14](../14-cart-and-order/README.md)).
-- Đợt `BEFORE_DELIVERY` chưa thu đủ → **chặn bàn giao vận chuyển** ([09](../../warehouse/09-shipping/README.md)).
+- Đợt `BEFORE_DELIVERY` chưa thu đủ → **cảnh báo** khi xếp xe / bàn giao vận chuyển, không chặn *(Quyết định 02/12/2026)* ([09](../../warehouse/09-shipping/README.md)).
 - Đơn hoàn tất và mọi đợt thu đủ → hợp đồng `Completed`.
 
 ---
@@ -52,7 +52,7 @@ Payment quyết định các mốc tiền của đơn:
 | **Kế toán (Accountant)** | Đối chiếu sao kê, **lập phiếu thu** cho các đợt / khoản phí huỷ; xử lý **hàng chờ giao dịch ngân hàng**: gán giao dịch vào đợt (lập phiếu thu từ giao dịch) hoặc bỏ qua có lý do (§4.2 bước 6); **huỷ phiếu thu** ghi sai; chuyển khoản hoàn (ngoài hệ thống) rồi **ghi nhận đã hoàn**. **Duyệt / từ chối hợp đồng chờ duyệt công nợ trước khi gửi** và **đơn treo vì tín dụng** (§4.3). Duyệt hạn mức và kỳ hạn công nợ của khách ([18](../18-customer-information/README.md)); **duyệt / từ chối đề nghị cấp hạn mức** — là người duy nhất quyết (§4.3 bước 11a, BR-21). Xem và **xuất Excel** **báo cáo công nợ theo khách & tuổi nợ**; lọc danh sách phiếu thu theo ngày nhận, xem tổng và **xuất Excel** để nhập phần mềm kế toán (§4.7). *(✅ 2026-11-29)* **Duyệt lịch thanh toán mặc định** có đợt trả sau giao; tự sửa lịch thì coi như đã duyệt (BR-12). Trên danh sách đợt, thấy đợt giao gắn kèm **đã giao ngày nào / chưa giao** và lọc **"đã giao, chưa thu"** (§4.8). |
 | **Nhân viên Sale (Sales Staff)** | Gửi thông tin chuyển khoản theo đợt và **nhắc công nợ** cho khách qua [chat](../16-sales-chat/README.md). Xem công nợ của khách, **báo cáo công nợ theo khách & tuổi nợ** (§4.7) và tình trạng các đợt của đơn. Treo tay đơn khi khách quá hạn; gỡ treo đơn lý do thanh toán khi tiền đã đủ trở lại ([17](../17-order-management/README.md)). **Ghi ý kiến** cho đề nghị cấp hạn mức khách gửi, hoặc **tạo đề nghị thay khách** kèm ý kiến; rút đề nghị mình đã tạo (§4.3 bước 11a). *(✅ 2026-11-29)* **Đặt lịch thanh toán mặc định** của khách ([18](../18-customer-information/README.md) §4.1 bước 5a). Trên tab giao hàng của đơn, thấy đợt thanh toán nào đang **chặn bàn giao** của từng đợt giao (§4.8). Thông báo của module tới **Sale phụ trách khách** theo quy tắc chung (BR-22) *(✅ 2026-11-28)*. |
 | **Quản lý kinh doanh (Sales Manager)** | Xem và **xuất Excel** **báo cáo công nợ theo khách & tuổi nợ** (§4.7). *(✅ 2026-11-29)* **Xem** lịch thanh toán mặc định, đợt thanh toán, đề nghị cấp hạn mức, hoàn tiền — chỉ đọc; **không lập, không ghi ý kiến** đề nghị cấp hạn mức, không sửa lịch mặc định (BR-12, BR-21). |
-| **Hệ thống** | Sinh đợt khi hợp đồng `Signed`; nhận giao dịch tiền vào từ SePay và **tự lập phiếu thu** khi nội dung khớp đúng một đợt (§4.2 bước 6); mỗi đêm hỏi lại SePay các giao dịch bị lỡ; chuyển đợt sang `Due` theo mốc; tính lại trạng thái đợt khi lập / huỷ phiếu thu; **tính quá hạn khi đọc** (không còn trạng thái `Overdue`, không có job đêm đặt trạng thái); **quét mỗi đêm** báo Sale đợt vừa quá hạn; tự xác nhận đơn khi đủ đợt `ON_SIGNING`; chặn bàn giao khi đợt `BEFORE_DELIVERY` chưa đủ; tính **số tiền phải hoàn**; hoàn tất hợp đồng; đưa **số liệu lịch sử trả** của khách cho Kế toán xét đề nghị cấp hạn mức (chỉ gợi ý, không tự quyết). |
+| **Hệ thống** | Sinh đợt khi hợp đồng `Signed`; nhận giao dịch tiền vào từ SePay và **tự lập phiếu thu** khi nội dung khớp đúng một đợt (§4.2 bước 6); mỗi đêm hỏi lại SePay các giao dịch bị lỡ; chuyển đợt sang `Due` theo mốc; tính lại trạng thái đợt khi lập / huỷ phiếu thu; **tính quá hạn khi đọc** (không còn trạng thái `Overdue`, không có job đêm đặt trạng thái); **quét mỗi đêm** báo Sale đợt vừa quá hạn; tự xác nhận đơn khi đủ đợt `ON_SIGNING`; cảnh báo (không chặn) khi bàn giao mà đợt `BEFORE_DELIVERY` chưa đủ; tính **số tiền phải hoàn**; hoàn tất hợp đồng; đưa **số liệu lịch sử trả** của khách cho Kế toán xét đề nghị cấp hạn mức (chỉ gợi ý, không tự quyết). |
 
 ---
 
@@ -77,7 +77,7 @@ Payment quyết định các mốc tiền của đơn:
 | **Phiếu thu** (`Recorded` / `Voided`) và lịch sử huỷ (người, thời điểm, lý do) | Kế toán, đối soát |
 | **Trạng thái các đợt thanh toán** (§5.1) và trạng thái thanh toán của đơn (§5.2) | 14, 17, khách |
 | **Thông tin chuyển khoản theo đợt** (tài khoản nhận, số tiền còn phải trả của đợt, nội dung = mã hợp đồng + mã đợt; thẻ trong chat kèm **mã VietQR** để chuyển khoản) | Cổng khách hàng; thẻ trong [16 Sales Chat](../16-sales-chat/README.md) |
-| Tín hiệu **đủ đợt `ON_SIGNING`** (xác nhận đơn) và **đủ đợt `BEFORE_DELIVERY`** (mở chặn bàn giao) | 14, 17, 09 |
+| Tín hiệu **đủ đợt `ON_SIGNING`** (xác nhận đơn) và **tình trạng đợt `BEFORE_DELIVERY`** (đủ hay còn thiếu bao nhiêu — để 09 cảnh báo khi bàn giao) | 14, 17, 09 |
 | **Công nợ phải thu** và **vị thế tín dụng** của khách: dư nợ, hạn mức còn lại, quá hạn | Kế toán, Sale, 14 (gửi / ký hợp đồng), khách |
 | **Báo cáo công nợ theo khách và tuổi nợ (tính tại hôm nay)** — mỗi khách một dòng: công nợ phải thu chia **trong hạn / quá hạn 1–30 / 31–60 / 61–90 / trên 90 ngày** theo hạn trả, **đợt thanh toán khi ký quá hạn (ngoài công nợ)**, **đã ký chưa đến mốc**, hạn mức và hạn mức còn lại; xuất Excel (§4.7) | Kế toán, Quản lý kinh doanh, Sale |
 | **Danh sách phiếu thu** lọc theo ngày nhận, kèm tổng (số phiếu, tổng tiền — chỉ phiếu `Recorded`); **xuất Excel** (phiếu thu và dòng phiếu) để nhập phần mềm kế toán (§4.7) | Kế toán |
@@ -97,10 +97,10 @@ Payment quyết định các mốc tiền của đơn:
    | Mốc | Chuyển `Due` khi | Hạn trả (để tính quá hạn) |
    |-----|------------------|---------------------------|
    | `ON_SIGNING` | Hợp đồng `Signed` | Ngày ký + N ngày |
-   | `BEFORE_DELIVERY` | Đơn `Ready to Fulfill` (hàng đã đủ, chuẩn bị xuất). **Gắn đợt giao *k***: khi đợt *k* "Sẵn sàng" ([17](../17-order-management/README.md) §5.5) | Không có ngày hạn; chặn bàn giao tới khi trả đủ — gắn đợt *k* thì chỉ chặn bàn giao của **đợt k** |
+   | `BEFORE_DELIVERY` | Đơn `Ready to Fulfill` (hàng đã đủ, chuẩn bị xuất). **Gắn đợt giao *k***: khi đợt *k* "Sẵn sàng" ([17](../17-order-management/README.md) §5.5) | Không có ngày hạn; chưa trả đủ thì 09 chỉ cảnh báo khi bàn giao, không chặn *(Quyết định 02/12/2026)* — gắn đợt *k* thì chỉ cảnh báo cho bàn giao của **đợt k** |
    | `AFTER_DELIVERY` | Đơn giao thành công (`Delivered`) — tự cập nhật từ webhook của hãng vận chuyển, hoặc Quản lý kho ghi tay ([09](../../warehouse/09-shipping/README.md)). **Gắn đợt giao *k***: khi **đợt k** giao thành công hết | Ngày giao thành công (của đơn, hoặc của đợt *k* khi gắn) + N ngày (mặc định = kỳ hạn công nợ của khách) |
 
-   > ✅ Đã chốt 2026-11-05: đợt `BEFORE_DELIVERY` đến hạn khi đơn `Ready to Fulfill` và không có ngày quá hạn; với đơn giao nhiều lần, đợt `BEFORE_DELIVERY` **không gắn đợt giao** phải trả đủ trước **lần bàn giao đầu tiên**, đợt `AFTER_DELIVERY` **không gắn đợt giao** tính từ **lần giao cuối cùng** (hoặc ngày đóng phần còn lại). Xem [open-questions D23](../../open-questions/README.md).
+   > ✅ Đã chốt 2026-11-05: đợt `BEFORE_DELIVERY` đến hạn khi đơn `Ready to Fulfill` và không có ngày quá hạn; với đơn giao nhiều lần, đợt `BEFORE_DELIVERY` **không gắn đợt giao** phải trả đủ trước **lần bàn giao đầu tiên** (từ 02/12/2026 chỉ cảnh báo, không chặn bàn giao), đợt `AFTER_DELIVERY` **không gắn đợt giao** tính từ **lần giao cuối cùng** (hoặc ngày đóng phần còn lại). Xem [open-questions D23](../../open-questions/README.md).
    >
    > ✅ Đã chốt 2026-11-07 (lịch giao nhiều đợt): đợt `BEFORE_DELIVERY` / `AFTER_DELIVERY` **gắn được một đợt giao** của lịch giao ([14](../14-cart-and-order/README.md) BR-13, BR-23) — cách thanh toán phổ biến "trả theo giá trị từng đợt nhận hàng"; số tiền gợi ý chia phần còn lại của tổng đơn sau các đợt không gắn theo tỷ lệ giá trị hàng (có thuế) của các đợt giao, nên tổng các đợt không vượt tổng đơn (*✅ Đã chốt 2026-11-25*, [14](../14-cart-and-order/README.md) §4.3 bước 12). Xem [open-questions D37](../../open-questions/README.md).
    >
@@ -137,7 +137,7 @@ Payment quyết định các mốc tiền của đơn:
 7. **Kết quả** — hệ thống tính lại các đợt có trong phiếu:
    - Đợt trả một phần → `Partially Paid`; trả đủ → `Paid`.
    - Mọi đợt `ON_SIGNING` của hợp đồng `Paid` → đơn `Pending Payment` tự chuyển `Confirmed`. Ngoài ra hệ thống **đối soát mỗi giờ**: đơn `Pending Payment` có hợp đồng `Signed` đã thu đủ mọi đợt `ON_SIGNING` mà chưa được xác nhận (lần chuyển tự động bị lỗi) thì được xác nhận *(✅ Đã chốt 2026-11-25)*.
-   - Mọi đợt `BEFORE_DELIVERY` `Paid` → mở chặn bàn giao ([09](../../warehouse/09-shipping/README.md)); đợt gắn đợt giao *k* `Paid` → mở chặn cho **đợt k** (các đợt `BEFORE_DELIVERY` không gắn vẫn phải `Paid` trước lần bàn giao đầu tiên).
+   - Mọi đợt `BEFORE_DELIVERY` `Paid` → [09](../../warehouse/09-shipping/README.md) hết cảnh báo khi bàn giao; đợt gắn đợt giao *k* `Paid` → hết cảnh báo cho **đợt k** (các đợt `BEFORE_DELIVERY` không gắn vẫn còn cảnh báo tới khi `Paid`).
    - Đơn đã hoàn tất và mọi đợt `Paid` → hợp đồng `Completed` ([14](../14-cart-and-order/README.md)).
 
 ### 4.3. Công nợ phải thu & hạn mức
@@ -199,7 +199,7 @@ Payment quyết định các mốc tiền của đơn:
 
     **Sale phụ trách khách** (quy tắc chung — BR-22) nhận thông báo khi đơn bị treo vì thanh toán, và nhận thêm một thông báo khi các đợt `ON_SIGNING` đã đủ tiền lại; hệ thống **không tự gỡ treo** *(✅ Đã chốt 2026-11-25)*.
 
-    Huỷ làm đợt `BEFORE_DELIVERY` thiếu tiền (khi chưa bàn giao) → bàn giao lại bị chặn tự động.
+    Huỷ làm đợt `BEFORE_DELIVERY` thiếu tiền (khi chưa bàn giao) → [09](../../warehouse/09-shipping/README.md) cảnh báo khi bàn giao, không chặn.
 
 ### 4.5. Hoàn tiền
 
@@ -403,7 +403,7 @@ stateDiagram-v2
 - **BR-05:** Phiếu thu chỉ ghi cho **đợt chưa `Paid` / `Cancelled`** (kể cả đợt `Not Due` — khách trả sớm) hoặc **khoản phí huỷ** (*✅ 2026-11-29:* hoặc **khoản phụ phí vận chuyển** — BR-24; *✅ 2026-12-01:* hoặc **khoản phí giao lại** — BR-25) của **cùng một khách**; mỗi dòng không vượt số còn phải thu. Một phiếu thu được có nhiều dòng (khách chuyển một lần trả nhiều đợt). Không có **tiền dư** trong hệ thống *(✅ Đã chốt 2026-11-06)*.
 - **BR-06:** Khoản tiền **không gắn được với đợt** (nội dung chuyển khoản sai, chuyển thừa, tiền về sau khi huỷ đơn) không ghi vào hệ thống; xử lý ở phần mềm kế toán *(✅ Đã chốt 2026-11-06 — [open-questions D36](../../open-questions/README.md))*.
 - **BR-07:** Đơn chỉ `Confirmed` khi **mọi đợt `ON_SIGNING`** đã `Paid` (cùng các điều kiện ở [14](../14-cart-and-order/README.md) BR-15).
-- **BR-08:** Còn đợt `BEFORE_DELIVERY` chưa `Paid` → **chặn bàn giao** cho đơn vị vận chuyển (ký bàn giao chuyến xe — mọi đơn giao nguyên chuyến, [09](../../warehouse/09-shipping/README.md)). Đợt **gắn đợt giao *k*** chỉ chặn bàn giao của đợt *k*; đợt **không gắn** chặn từ lần bàn giao đầu tiên *(✅ Đã chốt 2026-11-07)*.
+- **BR-08:** Còn đợt `BEFORE_DELIVERY` chưa `Paid` → **cảnh báo, không chặn** bàn giao cho đơn vị vận chuyển *(Quyết định 02/12/2026; trước đây chặn)*: nhân viên thấy số tiền đợt còn thiếu khi bắt đầu xếp và khi ký bàn giao chuyến xe ([09](../../warehouse/09-shipping/README.md) BR-04), vẫn bàn giao được, Kế toán thu sau. Đợt vẫn phải thu: trạng thái, hạn, quá hạn, công nợ giữ nguyên. Đợt **gắn đợt giao *k*** chỉ cảnh báo ở bàn giao của đợt *k*; đợt **không gắn** cảnh báo từ lần bàn giao đầu tiên *(✅ Đã chốt 2026-11-07)*.
 - **BR-09:** Đợt `AFTER_DELIVERY` là **công nợ phải thu**: hạn trả = ngày giao thành công (của đơn — lần giao cuối; hoặc của **đợt giao gắn kèm** — lần giao cuối của đợt đó) + N ngày (ngày giao thành công đến từ webhook của hãng vận chuyển hoặc do Quản lý kho ghi — [09](../../warehouse/09-shipping/README.md)); đã qua hạn trả mà chưa trả đủ thì đợt được gắn **cờ quá hạn** (tính khi đọc, không phải trạng thái — §4.1 bước 4) tới khi trả đủ *(✅ Cập nhật 2026-11-14 — đồng bộ code backend, WF-05)*.
 - **BR-10:** **Dư nợ (exposure)** = phần chưa thu của mọi đợt `AFTER_DELIVERY` thuộc các hợp đồng `Signed` (kể cả `Not Due`) + khoản phí huỷ chưa trả (*⚠️ giả định 2026-11-29:* cả khoản phụ phí vận chuyển của phụ lục đổi địa chỉ chưa trả — §4.9) + *(✅ 2026-12-01)* khoản **phí giao lại** đã đến hạn mà chưa trả (§4.10). **Hạn mức còn lại** = hạn mức − dư nợ, không âm. *(✅ 2026-12-01)* Đơn treo `DELIVERY_FAILED` chờ Sale quyết định (hàng hoàn không do lỗi hãng): các đợt chưa trả **vẫn tính** như trên — phiếu nhập hàng hoàn không giảm đợt nào ([17](../17-order-management/README.md) §4.15).
 - **BR-11:** Kiểm tín dụng lúc **gửi hợp đồng**: `OVERDUE` / `OVER_LIMIT` → hợp đồng **không gửi**, chờ **Kế toán duyệt** (duyệt có ghi chú → gửi ngay; từ chối có lý do → về nháp cho Sale sửa; bốn mắt) *(✅ Đã chốt 2026-11-26 — thay "lúc gửi chỉ cảnh báo")*. Lúc **ký** kiểm lại: `OVERDUE` / `OVER_LIMIT` → đơn `On Hold` lý do tín dụng, trừ hợp đồng đã duyệt trước khi gửi mà không xấu hơn lúc duyệt (§4.3 bước 9). Chỉ **kế toán** duyệt / từ chối, bắt buộc ghi chú, ghi lịch sử.
@@ -446,7 +446,7 @@ stateDiagram-v2
 | Đã duyệt trước khi gửi, tới lúc ký khách quá hạn thêm hoặc nợ thêm hợp đồng khác | Xấu hơn lúc duyệt → đơn `On Hold` lý do tín dụng khi ký; kế toán duyệt hoặc từ chối (§4.3 bước 10) |
 | Đã duyệt trước khi gửi, tới lúc ký tình hình như cũ hoặc tốt hơn | Không treo; kết quả kiểm ghi kèm lượt duyệt trước khi gửi |
 | Đơn treo tín dụng lúc ký bị kế toán từ chối | Hợp đồng chấm dứt theo điều kiện tín dụng (giữ `Signed`, thanh lý `Liquidated` khi tiền đã xử lý xong), huỷ đơn `CREDIT_REJECTED`, hoàn toàn bộ tiền đã thu (§4.3 bước 10) |
-| Đơn đã `Packed` (đã kiểm đủ thùng & dán nhãn giao hàng) nhưng đợt `BEFORE_DELIVERY` chưa trả | Chặn bàn giao; hàng chờ tại kho (khu xuất hàng `DISPATCH`); Sale nhắc khách |
+| Đơn đã `Packed` (đã kiểm đủ thùng & dán nhãn giao hàng) nhưng đợt `BEFORE_DELIVERY` chưa trả | Chỉ cảnh báo khi bàn giao, vẫn bàn giao được; Sale nhắc khách, Kế toán thu sau |
 | Khách huỷ đơn trước khi gửi Đơn sản xuất | Hoàn toàn bộ tiền đã thu, không phí ([17](../17-order-management/README.md) BR-11) |
 | Khách huỷ đơn khi đơn vị sản xuất đã làm hàng theo mẫu (Đơn sản xuất đã `In Production`) | Nhân viên huỷ có phí: tiền đã thu trả phí trước, phần thừa thành số tiền phải hoàn, phần thiếu thành khoản phí huỷ |
 | Hợp đồng có dòng phí khuôn / bản in | Dòng phí nằm trong tổng giá trị hợp đồng; các đợt chia theo % tổng đó, thu như hàng hoá (BR-17) |
@@ -486,7 +486,7 @@ stateDiagram-v2
 |--------|---------|
 | [14 · Quote, Order & Contract](../14-cart-and-order/README.md) | Hợp đồng `Signed` sinh các đợt (chia từ tổng có thuế, gồm cả dòng phí khuôn / bản in và phí vận chuyển; đợt có thể **gắn đợt giao** của lịch giao); đủ đợt `ON_SIGNING` → đơn `Confirmed`; mọi đợt `Paid` → hợp đồng `Completed`; kiểm tín dụng lúc gửi / ký |
 | [17 · Order Management](../17-order-management/README.md) | Treo / duyệt đơn tín dụng; Sale treo / gỡ treo lý do thanh toán (kể cả sau khi huỷ phiếu thu); mốc `Ready to Fulfill` / `Delivered` làm đợt đến hạn; phí huỷ và số tiền phải hoàn khi huỷ / đóng phần còn lại / trả hàng; ghi nhận đã hoàn → đơn `Refunded` / `Partially Refunded`; *(✅ 2026-12-01)* hàng hoàn không do lỗi hãng: phí giao lại (§4.10) và tất toán khi chấm dứt ca giao thất bại (§4.6 bước 19a) theo quyết định của Sale (17 §4.15) |
-| [09 · Shipping](../../warehouse/09-shipping/README.md) | Chặn bàn giao khi đợt `BEFORE_DELIVERY` chưa thu đủ (theo đợt giao gắn kèm, nếu có); ngày giao thành công (của đơn hoặc của đợt giao gắn kèm) (từ webhook của hãng hoặc Quản lý kho ghi tay) làm đợt `AFTER_DELIVERY` đến hạn |
+| [09 · Shipping](../../warehouse/09-shipping/README.md) | Cảnh báo (không chặn) khi bàn giao mà đợt `BEFORE_DELIVERY` chưa thu đủ (theo đợt giao gắn kèm, nếu có); ngày giao thành công (của đơn hoặc của đợt giao gắn kèm) (từ webhook của hãng hoặc Quản lý kho ghi tay) làm đợt `AFTER_DELIVERY` đến hạn |
 | [16 · Sales Chat](../16-sales-chat/README.md) | Sale gửi thông tin chuyển khoản theo đợt, nhắc công nợ |
 | [18 · Customer Information](../18-customer-information/README.md) | Hạn mức, kỳ hạn công nợ, lịch thanh toán mặc định (Sale đặt, Kế toán duyệt phần trả sau — 18 BR-27); vị thế tín dụng hiển thị cho khách; **đề nghị cấp hạn mức** được duyệt thì ghi hạn mức & kỳ hạn của khách (BR-21); **Sale phụ trách khách** — người nhận thông báo của module (BR-22) |
 | Kế toán / Ngân hàng (ngoài hệ thống) | **SePay** đọc tài khoản ngân hàng và gửi giao dịch tiền vào (webhook, mỗi đêm hỏi lại); đối soát sao kê; sổ sách tiền đầy đủ (kể cả khoản chưa xác định được đợt, tiền thừa) và đối chiếu công nợ theo kỳ; nhập phiếu thu từ file Excel xuất ở §4.7; chuyển khoản hoàn |

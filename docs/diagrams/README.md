@@ -288,10 +288,10 @@ flowchart TD
     LOADING --> WAYBILL{"Chuyến đã có mã vận đơn?"}
     WAYBILL -->|"Chưa — chặn ký bàn giao"| WB_IN["Điền mã vận đơn, biển số, tài xế:<br/>webhook của hãng / nhập hàng loạt từ file / nhập tay<br/>hãng tích hợp API: mã đơn có từ lúc hệ thống tạo đơn khi đặt xe"]
     WB_IN --> WAYBILL
-    WAYBILL -->|Có| GATE{"Đợt BEFORE_DELIVERY áp cho shipment đã Paid?<br/>đã tới ngày bắt đầu cửa sổ giao của đợt giao?<br/>đơn không treo"}
-    GATE -->|Chưa| BLOCK["Từ chối ký bàn giao cả chuyến<br/>bỏ shipment đó ra, chờ ở khu xuất hàng DISPATCH<br/>tới khi Kế toán ghi nhận đủ tiền / tới cửa sổ giao"]
+    WAYBILL -->|Có| GATE{"Đơn không treo?<br/>chỉ cảnh báo, không chặn: đợt BEFORE_DELIVERY chưa thu, chưa tới cửa sổ giao"}
+    GATE -->|Treo| BLOCK["Từ chối ký bàn giao cả chuyến<br/>bỏ shipment đó ra, chờ ở khu xuất hàng DISPATCH<br/>tới khi đơn hết treo"]
     BLOCK -.-> GATE
-    GATE -->|Rồi| HANDOVER["Ký bàn giao — tất cả hoặc không<br/>Shipment: Handed Over, chuyến Dispatched"]
+    GATE -->|Không treo| HANDOVER["Ký bàn giao — tất cả hoặc không<br/>Shipment: Handed Over, chuyến Dispatched"]
     HANDOVER --> SHIPPED["Đơn: Shipped, hoặc Partially Fulfilled nếu còn phần / đợt giao chưa giao<br/>khách nhận thông báo đã bàn giao: hãng, mã vận đơn, biển số<br/>không thu tiền khi giao"]
 
     SHIPPED --> SRC{"Hãng có webhook?"}
@@ -393,9 +393,9 @@ sequenceDiagram
     SHIP->>SHIP: Kiểm chuyến đã có mã vận đơn (chưa có → chặn ký bàn giao)
     DISP->>PAY: Kiểm mọi đợt BEFORE_DELIVERY đã Paid
     opt Còn đợt BEFORE_DELIVERY chưa Paid
-        PAY-->>DISP: Từ chối bàn giao (danh sách đơn, số tiền còn thiếu)
+        PAY-->>DISP: Cảnh báo số tiền đợt còn thiếu (không chặn bàn giao)
         CUST->>ACC: Chuyển khoản đợt BEFORE_DELIVERY
-        ACC->>PAY: Đối chiếu sao kê, lập phiếu thu cho đợt → đợt Paid, mở chặn
+        ACC->>PAY: Đối chiếu sao kê, lập phiếu thu cho đợt → đợt Paid, hết cảnh báo
     end
     DISP->>CARRIER: Ký bàn giao → shipment Handed Over, chuyến Dispatched
     SHIP-->>OM: Shipped
@@ -515,7 +515,7 @@ stateDiagram-v2
 
 ### 2.5. Vòng đời kế hoạch chuyến xe (Load Plan — giao nguyên chuyến)
 
-Chi tiết: [09 · Shipping §4.2, §5.3](../warehouse/09-shipping/README.md#42-giao-nguyên-chuyến--lập-kế-hoạch-xếp-hàng-3d-load-planning). Dùng cho **mọi đơn** — mọi đơn giao nguyên chuyến, không còn gửi kiện qua hãng *(✅ Đã chốt 2026-11-05)*: kế hoạch chứa nguyên shipment `Ready to Dispatch` đã kiểm thùng, thuộc **một kho** (kho xuất của các đơn); một kế hoạch / một xe chở được nhiều đơn — *(✅ Chốt lại 2026-12-01)* khi tắt **ghép đơn trên xe** (mặc định) thì chỉ đơn của cùng khách tới cùng địa chỉ ([09](../warehouse/09-shipping/README.md) BR-34). Đặt xe lưu **giá đặt**, so với **ngân sách chuyến**; vượt từ ngưỡng thì chờ Quản lý kinh doanh duyệt ([09](../warehouse/09-shipping/README.md) BR-32, BR-33, §5.4). **Kiện là thùng LPN**, kích thước / khối lượng theo quy cách thùng của SKU ([09](../warehouse/09-shipping/README.md) BR-17). Khi chốt, mỗi xe là một chuyến bàn giao có **mã chuyến nội bộ** (`Planned` → `Vehicle Booked` → `Loading` → `Dispatched` — [09](../warehouse/09-shipping/README.md) §5.2); chuyến phải có **mã vận đơn** (webhook / file / nhập tay) trước khi ký bàn giao ([09](../warehouse/09-shipping/README.md) BR-23). Kế hoạch không có nhánh gỡ kiện vì huỷ đơn — đơn đã có thùng dán nhãn thì không huỷ được; bỏ kiện khỏi kế hoạch (thùng hư hỏng, đơn chưa thu đợt `BEFORE_DELIVERY`) thì mở lại về `Planned` khi chưa xe nào bắt đầu xếp. Đã có xe bắt đầu xếp thì chỉ **huỷ có kiểm soát** (cả kế hoạch hoặc một xe) hoặc **bỏ xe `Planned` khỏi kế hoạch** khi mọi xe khác đã rời kho ([09](../warehouse/09-shipping/README.md) BR-14) *(Quyết định 02/11/2026)*. Huỷ có kiểm soát một xe đang xếp: chuyến `Planned` mới của xe dùng cùng sơ đồ, **trừ khi có kiện bị gỡ khỏi xe** — kiện đó bị loại khỏi kế hoạch (lý do `REMOVED_FROM_VEHICLE`, trả về khu `DISPATCH` chờ kế hoạch khác) và chuyến mới dùng **sơ đồ tính lại cho các kiện còn lại**; xe không còn kiện nào thì bị huỷ, không sinh chuyến mới *(✅ Đã chốt 2026-11-05)*.
+Chi tiết: [09 · Shipping §4.2, §5.3](../warehouse/09-shipping/README.md#42-giao-nguyên-chuyến--lập-kế-hoạch-xếp-hàng-3d-load-planning). Dùng cho **mọi đơn** — mọi đơn giao nguyên chuyến, không còn gửi kiện qua hãng *(✅ Đã chốt 2026-11-05)*: kế hoạch chứa nguyên shipment `Ready to Dispatch` đã kiểm thùng, thuộc **một kho** (kho xuất của các đơn); một kế hoạch / một xe chở được nhiều đơn — *(✅ Chốt lại 2026-12-01)* khi tắt **ghép đơn trên xe** (mặc định) thì chỉ đơn của cùng khách tới cùng địa chỉ ([09](../warehouse/09-shipping/README.md) BR-34). Đặt xe lưu **giá đặt**, so với **ngân sách chuyến**; vượt từ ngưỡng thì chờ Quản lý kinh doanh duyệt ([09](../warehouse/09-shipping/README.md) BR-32, BR-33, §5.4). **Kiện là thùng LPN**, kích thước / khối lượng theo quy cách thùng của SKU ([09](../warehouse/09-shipping/README.md) BR-17). Khi chốt, mỗi xe là một chuyến bàn giao có **mã chuyến nội bộ** (`Planned` → `Vehicle Booked` → `Loading` → `Dispatched` — [09](../warehouse/09-shipping/README.md) §5.2); chuyến phải có **mã vận đơn** (webhook / file / nhập tay) trước khi ký bàn giao ([09](../warehouse/09-shipping/README.md) BR-23). Kế hoạch không có nhánh gỡ kiện vì huỷ đơn — đơn đã có thùng dán nhãn thì không huỷ được; bỏ kiện khỏi kế hoạch (thùng hư hỏng, đơn đang treo) thì mở lại về `Planned` khi chưa xe nào bắt đầu xếp. Đã có xe bắt đầu xếp thì chỉ **huỷ có kiểm soát** (cả kế hoạch hoặc một xe) hoặc **bỏ xe `Planned` khỏi kế hoạch** khi mọi xe khác đã rời kho ([09](../warehouse/09-shipping/README.md) BR-14) *(Quyết định 02/11/2026)*. Huỷ có kiểm soát một xe đang xếp: chuyến `Planned` mới của xe dùng cùng sơ đồ, **trừ khi có kiện bị gỡ khỏi xe** — kiện đó bị loại khỏi kế hoạch (lý do `REMOVED_FROM_VEHICLE`, trả về khu `DISPATCH` chờ kế hoạch khác) và chuyến mới dùng **sơ đồ tính lại cho các kiện còn lại**; xe không còn kiện nào thì bị huỷ, không sinh chuyến mới *(✅ Đã chốt 2026-11-05)*.
 
 ```mermaid
 stateDiagram-v2
@@ -598,8 +598,8 @@ flowchart TD
     ONSIGN -->|Chưa| PP["Đơn: Pending Payment<br/>khách chuyển khoản, Kế toán lập phiếu thu cho đợt"]
     PP -->|"Thu đủ"| CONFIRMED
     ONSIGN -->|Rồi| CONFIRMED(["Đơn: Confirmed → Sale chọn kho xuất, kiểm tồn và Fulfillment — §2"])
-    CONFIRMED -.-> SCHED["Giao theo lịch giao — §2, 17 §4.5<br/>xuất kho theo đợt, không bàn giao trước ngày bắt đầu cửa sổ giao<br/>dời cửa sổ giao: mã lý do và bằng chứng khách đồng ý"]
-    CONFIRMED -.-> AFTER["Đợt BEFORE_DELIVERY chặn bàn giao tới khi Paid — gắn đợt giao thì chỉ chặn đợt đó<br/>sau giao: đợt AFTER_DELIVERY là công nợ phải thu<br/>phí khuôn / bản in nằm trong các đợt như hàng hoá<br/>mọi đợt Paid và đơn hoàn tất → hợp đồng Completed"]
+    CONFIRMED -.-> SCHED["Giao theo lịch giao — §2, 17 §4.5<br/>xuất kho theo đợt, bàn giao trước ngày bắt đầu cửa sổ giao chỉ cảnh báo<br/>dời cửa sổ giao: mã lý do và bằng chứng khách đồng ý"]
+    CONFIRMED -.-> AFTER["Đợt BEFORE_DELIVERY chưa Paid: chỉ cảnh báo khi bàn giao, không chặn — gắn đợt giao thì chỉ cảnh báo đợt đó<br/>sau giao: đợt AFTER_DELIVERY là công nợ phải thu<br/>phí khuôn / bản in nằm trong các đợt như hàng hoá<br/>mọi đợt Paid và đơn hoàn tất → hợp đồng Completed"]
     CONFIRMED -.-> EINV["Song song: mỗi lần giao thành công — shipment Delivered<br/>hoá đơn nháp → Kế toán phát hành qua nhà cung cấp hoá đơn điện tử (21)<br/>hoá đơn theo lần giao, không theo đợt thanh toán — §3.5"]
 ```
 
@@ -666,7 +666,7 @@ stateDiagram-v2
     Picking --> PartiallyFulfilled: Hoàn tất kiểm thùng một phần
     Packed --> PartiallyFulfilled: Bàn giao một phần
     PartiallyFulfilled --> Packed: Phần còn lại kiểm đủ, chưa bàn giao gì
-    Packed --> Shipped: Bàn giao (đợt BEFORE_DELIVERY đã thu)
+    Packed --> Shipped: Bàn giao (đợt BEFORE_DELIVERY chưa thu chỉ cảnh báo)
     PartiallyFulfilled --> Shipped
     Shipped --> PartiallyFulfilled
     Shipped --> Delivered
@@ -715,7 +715,7 @@ Chi tiết: [14 · §5.2 Hợp đồng mua bán](../ecommerce/14-cart-and-order/
 | Mốc đến hạn của đợt | Chuyển `Due` khi | Ảnh hưởng tới đơn |
 |---------------------|------------------|-------------------|
 | `ON_SIGNING` | Hợp đồng `Signed` | Chưa thu đủ → đơn `Pending Payment` |
-| `BEFORE_DELIVERY` | Đơn `Ready to Fulfill` | Chưa `Paid` → chặn bàn giao vận chuyển ([09](../warehouse/09-shipping/README.md) BR-04) |
+| `BEFORE_DELIVERY` | Đơn `Ready to Fulfill` | Chưa `Paid` → cảnh báo khi bàn giao vận chuyển, không chặn *(Quyết định 02/12/2026)* ([09](../warehouse/09-shipping/README.md) BR-04) |
 | `AFTER_DELIVERY` | Đơn `Delivered` (+ N ngày là hạn trả) | Công nợ phải thu có kỳ hạn |
 
 **Hợp đồng mua bán (Sales Contract):**
@@ -878,6 +878,6 @@ stateDiagram-v2
 - **Thùng LPN** *(Đã chốt 2026-11-04)*: mọi tồn nằm trong thùng do đơn vị sản xuất đóng sẵn; nhập, cất, di chuyển, lấy và kiểm kê đều **nguyên thùng**, xác nhận bằng quét LPN. Thùng LPN là **kiện giao** — "kiện" trong các sơ đồ giao hàng là thùng LPN, kích thước / khối lượng theo quy cách thùng của SKU ([01](../warehouse/01-product-creation/README.md), [08](../warehouse/08-packing/README.md) BR-02, BR-07).
 - **Số thùng** *(Đã chốt 2026-11-05)*: "số lượng" của dòng báo giá, đơn, Đơn sản xuất, phiếu nhập trong các sơ đồ là **số thùng**; mọi thùng đúng số cái chuẩn của SKU (không có thùng lẻ), giá vẫn theo cái; phân bổ = chọn đủ N thùng theo **FIFO** (ngày nhập) ([01](../warehouse/01-product-creation/README.md) BR-11, [07](../warehouse/07-picking/README.md) BR-03).
 - **Một kho xuất** *(Đã chốt 2026-11-05)*: mọi bước giữ hàng, lấy hàng, kiểm thùng, giao hàng của một đơn diễn ra tại kho xuất của đơn; Đơn sản xuất giao về kho đó. Không có chuyển kho.
-- **Đơn vị vận chuyển** cũng nằm ngoài hệ thống, không thu tiền khi giao *(✅ cập nhật 2026-11-05)*: mọi đơn **giao nguyên chuyến**; hãng có **webhook** đẩy về **mã vận đơn**, biển số, tài xế, **mốc hành trình** và kết quả giao (ghép chuyến theo **mã chuyến nội bộ**); hãng không có webhook thì kho nhập mã vận đơn (file / tay) và **Quản lý kho** ghi tay kết quả giao. Hệ thống **không chủ động gọi API** hãng (phạm vi sau) ([09](../warehouse/09-shipping/README.md)), **trừ** hãng tích hợp API đặt xe: hệ thống tạo / huỷ đơn đặt xe, mỗi shipment một điểm giao, kết quả giao theo từng điểm *(✅ 2026-11-06)*.
+- **Đơn vị vận chuyển** cũng nằm ngoài hệ thống, không thu tiền khi giao *(✅ cập nhật 2026-11-05)*: mọi đơn **giao nguyên chuyến**; hãng có **webhook** đẩy về **mã vận đơn**, biển số, tài xế, **mốc hành trình** và kết quả giao (ghép chuyến theo **mã chuyến nội bộ**); hãng không có webhook thì kho nhập mã vận đơn (file / tay) và **Quản lý kho** ghi tay kết quả giao. Hệ thống **không chủ động gọi API** hãng (phạm vi sau) ([09](../warehouse/09-shipping/README.md)), **trừ** hãng tích hợp API đặt xe: hệ thống tạo / huỷ đơn đặt xe, mỗi shipment một điểm giao, kết quả giao theo từng điểm *(✅ 2026-11-06)*, và hỏi giá tham khảo của hãng trước khi đặt *(✅ 2026-12-01, [09](../warehouse/09-shipping/README.md) BR-35)*.
 - **Nhà cung cấp hoá đơn điện tử** nằm ngoài hệ thống *(✅ Đã chốt 2026-11-06)*: ký số, nộp cơ quan thuế, cấp số hoá đơn; hệ thống gọi API của nhà cung cấp và tự hỏi lại kết quả ([21](../ecommerce/21-e-invoice/README.md), §3.5).
 - Mũi tên **nét đứt** là nhánh phụ / sự kiện chờ (ví dụ đơn vị sản xuất phản hồi, hàng nhập kho về sau).
