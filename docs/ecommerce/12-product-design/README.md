@@ -108,7 +108,7 @@ Snapshot (qua SKU riêng) được dùng ở các bước sau:
 |---------|----------|------------------|
 | `PRINT_READY` | **File mô tả thiết kế** (PDF) theo khuôn 2D, **kích thước thật**: đường thân sản phẩm và đường vùng in, ảnh / chữ đặt **đúng vị trí, kích thước** khách đã chọn; **một trang mỗi vùng in** (ly: hình quạt thân ly; túi: từng mặt). **Không có** lề tràn, đường bế, mép dán, tấm trải phẳng — đơn vị sản xuất tự dựng bản in từ file này *(✅ Chốt lại 2026-12-01; mã vai trò giữ `PRINT_READY`)* | Đơn vị sản xuất (qua Đơn sản xuất) |
 | `CUSTOMER_PREVIEW` | Ảnh xem trước 2D và 3D | Khách, Điều phối sản xuất, Sale |
-| `TECHNICAL_SPEC` | **File đặc tả thiết kế** sinh từ cấu hình in và bố cục, nhiều trang **A4 ngang**: quy cách, kích thước sản phẩm và vùng in, vị trí / kích thước / màu từng phần tử, độ phân giải hiệu dụng của từng ảnh, phông và mã màu chữ, **ô xác nhận bản in thử** | Điều phối sản xuất, đơn vị sản xuất |
+| `TECHNICAL_SPEC` | **File đặc tả thiết kế** sinh từ cấu hình in và bố cục, nhiều trang **A4 ngang**: quy cách, **chất liệu** và **màu in** (In màu / Chỉ in đen) — chỉ ghi tên, không kèm chỉ dẫn kỹ thuật in *(✅ 2026-12-02)*, kích thước sản phẩm và vùng in, vị trí / kích thước / màu từng phần tử, độ phân giải hiệu dụng của từng ảnh, phông và mã màu chữ, **ô xác nhận bản in thử** | Điều phối sản xuất, đơn vị sản xuất |
 | `PRODUCTION_INSTRUCTION` | Hướng dẫn sản xuất **sinh mặc định từ quy cách thùng** (số cái / thùng, kích thước, khối lượng thùng — [01](../../warehouse/01-product-creation/README.md)) và yêu cầu đóng thùng (đơn vị sản xuất đóng thùng trước khi giao về kho) | Đơn vị sản xuất |
 
 **Tệp gốc của khách** — ảnh, logo khách tải lên mà bố cục đã duyệt dùng (nằm trong design snapshot) được **gửi kèm bộ file** cho đơn vị sản xuất qua Đơn sản xuất ([17](../17-order-management/README.md)), cùng cơ chế link tải có kiểm checksum (BR-10): nhà in cần logo gốc để tách màu khi in màu pha (flexo, in khô).
@@ -145,6 +145,7 @@ Snapshot (qua SKU riêng) được dùng ở các bước sau:
     - mỗi ảnh đạt **độ phân giải tối thiểu ở kích thước in thật** (theo ràng buộc file của quy cách);
     - mọi ảnh, chữ, logo nằm **trong vùng in**; riêng **nền phủ kín vùng in** được cắt theo vùng in *(✅ Chốt lại 2026-12-01: bỏ lề an toàn, lề tràn)*;
     - mọi file đúng **định dạng**, **dung lượng**;
+    - quy cách **Chỉ in đen** ([01 §4.10](../../warehouse/01-product-creation/README.md)): chữ, viền chữ, nét vẽ, nền chỉ dùng màu đen `#000000`, không dùng nền hoa văn — sai là **không đạt**; ảnh có màu khác đen / trắng chỉ **cảnh báo** (không chặn), Điều phối sản xuất quyết khi duyệt *(✅ 2026-12-02)*;
     - quy cách và sản phẩm **còn dùng được** (quy cách `Active`, sản phẩm `Approved` / `Published`) và quy cách **đã có quy cách thùng** ([01](../../warehouse/01-product-creation/README.md)) — ✅ đã chốt 2026-11-05, xem [open-questions B25](../../open-questions/README.md).
 11. **Không đạt** → hệ thống báo **lỗi cụ thể** (phần tử nào, lỗi gì, ví dụ "logo.png chỉ đạt 180 DPI ở kích thước in, cần ≥ 300"); bản thiết kế **vẫn `Draft`**, khách sửa rồi gửi lại.
 12. **Đạt** → `Pending Review`. Bản thiết kế **khoá sửa** (BR-07); hệ thống báo cho Điều phối sản xuất (hàng chờ duyệt).
@@ -154,7 +155,7 @@ Snapshot (qua SKU riêng) được dùng ở các bước sau:
 > ✅ Chốt lại 2026-11-20: người duyệt là **Điều phối sản xuất** (trước đây Quản lý kinh doanh) — §1 bước 3, [open-questions B46](../../open-questions/README.md).
 
 13. Điều phối sản xuất mở bản `Pending Review`: xem bố cục trên khuôn 2D, xem trước 3D, kết quả preflight, ảnh gốc khách tải lên. Kiểm:
-    - **kỹ thuật** — khả năng in: vị trí, kích thước so với khuôn, độ rõ của ảnh, chữ quá nhỏ / quá sát mép;
+    - **kỹ thuật** — khả năng in: vị trí, kích thước so với khuôn, độ rõ của ảnh, chữ quá nhỏ / quá sát mép; với quy cách **Chỉ in đen** (màn duyệt hiện nhãn), ảnh có in được bằng một màu đen không — không được thì **Trả lại** kèm lý do *(✅ 2026-12-02: hệ thống không tự đổi màu ảnh)*;
     - **nội dung** — bản quyền, nhãn hiệu của bên thứ ba, nội dung không phù hợp ([open-questions B6](../../open-questions/README.md)).
 14. Điều phối sản xuất chọn (BR-06):
     - **Duyệt** (nhận xét không bắt buộc) → §4.5;
@@ -351,7 +352,7 @@ Lịch sử của dự án (BR-13):
 
   > ⚠️ Giả định: nhân viên **không xem** bản `Draft` của khách (khách cần hỗ trợ thì gửi ảnh chụp / mô tả qua chat). Xem [open-questions B38](../../open-questions/README.md).
 - **BR-04:** File tải lên phải đúng **định dạng**, **dung lượng** theo ràng buộc file của quy cách và qua **quét mã độc**; sai thì từ chối ngay, không lưu. Chỉ bản `Draft` nhận file và sửa bố cục.
-- **BR-05:** **Preflight bắt buộc** trước `Pending Review`: có phần tử; độ phân giải tối thiểu ở kích thước in thật; mọi ảnh, chữ, logo **nằm trong vùng in** (nền phủ kín vùng in được cắt theo vùng in — *✅ Chốt lại 2026-12-01: bỏ lề an toàn, lề tràn*); định dạng, dung lượng; quy cách / sản phẩm còn dùng được và **quy cách đã có quy cách thùng** (✅ đã chốt 2026-11-05 — [open-questions B25](../../open-questions/README.md)). Không đạt thì báo lỗi cụ thể và bản thiết kế ở lại `Draft`.
+- **BR-05:** **Preflight bắt buộc** trước `Pending Review`: có phần tử; độ phân giải tối thiểu ở kích thước in thật; mọi ảnh, chữ, logo **nằm trong vùng in** (nền phủ kín vùng in được cắt theo vùng in — *✅ Chốt lại 2026-12-01: bỏ lề an toàn, lề tràn*); định dạng, dung lượng; quy cách **Chỉ in đen** thì chữ, nét vẽ, nền chỉ màu đen (*✅ 2026-12-02*); quy cách / sản phẩm còn dùng được và **quy cách đã có quy cách thùng** (✅ đã chốt 2026-11-05 — [open-questions B25](../../open-questions/README.md)). Không đạt thì báo lỗi cụ thể và bản thiết kế ở lại `Draft`.
 - **BR-06:** **Preflight không thay cho duyệt người.** Chỉ Điều phối sản xuất đang hoạt động (quyền **Duyệt kỹ thuật thiết kế**, mặc định gán Điều phối sản xuất — *✅ Chốt lại 2026-11-20; trước đây Quản lý kinh doanh*) được Duyệt / Trả lại; mỗi lần duyệt gồm **duyệt kỹ thuật** và **kiểm duyệt nội dung**. Trả lại bắt buộc lý do.
 - **BR-07:** Bản `Pending Review` **khoá sửa**: không nhận file, không đổi bố cục, không xoá. Muốn sửa thì chờ kết quả duyệt.
 - **BR-08:** **Snapshot bất biến từ lúc duyệt.** Snapshot gồm bộ file xuất, nội dung thiết kế, checksum SHA-256 của từng file và của cả bộ. Bản `Approved` không nhận file, không sửa bố cục, không xoá.

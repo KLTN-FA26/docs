@@ -118,7 +118,7 @@ Picking là **bước mở đầu luồng Fulfillment**: Picking → [Kiểm th�
    - chuyển mọi dòng `Staged` → `Picked`, **trừ tồn** của các thùng tại khu chờ xuất, ghi dòng sổ `PICK`; thùng → `Consumed`; khoản phân bổ → `Consumed`;
    - task → `Picked`; nhân viên kho mang thùng sang khu xuất hàng; phần kiểm thùng mở ([08](../08-packing/README.md)).
 
-   Đợt `BEFORE_DELIVERY` chưa thu **không chặn** bước này: bàn giao sẽ bị chặn ở [09](../09-shipping/README.md). Quản lý kho có thể giữ thùng ở khu chờ xuất tới khi khách thanh toán.
+   Đợt `BEFORE_DELIVERY` chưa thu **không chặn** bước này, bàn giao sẽ bị chặn ở [09](../09-shipping/README.md). Quản lý kho có thể giữ thùng ở khu chờ xuất tới khi khách thanh toán.
 
 ### 4.4. Thiếu hàng (Short pick)
 
