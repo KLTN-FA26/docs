@@ -21,7 +21,7 @@ Module gồm:
 
 | Đối tượng | Ý nghĩa | Có tồn, có giá, được báo giá / đặt | Ai thấy trên cổng khách hàng |
 |-----------|---------|-------------------------------------|------------------------------|
-| **Sản phẩm (`Product.type = CUSTOMIZABLE`)** | Loại ly / bao bì nhận in logo, nhận diện thương hiệu của khách | Không | Mọi khách (khi sản phẩm `Published`) |
+| **Sản phẩm (`Product.type = CUSTOMIZABLE`)** | Loại ly / bao bì nhận in logo, nhận diện thương hiệu của khách | Không | Không có trang riêng trên sàn — chỉ là **nhóm** các quy cách (*✅ Chốt lại 2026-12-02*, [13](../../ecommerce/13-catalog/README.md)) |
 | **Quy cách** — biến thể sinh theo trục (§4.2) | Ví dụ ly PP 500 ml trong. **Chỉ là khuôn để in**: mang **cấu hình in** (§4.10) để khách tự thiết kế ở [12](../../ecommerce/12-product-design/README.md) và làm khuôn dữ liệu (kể cả quy cách thùng) cho SKU riêng | **Không** — không tồn, không báo giá / đặt trực tiếp; chỉ có **giá chuẩn nội bộ** — giá tham chiếu cho SKU riêng thiết kế trên quy cách, khai báo ở [13](../../ecommerce/13-catalog/README.md) §4.2, không hiện trên sàn *(✅ Chốt lại 2026-11-26)* | Mọi khách (để xem và bấm **"Thiết kế"** khi quy cách đã có khuôn in — [13](../../ecommerce/13-catalog/README.md), [12](../../ecommerce/12-product-design/README.md)) |
 | **SKU thành phẩm theo mẫu của khách** (SKU riêng) | SKU gắn **một khách** và **một design snapshot** (§4.8) | **Có** — thứ duy nhất có tồn, có giá (trên báo giá / đơn / hợp đồng), được báo giá / đặt / nhập / xuất | **Chỉ khách sở hữu** (không hiện giá) |
 
@@ -140,17 +140,16 @@ Hai lớp dữ liệu liên kết **1:1** theo từng SKU (quy cách và SKU ri�
 
 ### 4.5. Xuất bản lên catalog
 
-1. **Xuất bản** — Quản lý kinh doanh / System Admin xuất bản sản phẩm `Approved` → `Published`. Hệ thống kiểm:
-   - đã có **nội dung catalog** (listing);
+1. **Xuất bản** — Quản lý kinh doanh / System Admin xuất bản sản phẩm `Approved` → `Published`. Hệ thống kiểm *(✅ Chốt lại 2026-12-02 — thay "nội dung catalog; ≥ 1 quy cách `Active`; ≥ 1 ảnh đã đăng")*:
    - sản phẩm `Approved` hoặc `Published`;
    - có danh mục;
-   - có **ít nhất một quy cách `Active`**;
-   - có **ít nhất một ảnh đã đăng** (bốn mắt).
+   - có **ít nhất một quy cách đã đánh dấu lên sàn** (bước 1a).
+1a. **Đánh dấu quy cách lên sàn / gỡ** *(✅ Đã chốt 2026-12-02, [13](../../ecommerce/13-catalog/README.md) BR-19)* — trên từng quy cách, Quản lý kinh doanh / System Admin. Điều kiện đánh dấu: sản phẩm `Approved` / `Published` (không cần `Published`), quy cách `Active`, có slug và tiêu đề, có ít nhất một **ảnh đã đăng của chính quy cách**; **không** bắt buộc cấu hình in. Một quy cách hiện trên catalog khi sản phẩm `Published` ∧ quy cách `Active` ∧ đã đánh dấu. Khoá quy cách: rời sàn, giữ dấu; ngừng dùng: rời sàn, mất dấu. Gỡ khỏi sàn không đổi trạng thái quy cách, không chặn SKU riêng / báo giá / đơn.
 
    Không kiểm giá: giá chuẩn của quy cách không bắt buộc, chỉ dùng nội bộ và không hiện trên sàn ([13](../../ecommerce/13-catalog/README.md) §4.2); giá bán chỉ có ở SKU riêng, trên báo giá / đơn / hợp đồng (§4.8).
-2. **Slug** (đường dẫn trên cổng khách hàng) mặc định là mã sản phẩm viết thường; **khoá sau lần xuất bản đầu tiên**. SEO và slug (trước lần đầu) sửa được ở mọi trạng thái trừ `Discontinued` — chỉ Quản lý kinh doanh / System Admin sửa (BR-22, *✅ 2026-11-29*).
+2. **Slug** (đường dẫn trên cổng khách hàng) **thuộc quy cách** *(✅ Chốt lại 2026-12-02 — sản phẩm không còn slug / SEO)*: mặc định là **mã quy cách** viết thường (ký tự khác chữ / số thành `-`; trùng thì thêm hậu tố); **khoá sau lần đầu quy cách lên sàn**. SEO và slug (trước lần đầu) của quy cách sửa được ở mọi trạng thái trừ khi sản phẩm `Discontinued` / quy cách `Obsolete` — chỉ Quản lý kinh doanh / System Admin sửa (BR-22, *✅ 2026-11-29*).
 3. **Ẩn khỏi catalog** — `Published` → `Approved`. Chi tiết hiển thị: [13 · Catalog](../../ecommerce/13-catalog/README.md).
-4. Sản phẩm `Published` hiển thị các quy cách cho mọi khách (không giá). SKU riêng **không hiện cho khách khác**; chỉ khách sở hữu thấy SKU của mình (BR-20). Sàn **không hiển thị giá**, kể cả với SKU riêng (BR-06).
+4. Các quy cách **đã đánh dấu** của sản phẩm `Published` hiển thị cho mọi khách, **mỗi quy cách một mục** (không giá, không tồn). SKU riêng **không hiện cho khách khác**; chỉ khách sở hữu thấy SKU của mình, trong mẫu thiết kế của tôi (BR-20). Sàn **không hiển thị giá**, kể cả với SKU riêng (BR-06).
 
 ### 4.6. Bảo trì sau khi duyệt
 
@@ -226,7 +225,7 @@ Hai lớp dữ liệu liên kết **1:1** theo từng SKU (quy cách và SKU ri�
    > ⚠️ Giả định: mặc định **300 DPI** ở kích thước thật; định dạng tải lên **PNG / JPEG / WEBP** *(cập nhật 2026-12-01 cho khớp hệ thống)*; dung lượng tối đa **50 MB mỗi file**. Xem [open-questions B34](../../open-questions/README.md).
 2. **Khuôn 2D chỉ hiện hai đường** *(✅ Chốt lại 2026-12-01)*: đường **thân sản phẩm** và đường **vùng in** (màu đỏ); phần ngoài vùng in được phủ mờ. Khuôn 2D cuộn lại đúng thành thân sản phẩm của bản xem trước 3D, nên hình khách đặt trên 2D nằm đúng chỗ đó trên 3D.
 3. File model 3D tải lên phải qua **quét virus** như ảnh sản phẩm (BR-18).
-4. Quy cách **chưa có cấu hình in** (model 3D + kích thước) thì khách **không bắt đầu thiết kế được** trên quy cách đó (không có nút "Thiết kế" — [13](../../ecommerce/13-catalog/README.md)). Quy cách vẫn hiện trên catalog; xuất bản sản phẩm **không kiểm** cấu hình in (§4.5).
+4. Quy cách **chưa có cấu hình in** (model 3D + kích thước) thì khách **không bắt đầu thiết kế được** trên quy cách đó (không có nút "Thiết kế" — [13](../../ecommerce/13-catalog/README.md)). Quy cách vẫn lên sàn được nếu đã đánh dấu (chỉ có "Chat với Sale"); đánh dấu quy cách và xuất bản sản phẩm **không kiểm** cấu hình in (§4.5, *✅ Chốt lại 2026-12-02*).
 5. Trình thiết kế, xem trước 3D, **preflight** (độ phân giải, phần tử nằm trong vùng in, định dạng, dung lượng, màu in) và **file mô tả thiết kế** ở [12](../../ecommerce/12-product-design/README.md) đều dựa trên cấu hình in này. Quy cách thùng vẫn bắt buộc trước khi gửi duyệt thiết kế (§4.8, [open-questions B25](../../open-questions/README.md)).
 6. **Sửa cấu hình in** không ảnh hưởng bản thiết kế đã duyệt và SKU riêng (snapshot bất biến — [12](../../ecommerce/12-product-design/README.md) BR-08).
 
@@ -301,8 +300,8 @@ stateDiagram-v2
 - **BR-01:** **Mã sản phẩm không bao giờ đổi.** **Mã biến thể (SKU) và giá trị trục bị khoá khi biến thể rời `Draft`**; chỉ được đổi thuộc tính mô tả. SKU duy nhất toàn hệ thống, tối đa 64 ký tự (chữ in hoa, số, `.`, `_`, `-`).
 - **BR-02:** Chỉ xoá được sản phẩm `Draft` mà chưa biến thể nào được chứng từ tham chiếu. Sản phẩm khác chỉ được tạm ngưng / ngừng kinh doanh; thuộc tính đang dùng chỉ được ngưng.
 - **BR-03:** **Quy cách thùng** *(Đã chốt 2026-11-04)*: SKU riêng phải có quy cách thùng — đơn vị thùng (**số cái chuẩn / thùng, cố định cho SKU** — BR-10, BR-11), kích thước thùng (→ thể tích thùng), khối lượng thùng đầy — kế thừa từ quy cách khi sinh (✅ đã chốt 2026-11-05, §4.8). *(✅ Chốt lại 2026-11-22)* Inventory Item **không có** khối lượng, kích thước một đơn vị cơ sở (trước đây là trường không bắt buộc): mọi số đo hệ thống dùng — cất hàng, bảng sức chứa kho, nhãn giao, xếp xe — là của **thùng**; vì vậy thùng chưa có kích thước, khối lượng thùng đầy thì **không nhập kho** theo Đơn sản xuất được ([03](../03-receipt/README.md) BR-13). Xem [open-questions C21](../../open-questions/README.md). **Mỗi SKU riêng chỉ có một quy cách thùng** *(✅ Đã chốt 2026-11-06)*: không hỗ trợ nhiều quy cách thùng / nhiều cấp đóng gói (ví dụ cái → cây → thùng, hoặc thùng 500 và thùng 1.000) trên cùng một SKU — đây là giới hạn có chủ đích, khớp với việc đơn vị sản xuất đóng thùng theo một chuẩn cố định cho mỗi loại ly / bao bì và kho không mở thùng. Khách cần kiểu thùng khác thì đó là **SKU riêng khác** (bản thiết kế / bản sửa được duyệt với quy cách thùng khác). Xem [open-questions A11](../../open-questions/README.md).
-- **BR-04:** Chỉ sản phẩm `Published` hiển thị trên catalog. Chỉ **SKU riêng** `Active` của sản phẩm `Approved` / `Published` được đưa vào báo giá, đơn, Đơn sản xuất mới; quy cách không bao giờ.
-- **BR-05:** Xuất bản đòi: nội dung catalog, danh mục, ít nhất một quy cách `Active`, ít nhất một ảnh đã đăng. Slug khoá sau lần xuất bản đầu.
+- **BR-04:** Chỉ quy cách `Active` **đã đánh dấu lên sàn** của sản phẩm `Published` hiển thị trên catalog *(✅ Chốt lại 2026-12-02)*. Chỉ **SKU riêng** `Active` của sản phẩm `Approved` / `Published` được đưa vào báo giá, đơn, Đơn sản xuất mới; quy cách không bao giờ.
+- **BR-05:** Xuất bản sản phẩm đòi: danh mục, **ít nhất một quy cách đã đánh dấu lên sàn**. Đánh dấu quy cách đòi: sản phẩm đã duyệt, quy cách `Active`, slug, tiêu đề, ít nhất một ảnh đã đăng của quy cách. Slug **của quy cách** khoá sau lần đầu quy cách lên sàn *(✅ Chốt lại 2026-12-02)*.
 - **BR-06:** Module này **không lưu giá**. Quy cách không có giá bán; SKU riêng có giá trên báo giá / đơn / hợp đồng ([14](../../ecommerce/14-cart-and-order/README.md)); **giá chuẩn nội bộ** của quy cách và bảng giá riêng nội bộ của SKU riêng khai báo ở [13](../../ecommerce/13-catalog/README.md) §4.2, chỉ là giá gợi ý / giá tham chiếu cho Sale *(✅ Chốt lại 2026-11-26: trước đây quy cách không có giá nào)*. Sàn không hiển thị giá *(Đã chốt 2026-11-05)*.
 - **BR-07:** Mỗi biến thể có **đúng một** Inventory Item (1:1), tạo tự động khi sinh biến thể. Không bán combo / bundle ([G7](../../open-questions/README.md)).
 - **BR-08:** Inventory Item chỉ chứa dữ liệu hàng vật lý và kiểm soát tồn; **không** chứa nội dung bán hàng.
@@ -363,7 +362,7 @@ stateDiagram-v2
 | [09 · Shipping](../09-shipping/README.md) | Kế hoạch xếp xe 3D dùng kích thước / khối lượng thùng và cờ xoay |
 | [11 · Intra-warehouse Transfer](../11-intra-warehouse-transfer/README.md) | Di chuyển nguyên thùng trong kho tham chiếu SKU riêng |
 | [12 · Design Management](../../ecommerce/12-product-design/README.md) | Khách tự thiết kế trên **cấu hình in** của quy cách (khuôn 2D, vùng in, model 3D, ràng buộc file — §4.10); quy cách thùng là điều kiện gửi duyệt; Điều phối sản xuất duyệt thiết kế → sinh SKU riêng gắn design snapshot (§4.8) |
-| [13 · Catalog](../../ecommerce/13-catalog/README.md) | Nội dung catalog, slug, trạng thái `Published`; hiển thị quy cách cho mọi khách, nút "Thiết kế" trên quy cách có khuôn in; sàn không hiển thị giá; bảng giá riêng nội bộ cho SKU riêng và **giá chuẩn của quy cách** (giá gợi ý / giá tham chiếu cho Sale); chỉ khách sở hữu thấy SKU riêng; ATP tính trên Inventory Item |
+| [13 · Catalog](../../ecommerce/13-catalog/README.md) | Nội dung catalog và slug **của quy cách**, trạng thái `Published` của sản phẩm, **dấu lên sàn** của quy cách (BR-19 của 13); mỗi quy cách một mục cho mọi khách, nút "Thiết kế" trên quy cách có khuôn in; sàn không hiển thị giá; bảng giá riêng nội bộ cho SKU riêng và **giá chuẩn của quy cách** (giá gợi ý / giá tham chiếu cho Sale); chỉ khách sở hữu thấy SKU riêng; ATP tính trên Inventory Item |
 | [14 · Quote, Order & Contract](../../ecommerce/14-cart-and-order/README.md) | Báo giá / đơn chỉ nhận SKU riêng bán được, của đúng khách sở hữu; số lượng theo **số thùng**, đơn giá theo cái (BR-11) |
 | [16 · Sales Chat](../../ecommerce/16-sales-chat/README.md) | Khách gửi yêu cầu báo giá từ bản thiết kế đã duyệt (SKU riêng) qua chat với Sale ([12](../../ecommerce/12-product-design/README.md) §4.8) |
 | [17 · Order Management](../../ecommerce/17-order-management/README.md) | Đơn sản xuất chỉ nhận SKU riêng bán được và có quy cách thùng; thể tích thùng × số thùng là thể tích Đơn sản xuất dùng so với Bảng sức chứa kho |

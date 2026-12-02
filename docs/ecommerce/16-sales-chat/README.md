@@ -26,7 +26,7 @@ Kênh **hội thoại trực tiếp giữa khách sỉ và Sale phụ trách kh�
 - gửi **thẻ "Đơn thiếu N thùng"** để khách **chọn hướng xử lý** khi đơn thiếu thùng sau khi release ([17](../17-order-management/README.md) §4.14);
 - xử lý phát sinh sau bán: tình trạng giao, đổi / huỷ / trả hàng, khiếu nại giao hàng ([17](../17-order-management/README.md), [09](../../warehouse/09-shipping/README.md)).
 
-Chat **gắn ngữ cảnh (context-aware)**: mỗi hội thoại có thể tham chiếu **sản phẩm / quy cách / SKU riêng của khách**, **bản thiết kế** của khách, **báo giá**, **đơn hàng**, **hợp đồng** hoặc **Đơn sản xuất** (kèm vòng mẫu in) cụ thể, để Sale thấy ngay khách đang nói về việc gì.
+Chat **gắn ngữ cảnh (context-aware)**: mỗi hội thoại có thể tham chiếu **quy cách / SKU riêng của khách** *(✅ Chốt lại 2026-12-02: sàn hiển thị theo quy cách — chat mở từ trang quy cách gắn ngữ cảnh **quy cách**; ngữ cảnh sản phẩm chỉ còn ở hội thoại cũ)*, **bản thiết kế** của khách, **báo giá**, **đơn hàng**, **hợp đồng** hoặc **Đơn sản xuất** (kèm vòng mẫu in) cụ thể, để Sale thấy ngay khách đang nói về việc gì.
 
 ---
 
@@ -52,7 +52,7 @@ Chat **gắn ngữ cảnh (context-aware)**: mỗi hội thoại có thể tham 
 | Trường | Mô tả | Bắt buộc |
 |--------|-------|----------|
 | Người khởi tạo | Khách (từ trang sản phẩm, mẫu thiết kế, báo giá, đơn, hợp đồng, nút "Chat với Sale", hoặc **"Yêu cầu báo giá"** trên bản thiết kế / gửi duyệt kèm yêu cầu báo giá trong dự án, **"Yêu cầu báo giá cả dự án"** / **"Gửi duyệt cả bộ"** kèm yêu cầu báo giá trên dự án) hoặc Sale (chủ động) | Có |
-| Ngữ cảnh đính kèm | Một trong: sản phẩm / quy cách / SKU riêng của khách ([13](../13-catalog/README.md)), bản thiết kế ([12](../12-product-design/README.md)), báo giá, đơn hàng, hợp đồng ([14](../14-cart-and-order/README.md)), Đơn sản xuất kèm vòng mẫu in ([17](../17-order-management/README.md)) — chỉ chứng từ thuộc đúng khách | Không |
+| Ngữ cảnh đính kèm | Một trong: **quy cách** (định danh theo quy cách; khách chỉ gắn được quy cách đang trên sàn, Sale gắn được mọi quy cách; nhãn hiện "tên sản phẩm · tên quy cách" — *✅ Chốt lại 2026-12-02*) / SKU riêng của khách ([13](../13-catalog/README.md)), bản thiết kế ([12](../12-product-design/README.md)), báo giá, đơn hàng, hợp đồng ([14](../14-cart-and-order/README.md)), Đơn sản xuất kèm vòng mẫu in ([17](../17-order-management/README.md)) — chỉ chứng từ thuộc đúng khách | Không |
 | **Thiếu thùng của đơn** | Của đơn đang treo `INVENTORY` vì thiếu thùng không phân bổ lại được: đợt giao, SKU, số thùng thiếu, các hướng làm được và hệ quả tiền / ngày — dữ liệu cho thẻ "Đơn thiếu N thùng" ([17](../17-order-management/README.md) §4.14) | Khi gửi thẻ thiếu thùng |
 | Vòng mẫu in | Của Đơn sản xuất `Sample Pending`: số vòng, **ảnh / video mẫu** Điều phối sản xuất tải lên, ngày gửi mẫu vật (nếu có) — dữ liệu cho thẻ duyệt mẫu in ([17](../17-order-management/README.md)) | Khi gửi thẻ duyệt mẫu in |
 | **Yêu cầu báo giá** | Khi khách yêu cầu báo giá từ bản thiết kế ([13](../13-catalog/README.md)): bản thiết kế, SKU riêng (nếu đã sinh), **trạng thái bản thiết kế** (`Pending Review` / `Approved` — [12](../12-product-design/README.md)), **số thùng mong muốn** (gợi ý), **ngày giao mong muốn** (nếu có) — dữ liệu cho thẻ yêu cầu báo giá. **Cả dự án**: tên dự án, nhiều dòng (bản thiết kế, SKU riêng nếu đã sinh, **trạng thái từng bản** — `Pending Review` / `Draft` bị trả lại kèm lý do / `Approved`, số thùng mong muốn từng dòng), một ngày giao mong muốn chung | Khi khách yêu cầu báo giá |
@@ -98,7 +98,7 @@ Chat **gắn ngữ cảnh (context-aware)**: mỗi hội thoại có thể tham 
 
 ### 4.2. Tư vấn & yêu cầu báo giá từ bản thiết kế
 
-4. Hai bên nhắn tin, gửi ảnh / file. Agent có thể gửi **link sản phẩm / SKU riêng của khách** ([13](../13-catalog/README.md)).
+4. Hai bên nhắn tin, gửi ảnh / file. Agent có thể gửi **link quy cách / SKU riêng của khách** ([13](../13-catalog/README.md)).
 5. **Yêu cầu báo giá từ bản thiết kế** — khách bấm **"Yêu cầu báo giá"** trên bản `Approved` ([13](../13-catalog/README.md)) → hệ thống mở hội thoại gắn ngữ cảnh bản thiết kế và sinh **thẻ yêu cầu báo giá**: bản thiết kế, SKU riêng (nếu đã sinh), **trạng thái bản thiết kế**, số thùng mong muốn, ngày giao mong muốn.
    - Bản `Approved` → agent bấm **Lập báo giá** trên thẻ: báo giá `Draft` điền sẵn SKU riêng; ngày giao mong muốn → ngày giao khách yêu cầu; số thùng khách nêu chỉ là gợi ý ([14](../14-cart-and-order/README.md) BR-22).
    - Bản còn `Pending Review` → thẻ hiện "chờ duyệt thiết kế", agent **chưa lập báo giá** được; thẻ tự cập nhật khi Điều phối sản xuất duyệt (SKU riêng sinh) hoặc trả lại bản thiết kế ([12](../12-product-design/README.md)).
@@ -285,7 +285,7 @@ stateDiagram-v2
 | Module | Quan hệ |
 |--------|---------|
 | [12 · Quản lý mẫu & thiết kế](../12-product-design/README.md) | Bản thiết kế hoặc **dự án thiết kế** khách tự làm là ngữ cảnh hội thoại; trạng thái bản thiết kế (chờ duyệt / đã duyệt / bị trả lại) hiện trên thẻ yêu cầu báo giá, từng dòng với thẻ cả dự án (BR-25 của 12); chat không thiết kế, không gửi duyệt, không duyệt |
-| [13 · Catalog](../13-catalog/README.md) | Khách mở chat từ sản phẩm / quy cách / SKU riêng / mẫu thiết kế / đơn cũ (hỏi hàng, đặt lại); **"Yêu cầu báo giá"** trên bản thiết kế / gửi duyệt kèm yêu cầu báo giá trong dự án và **"Yêu cầu báo giá cả dự án"** sinh thẻ yêu cầu báo giá; agent gửi link sản phẩm / SKU riêng; duyệt mẫu in làm được ở cả mục mẫu thiết kế của tôi và thẻ chat |
+| [13 · Catalog](../13-catalog/README.md) | Khách mở chat từ quy cách / SKU riêng / mẫu thiết kế / đơn cũ (hỏi hàng, đặt lại); **"Yêu cầu báo giá"** trên bản thiết kế / gửi duyệt kèm yêu cầu báo giá trong dự án và **"Yêu cầu báo giá cả dự án"** sinh thẻ yêu cầu báo giá; agent gửi link sản phẩm / SKU riêng; duyệt mẫu in làm được ở cả mục mẫu thiết kế của tôi và thẻ chat |
 | [14 · Báo giá, Đơn hàng & Hợp đồng](../14-cart-and-order/README.md) | Lập báo giá từ thẻ yêu cầu báo giá (khi bản `Approved`; thẻ nhiều dòng của dự án → một báo giá nhiều dòng, khi mọi dòng đã `Approved`; số thùng gợi ý, ngày giao mong muốn → ngày giao khách yêu cầu); thẻ báo giá (khách chấp nhận / yêu cầu sửa); gửi hợp đồng, nhận file hợp đồng đã ký; giá trên báo giá do Sale nhập, giảm quá ngưỡng thì Quản lý kinh doanh duyệt giá trước khi gửi khách (BR-10, BR-24 của 14) |
 | [15 · Thanh toán theo hợp đồng & Công nợ](../15-payment/README.md) | Thẻ thông tin chuyển khoản theo đợt; nhắc đợt đến hạn / quá hạn và công nợ phải thu |
 | [21 · E-invoice](../21-e-invoice/README.md) | Thẻ hoá đơn (hoá đơn đã phát hành của từng lần giao, tải XML / PDF); chat không phát hành hay sửa hoá đơn |
