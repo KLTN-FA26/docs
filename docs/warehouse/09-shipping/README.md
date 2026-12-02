@@ -4,7 +4,7 @@
 
 Bàn giao các **shipment** đã [kiểm thùng & dán nhãn giao hàng](../08-packing/README.md) cho **đơn vị vận chuyển ngoài (external carrier / 3PL)** bằng **giao nguyên chuyến (Full Truckload – FTL)**: thuê nguyên xe tải hoặc container của hãng. Mọi đơn đều đi qua **kế hoạch xếp hàng 3D (Load Planning)** để biết cần loại xe nào, bao nhiêu chiếc, mỗi kiện đặt ở đâu; mỗi xe là một **chuyến bàn giao (Load)** có **mã chuyến nội bộ**, **mã vận đơn** của hãng, quét kiện và ký biên bản. Sau đó **Quản lý kho** ghi **mốc hành trình** và **kết quả giao** (thành công / thất bại / hoàn về kho) khi hãng báo lại *(Quyết định 02/12/2026)*.
 
-**Kiện (package)** trong module này là **thùng thành phẩm LPN** do đơn vị sản xuất đóng sẵn ([08](../08-packing/README.md) BR-02): mã kiện là mã LPN; kích thước, khối lượng, cờ cho phép xoay lấy từ **quy cách thùng** của SKU ([01](../01-product-creation/README.md)). Kho không đóng lại hàng.
+**Kiện (package)** trong module này là **thùng thành phẩm LPN** do đơn vị sản xuất đóng sẵn ([08](../08-packing/README.md) BR-02): kiện được **quét bằng mã nhãn vận chuyển** riêng của từng thùng (`<mã đơn>-C<n>-V<v>`, [08](../08-packing/README.md) BR-13) *(✅ Đã chốt 02/12/2026 — LC-MA, LC-XEPXE)*; mã LPN chỉ in chữ nhỏ trên nhãn, không dùng để quét xếp xe; kích thước, khối lượng, cờ cho phép xoay lấy từ **quy cách thùng** của SKU ([01](../01-product-creation/README.md)). Kho không đóng lại hàng.
 
 **Đơn vị vận chuyển là bên thứ ba và nằm ngoài hệ thống.** Kho **đặt xe với hãng ngoài hệ thống**, rồi **khai báo tay** trong hệ thống: hãng, **giá đã thoả thuận**, biển số, tài xế (tên, điện thoại), **mã vận đơn**. Hệ thống **không gọi API của hãng** và **không nhận webhook** của hãng; mốc hành trình và kết quả giao do Quản lý kho ghi khi hãng báo lại (điện thoại, tin nhắn… ngoài hệ thống) *(Quyết định 02/12/2026)*. Từ lúc bàn giao tới lúc có kết quả giao, kiện do hãng chịu trách nhiệm.
 
@@ -60,7 +60,7 @@ Doanh nghiệp **không có đội xe riêng**: mọi lần giao đều do đơn
 
 | Trường | Mô tả | Bắt buộc |
 |--------|-------|----------|
-| Shipment `Ready to Dispatch` | Sinh khi hoàn tất kiểm thùng ([08](../08-packing/README.md)); gồm các thùng LPN đã kiểm & dán nhãn giao (mã LPN, khối lượng, kích thước, cờ xoay theo quy cách thùng) | Có |
+| Shipment `Ready to Dispatch` | Sinh khi hoàn tất kiểm thùng ([08](../08-packing/README.md)); gồm các thùng LPN đã kiểm & dán nhãn giao (mã LPN, **mã nhãn vận chuyển bản mới nhất**, khối lượng, kích thước, cờ xoay theo quy cách thùng) | Có |
 | Tình trạng đợt `BEFORE_DELIVERY` | Các đợt thanh toán mốc `BEFORE_DELIVERY` trong hợp đồng mua bán của đơn và trạng thái thu (`Paid` hay chưa) ([15](../../ecommerce/15-payment/README.md)) | Có (khi bàn giao) |
 | **Đơn vị vận chuyển** | Chọn từ **danh mục hãng** (mã, tên, người liên hệ, điện thoại, trạng thái `Active` / `Inactive`) khi ghi nhận đặt xe. Hãng `Inactive` không nhận chuyến mới. | Có (khi đặt xe) |
 | **Giá đặt xe** *(✅ 2026-12-01; cập nhật 02/12/2026)* | Theo từng chuyến: **giá đã thoả thuận với hãng, chưa VAT** — Dispatch Staff / Quản lý kho nhập khi ghi nhận đặt xe (BR-32) | Có (khi đặt xe) |
@@ -190,13 +190,17 @@ Mục đích: từ danh sách kiện cần giao, hệ thống tính **cần lo�
    - Đơn không cho giao một phần phải có đủ phần còn lại trong kế hoạch.
    - Đơn còn đợt `BEFORE_DELIVERY` chưa thu được **cảnh báo** khi bắt đầu xếp (không chặn); việc chặn nằm ở bước ký bàn giao (BR-04). Ngày bắt đầu cửa sổ giao của đợt giao không được kiểm ở bước này.
    - Kiện bị để lại được **tách sang shipment mới** `Ready to Dispatch` để đi chuyến sau (nhãn giao hàng không ghi mã shipment nên không phải in lại).
-8. **Quét & bàn giao từng xe** — quét mã LPN trên nhãn giao hàng của từng kiện. Hệ thống chặn kiện:
+8. **Quét & bàn giao từng xe** — quét **mã nhãn vận chuyển** (mã vạch trên nhãn giao hàng) của từng kiện *(✅ Đã chốt 02/12/2026 — LC-XEPXE)*; **không nhận mã LPN**. Hệ thống chặn kiện:
    - không thuộc shipment nào (chưa kiểm & dán nhãn ở [08](../08-packing/README.md)), hoặc shipment không còn `Ready to Dispatch`;
    - không thuộc xe này (thuộc xe / chuyến khác, kho khác) — hệ thống chỉ ra xe đúng;
-   - nhãn rách, không quét được (phải in lại — [08](../08-packing/README.md) BR-08).
+   - nhãn rách, không quét được (phải in lại — [08](../08-packing/README.md) BR-08);
+   - **quét mã LPN** thay vì mã nhãn: "Đây là mã LPN. Quét mã trên nhãn vận chuyển";
+   - **nhãn cũ** (đã in lại): "Nhãn cũ (v{x}). Dùng nhãn mới v{y}, bóc nhãn cũ"; nhãn của thùng đã loại; mã nhập tay thiếu phần `-V<v>` được hiểu là **phiên bản mới nhất** *(✅ Đã chốt 02/12/2026 tối — LC-Q5-0212)*;
+   - thùng **kiểu cũ** (nhãn mã vạch là LPN, chưa in lại): "Thùng này cần in lại nhãn mới" (*LC-CU-b*).
+   - Kiện đã trên xe mà quét **nhãn bản mới hơn** (sau in lại): nhận, ghi bản đã quét — để thoả điều kiện ký (BR-18).
 
    Khi tài xế hãng đến, **ký bàn giao**. Điều kiện (BR-18):
-   - **đã quét đủ mọi kiện** của xe (thiếu thì hệ thống liệt kê từng kiện chưa quét);
+   - **đã quét đủ mọi kiện** của xe (thiếu thì hệ thống liệt kê từng kiện chưa quét), **mỗi kiện đúng phiên bản nhãn mới nhất** (thùng in lại sau khi lên xe phải quét lại nhãn mới; thiếu thì liệt kê các mã nhãn còn phải quét) *(✅ Đã chốt 02/12/2026 — LC-REPRINT-XE)*;
    - chuyến **đã có mã vận đơn** (BR-23);
    - nhập người đại diện hãng, **tên tài xế**, biển số (nếu chưa có), xác nhận **đã ký**; mã chữ ký / ảnh biên bản tuỳ chọn cho tới khi có chức năng tải ảnh *(Quyết định 21/10/2026)*;
    - mọi shipment trên xe được phép đi: đơn không đang treo (kể cả treo do huỷ phiếu thu `ON_SIGNING` — [15](../../ecommerce/15-payment/README.md) BR-13), đơn không cho giao một phần thì không thiếu kiện. **Đợt `BEFORE_DELIVERY` chưa thu** áp cho shipment đó (BR-04) thì không được ký; lý do chặn hiện số tiền đợt còn thiếu kèm liên kết tới màn hình đợt thanh toán của đơn. Ngày bắt đầu cửa sổ giao của đợt giao không phải điều kiện (BR-04).
@@ -222,7 +226,7 @@ Mục đích: từ danh sách kiện cần giao, hệ thống tính **cần lo�
    - ô ký **BÊN GIAO (KHO)**, **TÀI XẾ**, **BÊN NHẬN**.
 
    In được trước hoặc sau khi đặt xe / ký bàn giao: thông tin chưa có (chưa đặt xe, chưa có tài xế, chưa bàn giao) in thành **dòng chấm để ghi tay**. Shipment `Cancelled` không in được. Khi giao, bên nhận ký; bản đã ký được chụp / scan và **tải lên làm POD** của shipment (§4.3 bước 2).
-9. **Đơn không huỷ được** khi đã có thùng dán nhãn giao hàng ([08](../08-packing/README.md) BR-04), nên kiện trong kế hoạch không bị gỡ vì huỷ đơn. Khi cần bỏ kiện khỏi kế hoạch (thùng hư hỏng, đơn chưa thu đợt `BEFORE_DELIVERY`, đơn đang treo):
+9. **Đơn huỷ được tới trước khi bắt đầu xếp xe** ([08](../08-packing/README.md) BR-04, *✅ 02/12/2026 tối — LC-KHOA2-0212, LC-HUY-0212*; nhãn không khoá đơn): huỷ đơn khi kiện đã vào kế hoạch → shipment `Ready to Dispatch` bị huỷ, kiện **gỡ khỏi kế hoạch** (như nhánh "chưa có xe nào bắt đầu xếp" dưới đây), thùng `Removed`, nhãn vô hiệu, cất lại và bóc nhãn. Từ khi kiện đầu tiên của đơn được quét lên xe thì đơn không huỷ được. Khi cần bỏ kiện khỏi kế hoạch (thùng hư hỏng, đơn chưa thu đợt `BEFORE_DELIVERY`, đơn đang treo):
    - chưa có xe nào bắt đầu xếp → mở lại kế hoạch về `Planned` (BR-14), gỡ kiện, các xe bị ảnh hưởng **chờ tính lại**;
    - kiện đã nằm trên xe đang xếp → Quản lý kho **huỷ có kiểm soát** xe đó (BR-14), **quét dỡ kiện** *(✅ Đã chốt 2026-11-05)*:
      - kiện bị gỡ **bị loại khỏi kế hoạch** (lý do `REMOVED_FROM_VEHICLE`), trả về khu `DISPATCH` chờ kế hoạch khác;
@@ -367,7 +371,7 @@ Mỗi chuyến (một xe) có **một mã vận đơn** của hãng, kèm biển
 | `Delivered` | Hãng báo giao thành công, Quản lý kho ghi (kèm POD nếu có) | *(cuối)*; → `Delivery Failed` chỉ khi **Quản lý kho sửa tay** kèm lý do vì hãng báo sai, đơn chưa hoàn tất (⚠️ §4.3 bước 5) | Quản lý kho |
 | `Delivery Failed` | Hãng báo giao không thành công, Quản lý kho ghi kèm lý do | → `Delivered` (giao lại thành công, hoặc sửa tay), → `Returned` | Quản lý kho |
 | `Returned` | Kiện đã hoàn về kho; thùng nhập lại qua phiếu Hàng hoàn ([03](../03-receipt/README.md)) vào khu `QUARANTINE`. *(✅ 2026-12-01)* Không do lỗi hãng mà Sale quyết **giao lại**: hàng đi bằng **shipment mới** của cùng đơn, cùng đợt; shipment này giữ `Returned` ([17](../../ecommerce/17-order-management/README.md) §4.15) | *(cuối)* | Quản lý kho |
-| `Cancelled` | Huỷ trước khi bàn giao, có lý do (ví dụ mọi thùng của shipment hư hỏng phải loại); thùng vào hàng chờ cất lại ([07](../07-picking/README.md) §4.5); thùng hư hỏng được cất vào khu `QUARANTINE` như ở [08](../08-packing/README.md). Không phát sinh do huỷ đơn: đơn đã có thùng dán nhãn thì không huỷ được ([08](../08-packing/README.md) BR-04). Quản lý kho huỷ shipment thì đơn đi theo đường **thiếu hàng** *(✅ Đã chốt 2026-11-19)*: (1) đơn → `On Hold`, lý do `INVENTORY` (thiếu hàng); (2) Quản lý kho phân bổ lại thùng khác ([07](../07-picking/README.md) §4.4); (3) task có thêm dòng lấy bổ sung ([07](../07-picking/README.md) §4.3 bước 7); (4) phần kiểm thùng được **mở lại** cho các thùng thay thế của đơn (dù phiên đang `Completed` hay `In Progress` — ngoại lệ của [07](../07-picking/README.md) §4.3 bước 7), thùng mới được kiểm ([08](../08-packing/README.md)); (5) gỡ treo, đơn về `Packed`. Quản lý kho **đánh dấu thùng hư hỏng** → khu `QUARANTINE`, thùng tốt → hàng chờ cất lại | *(cuối)* | Quản lý kho |
+| `Cancelled` | Huỷ trước khi bàn giao, có lý do (ví dụ mọi thùng của shipment hư hỏng phải loại); thùng vào hàng chờ cất lại ([07](../07-picking/README.md) §4.5); thùng hư hỏng được cất vào khu `QUARANTINE` như ở [08](../08-packing/README.md). **Mọi thùng của shipment bị huỷ đều bị loại khỏi đơn và nhãn vận chuyển của chúng bị vô hiệu** (thùng tốt: lý do huỷ shipment; thùng hỏng: lý do hư hỏng); thùng tốt **không giữ nhãn và không in lại** — nhân viên **bóc nhãn vận chuyển khi cất lại**; thùng thay thế là dòng lấy hàng mới, có mã nhãn mới `C<n+1>`; quét nhãn cũ ở đâu cũng bị từ chối "Nhãn của thùng đã loại" *(✅ Đã chốt 02/12/2026 — mục 6)*. Huỷ đơn trước khi xếp xe cũng đi đường này ([08](../08-packing/README.md) BR-04). Quản lý kho huỷ shipment thì đơn đi theo đường **thiếu hàng** *(✅ Đã chốt 2026-11-19)*: (1) đơn → `On Hold`, lý do `INVENTORY` (thiếu hàng); (2) Quản lý kho phân bổ lại thùng khác ([07](../07-picking/README.md) §4.4); (3) task có thêm dòng lấy bổ sung ([07](../07-picking/README.md) §4.3 bước 7); (4) phần kiểm thùng được **mở lại** cho các thùng thay thế của đơn (dù phiên đang `Completed` hay `In Progress` — ngoại lệ của [07](../07-picking/README.md) §4.3 bước 7), thùng mới được kiểm ([08](../08-packing/README.md)); (5) gỡ treo, đơn về `Packed`. Quản lý kho **đánh dấu thùng hư hỏng** → khu `QUARANTINE`, thùng tốt → hàng chờ cất lại | *(cuối)* | Quản lý kho |
 
 ```mermaid
 stateDiagram-v2
@@ -467,7 +471,7 @@ stateDiagram-v2
 
 ### Business rules
 
-- **BR-01:** Chỉ bàn giao / đưa vào kế hoạch chuyến xe các thùng **đã kiểm & dán nhãn giao hàng** ([08](../08-packing/README.md)) thuộc shipment `Ready to Dispatch`, có khối lượng và kích thước theo quy cách thùng, nhãn **quét được**.
+- **BR-01:** Chỉ bàn giao / đưa vào kế hoạch chuyến xe các thùng **đã kiểm & dán nhãn giao hàng** ([08](../08-packing/README.md)) thuộc shipment `Ready to Dispatch`, có khối lượng và kích thước theo quy cách thùng, **mã nhãn vận chuyển bản mới nhất quét được**.
 - **BR-02:** **Nguồn kết quả giao** *(cập nhật 02/12/2026 — bỏ webhook, gọi API hãng và nhập file)*.
   - `Delivered` / `Delivery Failed` / `Returned` do **Quản lý kho** của kho xuất **ghi tay** từng shipment khi hãng báo lại, và **sửa tay kèm lý do** khi hãng báo sai (§4.3).
   - Mỗi lần ghi lưu người, thời điểm; ghi lại cùng trạng thái không đổi gì.
@@ -516,9 +520,9 @@ stateDiagram-v2
 **Chuyến bàn giao:**
 
 - **BR-16:** Một chuyến chỉ một hãng (`Active`, chọn khi ghi nhận đặt xe) và một kho. Kiện của xe / kho khác bị chặn khi quét. Đổi hãng chỉ bằng huỷ đặt xe rồi đặt lại, khi chuyến chưa bắt đầu xếp.
-- **BR-17:** **Kiện là thùng LPN.** Quét kiện bằng mã LPN (trên nhãn LPN hoặc nhãn giao hàng). Kích thước, khối lượng và cờ cho phép xoay dùng cho bàn giao và Load Planning lấy từ quy cách thùng của SKU ([01](../01-product-creation/README.md), [08](../08-packing/README.md) BR-07); kho không đo lại.
+- **BR-17:** **Kiện là thùng LPN.** Quét kiện bằng **mã nhãn vận chuyển** của thùng (`<mã đơn>-C<n>-V<v>`) *(✅ Đã chốt 02/12/2026 — LC-XEPXE)*; mã LPN bị từ chối ở bước xếp xe. Nhãn cũ vô hiệu ([08](../08-packing/README.md) BR-08). Kích thước, khối lượng và cờ cho phép xoay dùng cho bàn giao và Load Planning lấy từ quy cách thùng của SKU ([01](../01-product-creation/README.md), [08](../08-packing/README.md) BR-07); kho không đo lại.
 - **BR-18:** Bàn giao là **tất cả hoặc không**:
-  - phải quét đủ mọi kiện của chuyến;
+  - phải quét đủ mọi kiện của chuyến, **mỗi kiện đúng phiên bản nhãn mới nhất** (thùng in lại sau khi lên xe phải quét lại nhãn mới — *LC-REPRINT-XE*);
   - chuyến phải **có mã vận đơn** (BR-23);
   - phải xác nhận đã ký, có người đại diện hãng, **tên tài xế** (nhập tay, không tự điền — §4.2 bước 8; ngoại lệ do nhân viên chủ động tick "Người ký là tài xế" thì tên tài xế được chép sang ô người đại diện hãng ký bàn giao, sửa được) và biển số;
   - mọi shipment phải được đơn cho phép đi: đợt `BEFORE_DELIVERY` áp cho shipment đã thu (BR-04), không đang treo, không thiếu phần khi đơn không cho giao một phần. Ngày bắt đầu cửa sổ giao không phải điều kiện (BR-04).
@@ -562,7 +566,7 @@ stateDiagram-v2
 
 | Tình huống | Hướng xử lý |
 |------------|-------------|
-| Địa chỉ giao sai / vùng hãng không phục vụ | Phát hiện trước bàn giao: Sale treo đơn lý do `ADDRESS`, liên hệ khách đổi địa chỉ (chỉ trước khi thùng đầu tiên dán nhãn — [08](../08-packing/README.md) BR-04; sau khi ký thì bằng **phụ lục đổi địa chỉ** có bằng chứng khách đồng ý — [17](../../ecommerce/17-order-management/README.md) BR-34, *✅ 2026-11-29*) hoặc Dispatch Staff đổi hãng (huỷ đặt xe rồi đặt lại, khi chưa bắt đầu xếp). Hãng báo sau bàn giao → `Delivery Failed` lý do `WRONG_ADDRESS`. |
+| Địa chỉ giao sai / vùng hãng không phục vụ | Phát hiện trước bàn giao: Sale treo đơn lý do `ADDRESS`, liên hệ khách đổi địa chỉ (chỉ trước khi bắt đầu xếp xe; nhãn đã in thì in lại — [08](../08-packing/README.md) BR-04; sau khi ký thì bằng **phụ lục đổi địa chỉ** có bằng chứng khách đồng ý — [17](../../ecommerce/17-order-management/README.md) BR-34, *✅ 2026-11-29*) hoặc Dispatch Staff đổi hãng (huỷ đặt xe rồi đặt lại, khi chưa bắt đầu xếp). Hãng báo sau bàn giao → `Delivery Failed` lý do `WRONG_ADDRESS`. |
 | Kiện thất lạc khi hãng vận chuyển | `Delivery Failed` lý do `LOST`; khiếu nại / bồi thường với hãng ngoài hệ thống; giao lại hàng mới theo chính sách (lỗi do hãng — luật cũ, BR-31) |
 | Kiện hư hỏng khi giao | `Delivery Failed` lý do `DAMAGED`; hàng hoàn về → `Returned` (lỗi do hãng — luật cũ, BR-31) |
 | Hãng báo đã giao nhưng khách báo chưa nhận | Giữ đơn ở trạng thái tranh chấp; CSKH xác minh với hãng (ngoài hệ thống), đối chiếu POD nếu có; đơn không tự hoàn tất khi còn yêu cầu trả hàng mở. Hãng xác nhận báo sai → Quản lý kho sửa tay kết quả kèm lý do |
@@ -580,7 +584,8 @@ stateDiagram-v2
 | Xe đã xếp nhưng một đơn trên xe đang treo (ví dụ phiếu thu `ON_SIGNING` bị huỷ) | Ký bàn giao xe đó bị chặn; chờ gỡ treo, hoặc dỡ kiện của đơn đó (Quản lý kho huỷ có kiểm soát xe đó — BR-14; kiện bị khoá tới khi quét dỡ). Kiện của đơn đó bị loại khỏi kế hoạch, chờ ở khu `DISPATCH`; chuyến `Planned` mới của xe dùng sơ đồ tính lại cho các kiện còn lại |
 | Xe đã xếp nhưng một đơn trên xe chưa thu đợt `BEFORE_DELIVERY` | Ký bàn giao xe đó bị chặn; chờ Kế toán ghi nhận tiền, hoặc dỡ kiện của đơn đó (Quản lý kho huỷ có kiểm soát xe đó — BR-14; kiện bị khoá tới khi quét dỡ). Kiện của đơn đó bị loại khỏi kế hoạch, chờ ở khu `DISPATCH`; chuyến `Planned` mới của xe dùng sơ đồ tính lại cho các kiện còn lại |
 | Tài xế đã đến, xếp xong nhưng chuyến chưa có mã vận đơn | Chặn ký bàn giao; Dispatch Staff nhập tay mã vận đơn (lấy từ tài xế / hãng) rồi ký |
-| Nhãn giao rách, không quét được | Hệ thống không nhận kiện; in lại nhãn theo mã LPN ở [08](../08-packing/README.md) rồi quét lại |
+| Nhãn giao rách, không quét được | Hệ thống không nhận kiện; **in lại nhãn** của thùng đó (nút "In lại" ở trạm kiểm thùng [08](../08-packing/README.md) và ở trang xếp xe; phiên bản +1, nhãn cũ vô hiệu), dán nhãn mới rồi **quét nhãn mới** trên xe; ký bàn giao chờ tới khi mọi kiện đã quét bản mới nhất. Có thể nhập tay mã đầy đủ in chữ to trên nhãn |
+| In lại nhãn của kiện **đã lên xe** | Quét lại nhãn mới trên xe (cập nhật bản đã quét); chưa quét thì ký bàn giao bị chặn ("Còn {n} thùng in lại nhãn chưa quét trên xe: …") |
 | Một đơn đi nhiều xe / nhiều hãng | Mỗi xe một chuyến, một hãng, một mã vận đơn; đơn `Shipped` khi mọi kiện đã bàn giao. Khách thấy thông tin và mốc hành trình theo từng xe |
 | Load Planning: còn kiện không xếp được | Hệ thống trả danh sách kèm lý do; Dispatch Staff thêm xe / đổi loại xe / đổi chế độ rồi tính lại, hoặc xác nhận để lại. Khi bắt đầu xếp xe, kiện để lại tách thành shipment mới cho chuyến sau. |
 | Load Planning: kiện thiếu kích thước / khối lượng | Chặn tính phương án; Quản lý kho bổ sung quy cách thùng của SKU ở [01](../01-product-creation/README.md) |
@@ -606,11 +611,11 @@ stateDiagram-v2
 
 | Module | Quan hệ |
 |--------|---------|
-| [08 · Kiểm thùng & Dán nhãn giao hàng](../08-packing/README.md) | Nhận shipment `Ready to Dispatch` (thùng LPN, kích thước, khối lượng, cờ xoay, nhãn giao); nhãn hỏng phải in lại; đơn đã có thùng dán nhãn không huỷ được |
+| [08 · Kiểm thùng & Dán nhãn giao hàng](../08-packing/README.md) | Nhận shipment `Ready to Dispatch` (thùng LPN, kích thước, khối lượng, cờ xoay, mã nhãn vận chuyển); nhãn hỏng phải in lại và quét lại nhãn mới; huỷ đơn / đổi địa chỉ giao được tới trước khi bắt đầu xếp xe, nhãn không khoá |
 | [07 · Picking](../07-picking/README.md) | Các thùng đã phân bổ dùng cho ước tính tải; shipment huỷ → thùng cất lại |
 | [01 · Product Creation](../01-product-creation/README.md) | Quy cách thùng của SKU (số cái chuẩn / thùng, kích thước, khối lượng thùng đầy, cờ cho phép xoay) cho ước tính tải, Load Planning và nhãn |
 | [06 · Warehouse Map & Slotting](../06-warehouse-map-slotting/README.md) | Khu xuất hàng (`DISPATCH`) — nơi kiểm thùng & dán nhãn, gom shipment, chờ xe; địa chỉ kho in trên nhãn kiện và biên bản |
-| [17 · Order Management](../../ecommerce/17-order-management/README.md) | Mọi đơn giao nguyên chuyến (17 BR-16); kết quả giao và mốc hành trình do Quản lý kho ghi, thông tin vận chuyển khách xem (17 BR-27); kho xuất do Sale chọn ở đơn; giao theo **lịch giao** (đợt giao, cửa sổ giao — ngày bắt đầu không phải điều kiện bàn giao, 17 BR-29) và giao một phần do Sale quyết; trạng thái `Shipped` / `Partially Fulfilled` / `Delivered` / `Delivery Failed` / `Returned`; hàng hoàn không do lỗi hãng → đơn treo `DELIVERY_FAILED`, Sale quyết định giao lại / chấm dứt, chuyến chở hàng hoàn là shipment mới của cùng đơn (17 §4.15, *✅ 2026-12-01*); đơn không huỷ được từ khi thùng đầu tiên dán nhãn; trang đơn & thông báo "đã bàn giao vận chuyển" hiển thị tên hãng, mã vận đơn, biển số, mốc hành trình theo từng xe |
+| [17 · Order Management](../../ecommerce/17-order-management/README.md) | Mọi đơn giao nguyên chuyến (17 BR-16); kết quả giao và mốc hành trình do Quản lý kho ghi, thông tin vận chuyển khách xem (17 BR-27); kho xuất do Sale chọn ở đơn; giao theo **lịch giao** (đợt giao, cửa sổ giao — ngày bắt đầu không phải điều kiện bàn giao, 17 BR-29) và giao một phần do Sale quyết; trạng thái `Shipped` / `Partially Fulfilled` / `Delivered` / `Delivery Failed` / `Returned`; hàng hoàn không do lỗi hãng → đơn treo `DELIVERY_FAILED`, Sale quyết định giao lại / chấm dứt, chuyến chở hàng hoàn là shipment mới của cùng đơn (17 §4.15, *✅ 2026-12-01*); đơn huỷ được tới trước khi bắt đầu xếp xe (nhãn không khoá); trang đơn & thông báo "đã bàn giao vận chuyển" hiển thị tên hãng, mã vận đơn, biển số, mốc hành trình theo từng xe |
 | [13 · Catalog](../../ecommerce/13-catalog/README.md) | Cổng khách hàng: khách xem thông tin vận chuyển của đơn (tên hãng, mã vận đơn, biển số, mốc hành trình) |
 | [15 · Payment](../../ecommerce/15-payment/README.md) | Chặn bàn giao khi đợt `BEFORE_DELIVERY` của hợp đồng chưa thu; ngày giao thành công (Quản lý kho ghi) là mốc đến hạn của đợt `AFTER_DELIVERY` |
 | [14 · Quote, Order & Contract](../../ecommerce/14-cart-and-order/README.md) | Hợp đồng mua bán của đơn: điều khoản giao hàng, lịch các đợt thanh toán; **dòng phí vận chuyển** thu của khách là tổng phụ phí theo thùng ở 14 (09 không tính phí — 14 BR-20); **ước tính ngân sách vận chuyển** của báo giá dùng lõi xếp xe của 09, không tạo ước tính tải (14 BR-34). *(Quyết định 02/12/2026)* Bỏ ngân sách chuyến và ngưỡng duyệt vượt ngân sách |

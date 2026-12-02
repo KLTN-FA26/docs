@@ -19,7 +19,7 @@ Picking là **bước mở đầu luồng Fulfillment**: Picking → [Kiểm th�
 > | Khu | Thùng ở đây | Tồn | Đơn | Thời gian nằm |
 > |-----|-------------|-----|-----|---------------|
 > | **Khu chờ xuất (`STAGING`)** — tuỳ chọn | Thùng của đơn **chưa được phép xuất**; chưa dán nhãn | Chưa trừ; thùng vẫn `In Stock`, mang khoản phân bổ của đơn (BR-11) | Còn huỷ được | Có thể vài ngày |
-> | **Khu xuất hàng (`DISPATCH`)** — mặc định | Thùng **đủ điều kiện xuất**; kiểm & dán nhãn tại đây, gom shipment ([09](../09-shipping/README.md)) | Đã trừ khi thùng được lấy / chuyển tới đây (thùng `Consumed`) | Hết huỷ từ thùng đầu tiên dán nhãn ([08](../08-packing/README.md) BR-04) | Chờ xe trong ngày |
+> | **Khu xuất hàng (`DISPATCH`)** — mặc định | Thùng **đủ điều kiện xuất**; kiểm & dán nhãn tại đây, gom shipment ([09](../09-shipping/README.md)) | Đã trừ khi thùng được lấy / chuyển tới đây (thùng `Consumed`) | Huỷ được tới trước khi bắt đầu xếp xe; huỷ thì thùng cất lại, bóc nhãn ([08](../08-packing/README.md) BR-04) | Chờ xe trong ngày |
 
 > **Đã chốt 2026-11-05:** khách đặt theo **số thùng**; mọi thùng của một SKU đúng **số cái chuẩn / thùng** ([01](../01-product-creation/README.md) BR-11, [03](../03-receipt/README.md) BR-13). Phân bổ một dòng đơn = chọn **đủ N thùng** của SKU theo **FIFO** (nhập trước lấy trước); thành phẩm không có hạn dùng nên không có FEFO. Thiếu thùng → phần thiếu (tính theo số thùng) đi Đơn sản xuất (Production Order) như thường ([17](../../ecommerce/17-order-management/README.md)). Xem [open-questions C32](../../open-questions/README.md).
 
@@ -144,7 +144,7 @@ Picking là **bước mở đầu luồng Fulfillment**: Picking → [Kiểm th�
     - dòng `Picked` (đã trừ tồn): thùng quay về `In Stock`, tồn `Available`, ghi một dòng sổ `PUT_BACK`;
     - dòng `Staged` (chưa trừ tồn): thùng chuyển từ khu chờ xuất về bin, ghi một dòng sổ `MOVE`.
 
-    Thùng giữ nguyên mã LPN và số lượng. Đơn chỉ huỷ được khi **chưa có thùng nào được dán nhãn giao hàng** ([08](../08-packing/README.md), [17](../../ecommerce/17-order-management/README.md)).
+    Thùng giữ nguyên mã LPN và số lượng. Đơn huỷ được tới **trước khi bắt đầu xếp xe**, kể cả khi thùng đã kiểm / dán nhãn — thùng về hàng chờ cất lại, nhãn vô hiệu và được bóc ([08](../08-packing/README.md) BR-04, [17](../../ecommerce/17-order-management/README.md) BR-12).
 
 ---
 
