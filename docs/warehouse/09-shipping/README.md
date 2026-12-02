@@ -270,7 +270,7 @@ Mục đích: từ danh sách kiện cần giao, hệ thống tính **cần lo�
    - chưa có xe nào bắt đầu xếp → mở lại kế hoạch về `Planned` (BR-14), gỡ kiện, các xe bị ảnh hưởng **chờ tính lại**;
    - kiện đã nằm trên xe đang xếp → Quản lý kho **huỷ có kiểm soát** xe đó (BR-14), **quét dỡ kiện** *(✅ Đã chốt 2026-11-05)*:
      - kiện bị gỡ **bị loại khỏi kế hoạch** (lý do `REMOVED_FROM_VEHICLE`), trả về khu `DISPATCH` chờ kế hoạch khác;
-     - **quét dỡ chỉ quét mã LPN** của thùng, không cần mã nhãn vận chuyển *(✅ Đã chốt 02/12/2026 tối — LC-Q3-0212)*;
+     - **quét dỡ nhận mã LPN hoặc mã nhãn vận chuyển** của thùng; hệ thống quy mã nhãn về LPN của thùng đó *(✅ Đã chốt 02/12/2026 tối — LC-DOXE-0212, thay LC-Q3-0212 "chỉ LPN")*;
      - chuyến `Planned` mới của xe (mã chuyến mới) dùng **sơ đồ tính lại cho các kiện còn lại** của xe (hệ thống tính lại riêng xe đó, xuất lại PDF sơ đồ xếp); không còn kiện nào thì xe bị huỷ, không sinh chuyến mới.
 10. **Theo dõi & kết quả giao** — sau khi xe rời kho, hệ thống nhận mốc hành trình và kết quả giao từ webhook của hãng (§4.5); hãng không có webhook thì Quản lý kho ghi tay kết quả (§4.3).
 
@@ -719,7 +719,7 @@ stateDiagram-v2
 | Khách mới chuyển một phần đợt `BEFORE_DELIVERY` (`Partially Paid`) | Vẫn chặn bàn giao; Sale nhắc khách qua chat ([16](../../ecommerce/16-sales-chat/README.md)); xe chờ, hoặc dỡ kiện của đơn đó như dòng dưới |
 | Xe đã xếp nhưng một đơn trên xe chưa thu đợt `BEFORE_DELIVERY` | Ký bàn giao xe đó bị chặn; chờ Kế toán ghi nhận tiền, hoặc dỡ kiện của đơn đó (Quản lý kho huỷ có kiểm soát xe đó — BR-14; kiện bị khoá tới khi quét dỡ). Kiện của đơn đó bị loại khỏi kế hoạch, chờ ở khu `DISPATCH`; chuyến `Planned` mới của xe dùng sơ đồ tính lại cho các kiện còn lại |
 | Tài xế đã đến, xếp xong nhưng chuyến chưa có mã vận đơn | Chặn ký bàn giao; Dispatch Staff nhập tay mã vận đơn (lấy từ tài xế / hãng) rồi ký |
-| Nhãn giao rách, không quét được | Hệ thống không nhận kiện; **in lại nhãn** của thùng đó ở [08](../08-packing/README.md) (phiên bản +1, nhãn cũ vô hiệu), dán nhãn mới rồi **quét nhãn mới** trên xe; ký bàn giao chờ tới khi mọi kiện đã quét bản mới nhất. Có thể nhập tay mã đầy đủ in chữ to trên nhãn |
+| Nhãn giao rách, không quét được | Hệ thống không nhận kiện; **in lại nhãn** của thùng đó (nút "In lại" ở trạm kiểm thùng [08](../08-packing/README.md) và ở trang xếp xe; phiên bản +1, nhãn cũ vô hiệu), dán nhãn mới rồi **quét nhãn mới** trên xe; ký bàn giao chờ tới khi mọi kiện đã quét bản mới nhất. Có thể nhập tay mã đầy đủ in chữ to trên nhãn |
 | In lại nhãn của kiện **đã lên xe** | Quét lại nhãn mới trên xe (cập nhật bản đã quét); chưa quét thì ký bàn giao bị chặn ("Còn {n} thùng in lại nhãn chưa quét trên xe: …") |
 | Một đơn đi nhiều xe / nhiều hãng | Mỗi xe một chuyến, một hãng, một mã vận đơn; đơn `Shipped` khi mọi kiện đã bàn giao. Khách thấy thông tin và mốc hành trình theo từng xe |
 | Load Planning: còn kiện không xếp được | Hệ thống trả danh sách kèm lý do; Dispatch Staff thêm xe / đổi loại xe / đổi chế độ rồi tính lại, hoặc xác nhận để lại. Khi bắt đầu xếp xe, kiện để lại tách thành shipment mới cho chuyến sau. |
