@@ -270,7 +270,6 @@ Mục đích: từ danh sách kiện cần giao, hệ thống tính **cần lo�
    - chưa có xe nào bắt đầu xếp → mở lại kế hoạch về `Planned` (BR-14), gỡ kiện, các xe bị ảnh hưởng **chờ tính lại**;
    - kiện đã nằm trên xe đang xếp → Quản lý kho **huỷ có kiểm soát** xe đó (BR-14), **quét dỡ kiện** *(✅ Đã chốt 2026-11-05)*:
      - kiện bị gỡ **bị loại khỏi kế hoạch** (lý do `REMOVED_FROM_VEHICLE`), trả về khu `DISPATCH` chờ kế hoạch khác;
-     - **quét dỡ nhận mã LPN hoặc mã nhãn vận chuyển** của thùng; hệ thống quy mã nhãn về LPN của thùng đó *(✅ Đã chốt 02/12/2026 tối — LC-DOXE-0212, thay LC-Q3-0212 "chỉ LPN")*;
      - chuyến `Planned` mới của xe (mã chuyến mới) dùng **sơ đồ tính lại cho các kiện còn lại** của xe (hệ thống tính lại riêng xe đó, xuất lại PDF sơ đồ xếp); không còn kiện nào thì xe bị huỷ, không sinh chuyến mới.
 10. **Theo dõi & kết quả giao** — sau khi xe rời kho, hệ thống nhận mốc hành trình và kết quả giao từ webhook của hãng (§4.5); hãng không có webhook thì Quản lý kho ghi tay kết quả (§4.3).
 
