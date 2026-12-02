@@ -268,9 +268,9 @@ flowchart TD
     READY_OUT -->|Rồi| TO_CHECK["Quản lý kho: chuyển cả tác vụ sang khu xuất hàng DISPATCH<br/>một lần cho cả task, đơn không treo<br/>trừ tồn, sổ PICK, thùng và phân bổ Consumed — Task: Picked"]
     DEST -->|DISPATCH| PICKED["Dòng Picked: trừ tồn ngay, sổ PICK, thùng Consumed<br/>Task: Picked"]
     TO_CHECK --> CHECK_START
-    PICKED --> CHECK_START["NV kho bắt đầu phiên kiểm thùng tại khu xuất hàng DISPATCH<br/>quét LPN từng thùng: đúng đơn, đúng SKU — thùng Checked<br/>thùng hư hỏng: loại → Removed, cất lại vào QUARANTINE"]
+    PICKED --> CHECK_START["NV kho bắt đầu phiên kiểm thùng tại khu xuất hàng DISPATCH<br/>quét LPN từng thùng: đúng đơn, đúng SKU — thùng Checked; rồi quét mã nhãn vận chuyển → Labeled (đã kiểm)<br/>thùng hư hỏng: loại → Removed, cất lại vào QUARANTINE"]
 
-    CHECK_START --> LABEL["Kích thước, khối lượng theo quy cách thùng của SKU<br/>in và dán nhãn giao hàng lên từng thùng — Labeled<br/>nhãn không khoá đơn — huỷ / đổi địa chỉ được tới trước khi xếp xe"]
+    CHECK_START --> LABEL["Kích thước, khối lượng theo quy cách thùng của SKU<br/>nhãn phát và in khi bắt đầu phiên, dán lên từng thùng; quét khớp LPN + nhãn → Labeled<br/>nhãn không khoá đơn — huỷ / đổi địa chỉ được tới trước khi xếp xe"]
     LABEL --> COMPLETE{"Hoàn tất kiểm thùng:<br/>đủ thùng?"}
     COMPLETE -->|Đủ| PACKED["Phiên kiểm thùng: Completed<br/>Đơn: Packed — đã kiểm đủ thùng và dán nhãn<br/>Shipment: Ready to Dispatch"]
     COMPLETE -->|"Thiếu, đơn được giao một phần"| PART["Đơn: Partially Fulfilled<br/>Shipment: Ready to Dispatch<br/>phần còn lại lấy bổ sung sau, cùng kho xuất"]
@@ -284,7 +284,7 @@ flowchart TD
     OVERRUN -->|"Từ chối: hãng khác / giá thấp hơn / xin lại"| PRICE
     OVERRUN -->|Duyệt| BOOK
     PRICE -->|"Không / chuyến không có ngân sách"| BOOK["Đặt xe với hãng ngoài hệ thống, gửi hãng mã chuyến nội bộ<br/>ghi nhận đặt xe, lưu giá đặt — chuyến Vehicle Booked"]
-    BOOK --> LOADING["Bắt đầu xếp — chuyến Loading<br/>quét LPN theo sơ đồ từng xe"]
+    BOOK --> LOADING["Bắt đầu xếp — chuyến Loading<br/>quét mã nhãn vận chuyển theo sơ đồ từng xe (LPN bị từ chối)"]
     LOADING --> WAYBILL{"Chuyến đã có mã vận đơn?"}
     WAYBILL -->|"Chưa — chặn ký bàn giao"| WB_IN["Điền mã vận đơn, biển số, tài xế:<br/>webhook của hãng / nhập hàng loạt từ file / nhập tay<br/>hãng tích hợp API: mã đơn có từ lúc hệ thống tạo đơn khi đặt xe"]
     WB_IN --> WAYBILL
@@ -366,8 +366,8 @@ sequenceDiagram
         INVSYS->>INVSYS: Chuyển thùng sang khu STAGING (MOVE), phân bổ vẫn Held → task Staged
         WM->>INVSYS: Chuyển cả tác vụ sang khu xuất hàng (DISPATCH) → trừ tồn, thùng và phân bổ Consumed → task Picked
     end
-    CHECKER->>CHECKER: Bắt đầu phiên kiểm thùng tại khu xuất hàng, quét LPN từng thùng (đúng đơn, đúng SKU)
-    CHECKER->>CHECKER: In và dán nhãn giao hàng từng thùng (kích thước, khối lượng theo quy cách thùng)
+    CHECKER->>CHECKER: Bắt đầu phiên kiểm thùng tại khu xuất hàng, quét LPN từng thùng (đúng đơn, đúng SKU), rồi quét mã nhãn vận chuyển của thùng (đã kiểm)
+    CHECKER->>CHECKER: Nhãn phát và in khi bắt đầu phiên, dán lên từng thùng (kích thước, khối lượng theo quy cách thùng)
     CHECKER-->>OM: Nhãn không khoá đơn — huỷ / đổi địa chỉ được tới trước khi bắt đầu xếp xe
     CHECKER->>OM: Hoàn tất → Packed (hoặc Partially Fulfilled), shipment Ready to Dispatch
     opt Đợt BEFORE_DELIVERY chưa thu
@@ -389,7 +389,7 @@ sequenceDiagram
             DISP->>SHIP: Nhập mã vận đơn (hàng loạt từ file hoặc nhập tay)
         end
     end
-    DISP->>SHIP: Bắt đầu xếp, quét LPN theo sơ đồ từng xe
+    DISP->>SHIP: Bắt đầu xếp, quét mã nhãn vận chuyển theo sơ đồ từng xe
     SHIP->>SHIP: Kiểm chuyến đã có mã vận đơn (chưa có → chặn ký bàn giao)
     DISP->>PAY: Kiểm mọi đợt BEFORE_DELIVERY đã Paid
     opt Còn đợt BEFORE_DELIVERY chưa Paid

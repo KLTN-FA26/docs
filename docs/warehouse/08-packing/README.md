@@ -197,7 +197,7 @@ stateDiagram-v2
 | Nhãn của thùng đã loại; nhãn không thuộc đơn này; nhãn của thùng khác | Từ chối với câu ngắn tương ứng ("Nhãn của thùng đã loại", "Nhãn này không thuộc đơn này", "Nhãn của thùng khác") |
 | **Thùng bị loại sau khi đã in nhãn** | Nhãn của thùng bị vô hiệu; **bóc nhãn khi cất lại**; thùng thay thế là dòng lấy hàng mới, mã nhãn mới `C<n+1>` |
 | **In lại nhãn khi thùng đã lên xe** | Quét nhãn mới ở xếp xe; ký bàn giao chặn tới khi mọi kiện trên xe đã quét bản mới nhất (BR-08, [09](../09-shipping/README.md)) |
-| Đơn đang treo khi bắt đầu phiên *(bổ sung cho dòng "Đơn đang treo" về chặn dán nhãn)* | Vẫn bắt đầu phiên và quét ô trên; **chưa phát / in được nhãn** (màn hình ghi "Đơn đang tạm giữ ({lý do}). Chờ Sale gỡ rồi in nhãn"), ô dưới khoá; gỡ treo xong nút "In nhãn" hiện ra. Vì nhãn chưa phát nên đơn chưa bị khoá theo BR-04 |
+| Đơn đang treo khi bắt đầu phiên *(bổ sung cho dòng "Đơn đang treo" về chặn dán nhãn)* | Vẫn bắt đầu phiên và quét ô trên; **chưa phát / in được nhãn** (màn hình ghi "Đơn đang tạm giữ ({lý do}). Chờ Sale gỡ rồi in nhãn"), ô dưới khoá; gỡ treo xong nút "In nhãn" hiện ra. Nhãn không khoá đơn (BR-04), nên đơn treo vẫn huỷ / đổi địa chỉ được tới trước khi bắt đầu xếp xe |
 | Thùng chưa có nhãn mà quét ô dưới | Báo "Thùng chưa có nhãn. Bấm In nhãn." |
 | **Thùng kiểu cũ** (đã `Labeled` bằng mã vạch LPN, chưa bàn giao) | Hiện **"Cần in lại nhãn"**; in lại → nhãn mới (phiên bản +1) phải quét lại; xếp xe từ chối LPN và nhãn kiểu cũ (*LC-CU-b*) |
 | Hàng hoàn về kho | Chỉ quét LPN ([03](../03-receipt/README.md)); không dùng mã nhãn vận chuyển (*LC-HOAN*) |
@@ -208,7 +208,7 @@ stateDiagram-v2
 
 | Module | Quan hệ |
 |--------|---------|
-| [07 · Picking](../07-picking/README.md) | Task `Picked` mở phiên kiểm thùng; thùng lấy thẳng về `DISPATCH` hoặc chuyển từ khu chờ xuất; lấy bổ sung cho đơn giao một phần; thùng bị loại / đơn huỷ (trước khi dán nhãn) → hàng chờ cất lại |
+| [07 · Picking](../07-picking/README.md) | Task `Picked` mở phiên kiểm thùng; thùng lấy thẳng về `DISPATCH` hoặc chuyển từ khu chờ xuất; lấy bổ sung cho đơn giao một phần; thùng bị loại / đơn huỷ (trước khi bắt đầu xếp xe) → hàng chờ cất lại |
 | [09 · Shipping](../09-shipping/README.md) | Nhận shipment `Ready to Dispatch` (thùng LPN, kích thước, khối lượng, cờ xoay, mã nhãn vận chuyển); xếp xe / bàn giao chỉ quét mã nhãn vận chuyển bản mới nhất để lập kế hoạch xếp hàng lên xe — mọi đơn giao nguyên chuyến |
 | [01 · Product Creation](../01-product-creation/README.md) | Quy cách thùng của SKU: số cái chuẩn / thùng, kích thước, khối lượng thùng đầy, cờ cho phép xoay |
 | [17 · Order Management](../../ecommerce/17-order-management/README.md) | Đơn `Packed` / `Partially Fulfilled`; giao một phần do Sale quyết; thông tin giao hàng in trên nhãn; mốc huỷ đơn / đổi địa chỉ giao là **bắt đầu xếp xe**, nhãn không khoá (BR-04, *✅ 02/12/2026 tối*) |
