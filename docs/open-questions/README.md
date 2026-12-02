@@ -300,6 +300,31 @@ Ký hiệu trạng thái: ✅ **Đã chốt** <ngày> · **Lỗi thời 2026-11-
 
 ---
 
+## I. Nhãn vận chuyển mã riêng & kiểm thùng một bước (mục 6, 02/12/2026)
+
+Mã `LC-*` dùng chung giữa tài liệu, backend, web và mobile. Nghiệp vụ: [08](../warehouse/08-packing/README.md) §4.2–4.3, BR-04, BR-08, BR-13, BR-14; [09](../warehouse/09-shipping/README.md) §4.2 bước 8, BR-17, BR-18.
+
+| # | Câu hỏi | Giả định tạm thời / quyết định | Ảnh hưởng | Module liên quan |
+|---|---------|-------------------------------|-----------|------------------|
+| LC-MA | Mã trên nhãn vận chuyển là mã nào? LPN có in trên nhãn không? | ✅ **Đã chốt 02/12/2026:** mỗi thùng một mã nhãn riêng `<mã đơn>-C<n>-V<v>`; LPN in **chữ nhỏ, không có mã vạch** | 🔴 | 08, 09 |
+| LC-XEPXE | Xếp xe quét mã gì? | ✅ **Đã chốt 02/12/2026:** chỉ quét mã nhãn vận chuyển bản mới nhất; mã LPN và nhãn cũ bị từ chối | 🔴 | 09 |
+| LC-REPRINT-XE | In lại nhãn khi thùng đã lên xe? | ✅ **Đã chốt 02/12/2026:** quét nhãn mới trên xe; ký bàn giao cần mọi kiện đã quét bản mới nhất | 🟡 | 08, 09 |
+| LC-HOAN | Hàng hoàn dùng mã nào? | ✅ **Đã chốt 02/12/2026:** chỉ quét LPN; [03](../warehouse/03-receipt/README.md) giữ nguyên | 🟢 | 03 |
+| LC-KHOA | Khi nào khoá huỷ đơn / đổi địa chỉ? | ✅ **Đã chốt 02/12/2026:** từ **lần phát nhãn đầu tiên** của đơn (thay "thùng đầu tiên dán nhãn"). Hệ quả với bắt đầu phiên: xem Q2 | 🔴 | 08, 17 |
+| LC-CU-b | Thùng đã `Labeled` kiểu cũ (mã vạch là LPN) chưa bàn giao? | ✅ **Đã chốt 02/12/2026:** đánh dấu "Cần in lại nhãn"; in lại là nhãn mới, phải quét lại | 🟡 | 08, 09 |
+| LC-IN-0212 | Nhãn in lúc nào? | ✅ **Đã chốt 02/12/2026 tối ("đầu phiên"):** phát và in ngay sau khi bắt đầu phiên; thùng nhận thêm sau có nút "In nhãn thùng mới". Kèm chỉ đạo của chủ dự án về bản in một lần như phiếu lấy hàng — xem LC-SHEET-0212 | 🔴 | 08 |
+| LC-KHOP-0212 | Nhãn quét ở ô dưới phải khớp mức nào? | ✅ **Đã chốt 02/12/2026 tối ("trong danh sách"):** thuộc nhãn của phiên, chưa gắn thùng khác, bản mới nhất, **cùng SKU và cùng số cái**; khác thùng thì đổi chỗ mã nhãn (08 BR-14). Chi tiết dòng "LPN" in trên nhãn: Q1 | 🔴 | 08 |
+| LC-TEN-0212 | "Mã vận đơn" trong yêu cầu là mã nào? | ✅ **Đã chốt 02/12/2026 tối:** là **mã nhãn vận chuyển của từng thùng**; chữ trên màn hình **"Mã nhãn vận chuyển"**; không phải mã vận đơn của hãng trên chuyến | 🟡 | 08, 09, glossary |
+| LC-NHANH-0212 | Nhánh / thứ tự gộp? | ✅ **Đã chốt 02/12/2026 tối:** mỗi repo một nhánh mới từ `develop`; gộp sau docs #80/#81, BE #569/#568, FE #401/#400, mobile #45 | 🟢 | — |
+| LC-SHEET-0212 | Chủ dự án muốn **một lần in tất cả như phiếu lấy hàng: trái LPN, phải mã cần quét**. Bản in này **thay** nhãn 100 × 150 mm từng thùng hay **đi kèm**? | ⚠️ **Chờ chủ dự án.** Tạm thời tài liệu giữ **nhãn từng thùng** ([08](../warehouse/08-packing/README.md) §4.3 bước 6); chưa mô tả bản in tổng | 🟡 | 08 |
+| LC-Q1 | Nhãn in sẵn có SKU, số cái, kích thước và dòng "LPN: …"; theo LC-KHOP-0212 nhãn có thể đổi chỗ giữa hai thùng cùng SKU, nên dòng LPN in có thể khác LPN thật. Chọn: (a) giữ; (b) bỏ dòng LPN khỏi nhãn; (c) bắt buộc đúng nhãn của LPN (không đổi chỗ)? | ⚠️ **Chờ chủ dự án.** Tạm (a): giữ như 08 BR-13, BR-14. Phương án (c) là cờ cấu hình, đổi một chỗ | 🔴 | 08 |
+| LC-Q2 | Phát nhãn khi bắt đầu phiên nghĩa là đơn **bị khoá huỷ / đổi địa chỉ ngay khi bắt đầu phiên** (trừ đơn đang treo). Đồng ý, hay muốn mốc khoá là lần quét cặp đầu? | ⚠️ **Chờ chủ dự án.** Tạm: khoá từ lần phát nhãn đầu ([08](../warehouse/08-packing/README.md) BR-04) | 🔴 | 08, 17 |
+| LC-Q3 | **Dỡ xe** nhận mã nào? | ⚠️ **Chờ chủ dự án.** Tạm: nhận LPN hoặc mã nhãn vận chuyển ở mọi phiên bản, không chặn việc dỡ ([09](../warehouse/09-shipping/README.md) §4.2 bước 9) | 🟡 | 09 |
+| LC-Q4 | **Biên bản giao nhận** có thêm cột "Mã nhãn vận chuyển" không? | ⚠️ **Chờ chủ dự án.** Tạm: **không thêm**; biên bản giữ danh sách mã LPN | 🟢 | 09 |
+| LC-Q5 | Mã **nhập tay thiếu `-V<v>`** có bị từ chối không? | ⚠️ **Chờ chủ dự án.** Tạm: từ chối "Mã chưa đủ. Quét mã vạch trên nhãn", để không lọt nhãn cũ ([08](../warehouse/08-packing/README.md) BR-13) | 🟡 | 08, 09 |
+
+---
+
 ## H. Ưu tiên xác nhận (đề xuất)
 
 Nhóm câu hỏi nên được trả lời **trước tiên** vì ảnh hưởng kiến trúc nhiều module. *Cập nhật 2026-11-05:* đã chốt G1–G3, A4, A7, C3, C12, C22, D7, D8, D10, E1, E2, E3, E4, E7, G6 và xác nhận các giả định A11, B20, B25–B27, B29–B33, C27–C31, C33, C34, C36–C43, D19–D30, F8; chốt **khách tự thiết kế** trên app — B18, B6, B7 (trừ phần kỹ thuật dựng 3D), B8.
