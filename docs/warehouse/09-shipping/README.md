@@ -71,7 +71,7 @@ Doanh nghiệp **không có đội xe riêng**: mọi lần giao đều do đơn
 | File nhập mã vận đơn | File theo **mẫu của hệ thống** (§4.4) | Không |
 | **File vận đơn** | PDF / ảnh / Excel của hãng, đính kèm chuyến | Không |
 | Thông tin bàn giao | Người đại diện hãng, **tên tài xế**, biển số xe, điện thoại tài xế (tuỳ chọn), xác nhận đã ký | Có (khi bàn giao) |
-| **Mốc hành trình** *(Quyết định 02/12/2026)* | Quản lý kho ghi khi hãng báo lại: đã lấy hàng / đang giao, kèm thời điểm hãng báo; theo chuyến hoặc theo shipment (§4.5) | Không |
+| **Mốc hành trình** *(Quyết định 02/12/2026)* | Quản lý kho ghi khi hãng báo lại, **theo chuyến**: **đã lấy hàng** (`PICKED_UP`) hoặc **đang giao** (`IN_TRANSIT`), kèm thời điểm hãng báo (§4.5) | Không |
 | **Biên bản giao nhận (Proof of Delivery – POD)** | Ảnh / file biên bản giao nhận khi giao thành công — thường là bản chụp / scan **biên bản giao nhận** hệ thống in cho shipment (§4.2 bước 8), có chữ ký bên nhận; Quản lý kho tải lên khi ghi kết quả | Không |
 
 **Input cho kế hoạch xếp hàng (Load Planning):**
@@ -92,8 +92,8 @@ Doanh nghiệp **không có đội xe riêng**: mọi lần giao đều do đơn
 | **Biên bản bàn giao (Manifest)** — danh sách kiện của chuyến; mã chuyến, mã vận đơn; người đại diện hãng, biển số, tài xế; xác nhận đã ký | Đối soát với hãng vận chuyển |
 | **Biên bản giao nhận (Delivery note)** *(✅ 2026-11-15)* — in theo **từng shipment** (PDF): mã shipment (kèm mã vạch và QR), mã đơn, số hợp đồng & đợt giao; kho xuất là **bên giao**; khách, địa chỉ giao, người nhận; xe (mã chuyến, hãng, biển số, tài xế, mã vận đơn); từng **SKU kèm tên sản phẩm** với số thùng, số cái, mã LPN; tổng cộng; ô ký **BÊN GIAO (KHO) / TÀI XẾ / BÊN NHẬN** (§4.2 bước 8). Bản đã ký tải lên làm **POD** | Dispatch Staff, Quản lý kho (in, đi theo hàng); tài xế; khách (bên nhận ký) |
 | **Cập nhật trạng thái đơn**: `Shipped` → `Delivered` / `Delivery Failed` / `Returned` (hàng hoàn do hãng) / `On Hold` lý do `DELIVERY_FAILED` (hàng hoàn không do lỗi hãng — *✅ 2026-12-01*) | 17 Order Management, 15 Payment (mốc giao hàng của đợt `AFTER_DELIVERY`), [21 E-invoice](../../ecommerce/21-e-invoice/README.md) (shipment `Delivered` sinh hoá đơn nháp; **ngày giao Quản lý kho ghi** theo hãng báo lại là ngày lập hoá đơn — cập nhật 02/12/2026) |
-| **Thông tin vận chuyển cho khách** — tên hãng, mã vận đơn, biển số, **mốc hành trình** (đã lấy hàng, đang giao, đã giao) kèm thời điểm, theo từng xe | 17 Order Management (trang đơn ở cổng khách), thông báo "đã bàn giao vận chuyển" |
-| **Mốc hành trình** — theo chuyến / shipment, kèm thời điểm hãng báo; Quản lý kho ghi (§4.5) | 17 Order Management, Quản lý kho |
+| **Thông tin vận chuyển cho khách** — tên hãng, mã vận đơn, biển số, **mốc hành trình** (đã lấy hàng, đang giao) kèm thời điểm, theo từng xe; kết quả giao của từng shipment | 17 Order Management (trang đơn ở cổng khách), thông báo "đã bàn giao vận chuyển" |
+| **Mốc hành trình** — theo chuyến: đã lấy hàng / đang giao, thời điểm hãng báo, người ghi, thời điểm ghi; Quản lý kho ghi (§4.5) | 17 Order Management, Quản lý kho |
 | **Kết quả nhập file mã vận đơn** — từng dòng hợp lệ / lỗi kèm lý do / "sẽ ghi đè"; file lưu làm file vận đơn của các chuyến được áp dụng | Dispatch Staff, Quản lý kho |
 | **Sự kiện hoàn hàng (RTO – Return To Origin)** kèm lý do thất bại của shipment | 17 Order Management (không do lỗi hãng: treo đơn, mở **ca giao thất bại** — §4.15 của 17, *✅ 2026-12-01*); nhập lại kho qua [03](../03-receipt/README.md) phiếu loại **Hàng hoàn**, vào khu `QUARANTINE` ([20](../20-inventory-control/README.md)) |
 | **Ước tính tải** — của cả đơn hoặc một đợt giao: số thùng, thể tích, khối lượng, số xe dự kiến; dòng thiếu quy cách thùng; người và thời điểm ước tính; cờ **hết hiệu lực** khi kho xuất đã đổi | Quản lý kho của kho xuất (tham khảo trước khi kiểm thùng / release) *(✅ Chốt lại 2026-11-29: bỏ Sale)* |
@@ -117,7 +117,7 @@ Doanh nghiệp **không có đội xe riêng**: mọi lần giao đều do đơn
 | `WaybillChange` | `load_id`, `old_waybill_no?`, `new_waybill_no`, `source` (`FILE` / `MANUAL`), `changed_by?`, `changed_at`, `reason?` |
 | `WaybillImport` | `id`, `warehouse_id`, `file`, `uploaded_by`, `uploaded_at`, `rows_total`, `rows_applied`, `rows_rejected` |
 | `ShipmentDelivery` | `shipment_id`, `status`, `failure_reason?`, `failure_note?`, `pod_files[]`, `updated_by`, `updated_at`, `correction_reason?` |
-| `TrackingMilestone` | `load_id`, `shipment_id?`, `type` (`PICKED_UP` / `IN_TRANSIT` / `DELIVERED`), `carrier_reported_at`, `recorded_by`, `recorded_at` *(Quyết định 02/12/2026)* |
+| `TrackingMilestone` | `load_id`, `milestone` (`PICKED_UP` / `IN_TRANSIT`), `reported_at` (thời điểm hãng báo), `recorded_by`, `recorded_at`; mỗi loại mốc tối đa một lần mỗi chuyến *(Quyết định 02/12/2026)* |
 
 ---
 
@@ -257,7 +257,7 @@ Mục đích: từ danh sách kiện cần giao, hệ thống tính **cần lo�
 
 1. **Nguồn kết quả giao** *(Quyết định 02/12/2026 — thay "webhook / ghi tay / file CSV")*: **Quản lý kho** của kho xuất ghi tay **từng shipment** khi hãng báo lại (điện thoại, email, tin nhắn… ngoài hệ thống). Hệ thống không nhận webhook của hãng và **không nhập kết quả giao từ file**.
 
-2. **Giao thành công** — shipment → `Delivered`; ghi mốc hành trình "đã giao"; đơn cập nhật theo các shipment. **Biên bản giao nhận (POD)** đính kèm shipment: Quản lý kho tải lên khi ghi kết quả — thường là bản chụp / scan biên bản giao nhận in ở §4.2 bước 8 có chữ ký bên nhận. Hệ thống tạo **hoá đơn nháp** cho shipment để Kế toán phát hành; **ngày lập hoá đơn = ngày giao Quản lý kho ghi** theo hãng báo lại ([21](../../ecommerce/21-e-invoice/README.md) §4.1) *(Quyết định 02/12/2026)*.
+2. **Giao thành công** — shipment → `Delivered` ("đã giao" là kết quả giao của shipment, không phải mốc hành trình — *Quyết định 02/12/2026*); đơn cập nhật theo các shipment. **Biên bản giao nhận (POD)** đính kèm shipment: Quản lý kho tải lên khi ghi kết quả — thường là bản chụp / scan biên bản giao nhận in ở §4.2 bước 8 có chữ ký bên nhận. Hệ thống tạo **hoá đơn nháp** cho shipment để Kế toán phát hành; **ngày lập hoá đơn = ngày giao Quản lý kho ghi** theo hãng báo lại ([21](../../ecommerce/21-e-invoice/README.md) §4.1) *(Quyết định 02/12/2026)*.
 
    > ⚠️ Giả định: POD là **tuỳ chọn** — thiếu POD vẫn ghi nhận được giao thành công. Xem [open-questions E16](../../open-questions/README.md).
 3. **Giao thất bại** — shipment → `Delivery Failed`, **bắt buộc lý do**: Quản lý kho chọn một mã nội bộ dưới đây *(Quyết định 02/12/2026)*.
@@ -349,9 +349,10 @@ Mỗi chuyến (một xe) có **một mã vận đơn** của hãng, kèm biển
 
 *(Quyết định 02/12/2026 — thay "Nhận trạng thái giao qua webhook".)* Hệ thống **không nhận trạng thái từ hãng** (không webhook, không gọi API). Mốc hành trình vẫn giữ, do **Quản lý kho** của kho xuất ghi khi hãng báo lại:
 
-1. **Ghi mốc** — với chuyến đã `Dispatched`, Quản lý kho ghi mốc **đã lấy hàng** hoặc **đang giao**, kèm **thời điểm hãng báo**; theo chuyến (áp cho mọi shipment trên xe) hoặc theo một shipment. Mốc **đã giao** đi cùng lần ghi giao thành công (§4.3 bước 2).
-2. Mốc **không đổi trạng thái** shipment / đơn; mỗi mốc lưu người ghi và thời điểm ghi.
-3. Khách thấy các mốc này cùng tên hãng, mã vận đơn, biển số trên trang đơn, theo từng xe ([17](../../ecommerce/17-order-management/README.md) BR-27). Hãng không báo mốc thì không có mốc; khách vẫn thấy hãng, mã vận đơn, biển số và trạng thái giao.
+1. **Ghi mốc** — Quản lý kho ghi mốc **theo chuyến** (áp cho mọi shipment trên xe), chỉ hai loại: **đã lấy hàng** (`PICKED_UP`) và **đang giao** (`IN_TRANSIT`), kèm **thời điểm hãng báo**. "Đã giao" **không phải mốc** — đó là kết quả giao của từng shipment (§4.3 bước 2).
+2. Chỉ ghi cho chuyến đã `Dispatched`; thời điểm hãng báo **không trước lúc chuyến rời kho** và **không ở tương lai**; mỗi loại mốc **tối đa một lần** mỗi chuyến. Mốc **chỉ ghi thêm**, không sửa, không xoá. Mỗi mốc lưu **người ghi** và **thời điểm ghi**. Quyền `fulfillment-tracking-milestones:UPDATE` (mặc định Quản lý kho, System Admin), trong phạm vi kho của chuyến.
+3. Mốc **không đổi trạng thái** shipment / đơn / chuyến.
+4. Khách thấy các mốc này cùng tên hãng, mã vận đơn, biển số trên trang đơn, theo từng xe ([17](../../ecommerce/17-order-management/README.md) BR-27). Hãng không báo mốc thì không có mốc; khách vẫn thấy hãng, mã vận đơn, biển số và trạng thái giao.
 
 ---
 
@@ -555,7 +556,7 @@ stateDiagram-v2
 
 **Mốc hành trình** *(Quyết định 02/12/2026)*:
 
-- **BR-36:** **Mốc hành trình do Quản lý kho ghi tay.** Chỉ Quản lý kho của kho xuất ghi mốc **đã lấy hàng** / **đang giao** cho chuyến đã `Dispatched`, kèm thời điểm hãng báo, theo chuyến hoặc theo shipment (§4.5); mốc không đổi trạng thái shipment / đơn. Khách thấy mốc trên trang đơn theo từng xe (BR-05).
+- **BR-36:** **Mốc hành trình do Quản lý kho ghi tay.** Chỉ người giữ quyền `fulfillment-tracking-milestones:UPDATE` (mặc định Quản lý kho, System Admin), trong phạm vi kho của chuyến, ghi mốc **đã lấy hàng** / **đang giao** **theo chuyến** cho chuyến đã `Dispatched`, kèm thời điểm hãng báo — không trước lúc rời kho, không ở tương lai; mỗi loại mốc tối đa một lần mỗi chuyến; chỉ ghi thêm, không sửa / xoá; lưu người ghi, thời điểm ghi (§4.5). Mốc không đổi trạng thái shipment / đơn. "Đã giao" là kết quả giao của shipment, không phải mốc. Khách thấy mốc trên trang đơn theo từng xe (BR-05).
 
 ### Edge case
 

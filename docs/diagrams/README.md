@@ -292,7 +292,7 @@ flowchart TD
     GATE -->|Không treo| HANDOVER["Ký bàn giao — tất cả hoặc không<br/>Shipment: Handed Over, chuyến Dispatched"]
     HANDOVER --> SHIPPED["Đơn: Shipped, hoặc Partially Fulfilled nếu còn phần / đợt giao chưa giao<br/>khách nhận thông báo đã bàn giao: hãng, mã vận đơn, biển số<br/>không thu tiền khi giao"]
 
-    SHIPPED --> MANUAL["Hãng báo lại ngoài hệ thống, Quản lý kho ghi tay<br/>đã lấy hàng / đang giao: ghi mốc hành trình, không đổi trạng thái"]
+    SHIPPED --> MANUAL["Hãng báo lại ngoài hệ thống, Quản lý kho ghi tay<br/>đã lấy hàng / đang giao: ghi mốc hành trình theo chuyến, không đổi trạng thái"]
     MANUAL --> RESULT{"Kết quả giao"}
     RESULT -->|"Thành công, POD nếu có"| DELIVERED["Đơn: Delivered<br/>đợt AFTER_DELIVERY đến hạn — công nợ phải thu"]
     RESULT -->|"Thất bại, có lý do"| FAILED["Đơn: Delivery Failed"]
@@ -386,7 +386,7 @@ sequenceDiagram
     CARRIER-->>CUST: Giao hàng (ngoài hệ thống, không thu tiền)
     opt Hãng báo mốc hành trình (ngoài hệ thống)
         CARRIER-->>WM: Đã lấy hàng, đang giao
-        WM->>SHIP: Ghi mốc hành trình, không đổi trạng thái đơn
+        WM->>SHIP: Ghi mốc hành trình theo chuyến (mỗi mốc một lần), không đổi trạng thái đơn
     end
     alt Giao thành công
         CARRIER-->>WM: Báo đã giao (ngoài hệ thống)
