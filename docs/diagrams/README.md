@@ -278,8 +278,8 @@ flowchart TD
     LOADING --> WAYBILL{"Chuyến đã có mã vận đơn?"}
     WAYBILL -->|"Chưa — chặn ký bàn giao"| WB_IN["Điền mã vận đơn, biển số, tài xế:<br/>webhook của hãng / nhập hàng loạt từ file / nhập tay<br/>hãng tích hợp API: mã đơn có từ lúc hệ thống tạo đơn khi đặt xe"]
     WB_IN --> WAYBILL
-    WAYBILL -->|Có| GATE{"Đợt BEFORE_DELIVERY áp cho shipment đã Paid?<br/>đã tới ngày bắt đầu cửa sổ giao của đợt giao?<br/>đơn không treo"}
-    GATE -->|Chưa| BLOCK["Từ chối ký bàn giao cả chuyến<br/>bỏ shipment đó ra, chờ ở khu xuất hàng DISPATCH<br/>tới khi Kế toán ghi nhận đủ tiền / tới cửa sổ giao"]
+    WAYBILL -->|Có| GATE{"Đợt BEFORE_DELIVERY áp cho shipment đã Paid?<br/>đơn không treo"}
+    GATE -->|Chưa| BLOCK["Từ chối ký bàn giao cả chuyến<br/>bỏ shipment đó ra, chờ ở khu xuất hàng DISPATCH<br/>tới khi Kế toán ghi nhận đủ tiền"]
     BLOCK -.-> GATE
     GATE -->|Rồi| HANDOVER["Ký bàn giao — tất cả hoặc không<br/>Shipment: Handed Over, chuyến Dispatched"]
     HANDOVER --> SHIPPED["Đơn: Shipped, hoặc Partially Fulfilled nếu còn phần / đợt giao chưa giao<br/>khách nhận thông báo đã bàn giao: hãng, mã vận đơn, biển số<br/>không thu tiền khi giao"]
@@ -557,7 +557,7 @@ flowchart TD
     ONSIGN -->|Chưa| PP["Đơn: Pending Payment<br/>khách chuyển khoản, Kế toán lập phiếu thu cho đợt"]
     PP -->|"Thu đủ"| CONFIRMED
     ONSIGN -->|Rồi| CONFIRMED(["Đơn: Confirmed → Sale chọn kho xuất, kiểm tồn và Fulfillment — §2"])
-    CONFIRMED -.-> SCHED["Giao theo lịch giao — §2, 17 §4.5<br/>xuất kho theo đợt, không bàn giao trước ngày bắt đầu cửa sổ giao<br/>dời cửa sổ giao: mã lý do và bằng chứng khách đồng ý"]
+    CONFIRMED -.-> SCHED["Giao theo lịch giao — §2, 17 §4.5<br/>xuất kho theo đợt, ngày bắt đầu cửa sổ giao không ảnh hưởng bàn giao<br/>dời cửa sổ giao: mã lý do và bằng chứng khách đồng ý"]
     CONFIRMED -.-> AFTER["Đợt BEFORE_DELIVERY chặn bàn giao tới khi Paid — gắn đợt giao thì chỉ chặn đợt đó<br/>sau giao: đợt AFTER_DELIVERY là công nợ phải thu<br/>phí khuôn / bản in nằm trong các đợt như hàng hoá<br/>mọi đợt Paid và đơn hoàn tất → hợp đồng Completed"]
     CONFIRMED -.-> EINV["Song song: mỗi lần giao thành công — shipment Delivered<br/>hoá đơn nháp → Kế toán phát hành qua nhà cung cấp hoá đơn điện tử (21)<br/>hoá đơn theo lần giao, không theo đợt thanh toán — §3.5"]
 ```

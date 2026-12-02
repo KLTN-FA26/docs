@@ -312,7 +312,7 @@ flowchart LR
 | **1. Mẫu & thiết kế** | Khách tự thiết kế trên app, trên quy cách đã có khuôn in (cấu hình in ở 01); có thể gom nhiều bản vào **dự án thiết kế** và gửi duyệt cả bộ | Quản lý kinh doanh duyệt bản thiết kế; file in PDF/X và SKU thành phẩm của khách được tạo | 01 (cấu hình in) → 13 → 12 → 01 (SKU riêng) |
 | **2. Bán hàng & hợp đồng** | Khách yêu cầu báo giá từ bản thiết kế hoặc cả dự án thiết kế / xem hàng / chat với Sale | Hợp đồng đã ký (kèm **lịch giao** các đợt và lịch thanh toán), đơn `Confirmed` | 13 → 14 → 15 (hỗ trợ: 16, 18) |
 | **3. Đáp ứng tồn (Đơn sản xuất & nhập kho)** | Đợt giao của đơn thiếu tồn thành phẩm tại kho xuất (SKU riêng của khách) — Điều phối sản xuất lập Đơn sản xuất theo từng đợt giao, theo dõi trên **lịch sản xuất** kèm **cảnh báo trễ** | Thành phẩm nằm ở vị trí kho xuất, sẵn cho đơn | 17 (Đơn sản xuất, duyệt mẫu in) → (đơn vị sản xuất, ngoài hệ thống) → 03 → 05 → 06 |
-| **4. Xuất kho & giao hàng (Fulfillment)** | Đơn release cho kho — theo từng đợt giao; bàn giao từ ngày bắt đầu cửa sổ giao | Kiện hàng đã giao cho khách (mọi đợt giao) | 17 → 07 → 08 → 09 |
+| **4. Xuất kho & giao hàng (Fulfillment)** | Đơn release cho kho — theo từng đợt giao; bàn giao không phụ thuộc ngày bắt đầu cửa sổ giao | Kiện hàng đã giao cho khách (mọi đợt giao) | 17 → 07 → 08 → 09 |
 | **5. Thanh toán, hoá đơn & công nợ** | Hợp đồng đã ký | Mọi đợt thanh toán đã thu, mọi lần giao đã có hoá đơn, đơn đóng | 15 (liên quan 14, 17, 18); 21 (hoá đơn theo lần giao, liên quan 09) |
 | **6. Kiểm soát tồn kho (Inventory ops)** | Chênh lệch / tối ưu vị trí; theo dõi sức chứa kho; hàng hoàn | Số tồn khớp thực tế, kho đủ chỗ cho hàng sắp về | 11, 06, 20, 03 |
 
