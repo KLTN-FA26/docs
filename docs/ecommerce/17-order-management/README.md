@@ -595,7 +595,7 @@ stateDiagram-v2
     AwaitingStock --> PartiallyFulfilled: Giao trước phần có sẵn
     ReadyToFulfill --> Picking: Quản lý kho release, tạo task
     Picking --> Packed: Kiểm đủ thùng
-    Picking --> PartiallyFulfilled: Hoàn tất kiểm thùng một phần
+    Picking --> PartiallyFulfilled: Đã kiểm thùng một phần
     Packed --> PartiallyFulfilled: Bàn giao một phần
     PartiallyFulfilled --> Packed: Phần còn lại kiểm đủ, chưa bàn giao gì
     Packed --> Shipped: Bàn giao (đợt BEFORE_DELIVERY đã thu)

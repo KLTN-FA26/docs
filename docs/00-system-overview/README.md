@@ -93,7 +93,7 @@ Warehouse Staff được gọi theo công đoạn được phân công. Đây ch
 | Putaway Operator | Cất hàng vào vị trí — từng thùng, hoặc **theo lượt**: quét thùng lên xe, hệ thống gán bin cho cả xe, giữ chỗ và sắp lộ trình (*✅ 2026-11-08*) | [05](../warehouse/05-putaway/README.md) |
 | Picker | Lấy nguyên thùng theo task được giao (mỗi đơn một task), đưa về khu chờ xuất hoặc khu xuất hàng, báo thiếu, cất lại hàng của đơn huỷ | [07](../warehouse/07-picking/README.md) |
 | Packer | Quét kiểm đủ thùng cho đơn, dán nhãn giao hàng, gom thùng thành shipment (không đóng lại hàng) | [08](../warehouse/08-packing/README.md) |
-| Dispatch Staff | Lập kế hoạch xếp hàng lên xe (Load Planning) cho mọi đơn (giao nguyên chuyến), ghi nhận đặt xe kèm **giá đã thoả thuận** (bắt buộc — *Quyết định 02/12/2026*); **nhập mã vận đơn** cho từng xe — tay từng chuyến hoặc **hàng loạt từ file**; **in bộ chứng từ bàn giao** rồi **xác nhận bàn giao** (không quét — *✅ 04/12/2026*), **gỡ lô khỏi xe** đã đặt; **Thử quét** chỉ để thử | [09](../warehouse/09-shipping/README.md) |
+| Dispatch Staff | Lập kế hoạch xếp hàng lên xe (Load Planning) cho mọi đơn (giao nguyên chuyến), ghi nhận đặt xe kèm **giá đã thoả thuận** (bắt buộc — *Quyết định 02/12/2026*); **nhập mã vận đơn** cho từng xe — tay từng chuyến hoặc **hàng loạt từ file**; **in bộ chứng từ bàn giao** (có Phiếu xuất kho 02-VT từng đơn; Kế toán và Sale chưa có quyền xem 02-VT) rồi **xác nhận bàn giao** (không quét — *✅ 04/12/2026*), **gỡ lô khỏi xe** đã đặt; **Thử quét** chỉ để thử | [09](../warehouse/09-shipping/README.md) |
 
 ### 2.3. Quyền theo ngữ cảnh (permission — không phải role)
 

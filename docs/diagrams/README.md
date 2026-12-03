@@ -468,8 +468,8 @@ stateDiagram-v2
     InProgress --> InProgress: Hoàn tất một phần (đơn Partially Fulfilled) / Quản lý kho giao phiên (08 BR-12)
     InProgress --> Completed: Hoàn tất đủ (đơn Packed)
     Pending --> Cancelled: Đơn huỷ
-    InProgress --> Cancelled: Đơn huỷ (trước khi xếp xe)
-    Completed --> Cancelled: Đơn huỷ (trước khi xếp xe)
+    InProgress --> Cancelled: Đơn huỷ (trước khi xe đầu tiên chở hàng của đơn bàn giao)
+    Completed --> Cancelled: Đơn huỷ (trước khi xe đầu tiên chở hàng của đơn bàn giao)
     Completed --> [*]
     Cancelled --> [*]
 ```
@@ -640,7 +640,7 @@ stateDiagram-v2
     AwaitingStock --> PartiallyFulfilled: Giao trước phần có sẵn
     ReadyToFulfill --> Picking: Quản lý kho release, tạo task
     Picking --> Packed: Kiểm đủ thùng và dán nhãn
-    Picking --> PartiallyFulfilled: Hoàn tất kiểm thùng một phần
+    Picking --> PartiallyFulfilled: Đã kiểm thùng một phần
     Packed --> PartiallyFulfilled: Bàn giao một phần
     PartiallyFulfilled --> Packed: Phần còn lại kiểm đủ, chưa bàn giao gì
     Packed --> Shipped: Bàn giao (đợt BEFORE_DELIVERY đã thu)
