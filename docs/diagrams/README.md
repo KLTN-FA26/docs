@@ -9,7 +9,7 @@ Tất cả sơ đồ vẽ bằng **Mermaid**. Trên GitHub/GitLab và hầu hế
 > **Đã chốt 2026-11-05:** khách sỉ **đặt theo số thùng** (báo giá, đơn, hợp đồng, Đơn sản xuất ghi **số thùng**, kèm số cái); **giá vẫn theo cái**, MOQ và bậc giá theo số thùng ([01](../warehouse/01-product-creation/README.md) BR-11, [14](../ecommerce/14-cart-and-order/README.md) BR-08). **Mọi thùng đúng số cái chuẩn** của SKU: kho đếm số thùng, **thùng lệch số chuẩn không nhận** ([03](../warehouse/03-receipt/README.md) BR-13); không còn thùng lẻ. Giữ hàng / phân bổ một dòng = **chọn đủ N thùng** theo **FIFO** (ngày nhập); thiếu thùng thì phần thiếu (tính theo thùng) đi Đơn sản xuất ([07](../warehouse/07-picking/README.md) BR-03).
 >
 > **Đã chốt 2026-11-05 (bổ sung):**
-> - **Vai trò:** **Nhân viên Sale** chọn kho xuất, treo / gỡ treo đơn, cho phép giao một phần, gửi thẻ duyệt mẫu in và báo tiến độ cho khách. *(✅ Cập nhật 2026-11-07:)* **Điều phối sản xuất** lập và theo dõi Đơn sản xuất (ghi nhận `Accepted`, tiến độ, mẫu in, đóng thiếu / huỷ, Đơn sản xuất bù). **Quản lý kinh doanh (Sales Manager)** duyệt và gửi Đơn sản xuất *(✅ Chốt lại 2026-11-20: Điều phối sản xuất gửi, không duyệt; Sales Manager được báo khi Đơn sản xuất được gửi)*. **Quản lý kho** của kho xuất release đơn, tạo task và giao người, quyết định khu chờ xuất, chuyển task sang khu xuất hàng (`DISPATCH`), ghi nhận kết quả giao. Không còn role Điều phối đơn hàng hay Inventory Planner.
+> - **Vai trò:** **Nhân viên Sale** chọn kho xuất, treo / gỡ treo đơn, cho phép giao một phần, nhắc khách duyệt mẫu in (thẻ do hệ thống tự đăng) và báo tiến độ cho khách. *(✅ Cập nhật 2026-11-07:)* **Điều phối sản xuất** lập và theo dõi Đơn sản xuất (ghi nhận `Accepted`, tiến độ, mẫu in, đóng thiếu / huỷ, Đơn sản xuất bù). **Quản lý kinh doanh (Sales Manager)** duyệt và gửi Đơn sản xuất *(✅ Chốt lại 2026-11-20: Điều phối sản xuất gửi, không duyệt; Sales Manager được báo khi Đơn sản xuất được gửi)*. **Quản lý kho** của kho xuất release đơn, tạo task và giao người, quyết định khu chờ xuất, chuyển task sang khu xuất hàng (`DISPATCH`), ghi nhận kết quả giao. Không còn role Điều phối đơn hàng hay Inventory Planner.
 > - **Đơn sản xuất** (tên cũ "Yêu cầu sản xuất") là **một chứng từ chung** cho xưởng của công ty và đối tác ngoài, gửi qua **kênh kết nối** của đơn vị sản xuất; Đơn sản xuất bật cờ **cần duyệt mẫu in** phải được khách duyệt mẫu trước khi in hàng loạt ([17](../ecommerce/17-order-management/README.md) §4.3).
 > - **Mỗi đơn bán có đúng một kho xuất**; mọi Đơn sản xuất của đơn có kho nhận = kho xuất; không tách giao từ hai kho, **không có chuyển kho** (module chuyển kho giữa các kho đã bỏ) ([17](../ecommerce/17-order-management/README.md) BR-22, [20](../warehouse/20-inventory-control/README.md) BR-17).
 > - Ly / bao bì **không có hạn dùng**: không FEFO, không cảnh báo cận hạn; **lô bắt buộc** — hệ thống tự gán lô = mã Đơn sản xuất khi nhập kho, hàng hoàn giữ lô gốc.
@@ -57,7 +57,7 @@ flowchart TD
     PO_SENT -.->|"thông báo INFO; WARN nếu còn trống dự kiến chuyển sang âm"| WHM_NOTE["Quản lý kho của kho nhận<br/>biết hàng sắp về, chuẩn bị chỗ"]
     EXT -.->|"xác nhận nhận đơn, ngày hoàn thành dự kiến"| PO_ACC["Điều phối sản xuất ghi nhận tay, ghi chú tuỳ chọn<br/>Đơn sản xuất: Accepted<br/>ngày dự kiến muộn hơn ngày cần hàng: cảnh báo AT_RISK<br/>quá ngày cần hàng chưa nhận đủ: PRODUCTION_LATE"]
     PO_ACC --> FLAG{"Cờ cần duyệt mẫu in?"}
-    FLAG -->|Có| SAMPLE["Đơn vị sản xuất in mẫu thử theo bộ file đã chốt<br/>Điều phối sản xuất tải ảnh / video của vòng mẫu, ghi ngày gửi mẫu vật nếu có<br/>Sale gửi thẻ duyệt mẫu in cho khách<br/>Đơn sản xuất: Sample Pending"]
+    FLAG -->|Có| SAMPLE["Đơn vị sản xuất in mẫu thử theo bộ file đã chốt<br/>Điều phối sản xuất tải ảnh / video của vòng mẫu, ghi ngày gửi mẫu vật nếu có<br/>Hệ thống tự đăng thẻ duyệt mẫu in cho khách<br/>Đơn sản xuất: Sample Pending"]
     SAMPLE --> CUST_SAMPLE{"Khách xem mẫu in chờ duyệt<br/>trên sàn — mẫu thiết kế của tôi<br/>hoặc thẻ duyệt mẫu in trong chat"}
     CUST_SAMPLE -->|"Yêu cầu in lại, kèm ghi chú"| REPRINT["Điều phối sản xuất ghi lý do in lại: PRINT_DEFECT / CUSTOMER_CHANGE<br/>mở vòng mẫu mới — vẫn Sample Pending<br/>vượt số lần in mẫu miễn phí của hợp đồng: cảnh báo, không chặn"]
     REPRINT --> SAMPLE
@@ -96,7 +96,7 @@ flowchart TD
     PA_DONE --> HOLD["Thùng cất xong được giữ cho đơn liên quan — 17"]
     HOLD --> ORDER_CHECK{"Mọi Đơn sản xuất của đơn<br/>đã Received và đã giữ đủ thùng?"}
     ORDER_CHECK -->|Chưa| WAIT(["Đơn tiếp tục Awaiting Stock"])
-    ORDER_CHECK -->|Rồi| RTF(["Đơn: Ready to Fulfill → luồng §2"])
+    ORDER_CHECK -->|Rồi| RTF(["Đợt đủ hàng: báo Quản lý kho, chờ xuất kho → luồng §2"])
     HOLD -.->|"thùng lỗi phát hiện sau nhập kho"| DEFECT["Quản lý kho cách ly, ghi giảm DAMAGED có duyệt — 20<br/>hệ thống báo Điều phối sản xuất"]
     DEFECT -.->|"đơn bán còn thiếu: Đơn sản xuất bù<br/>tham chiếu Đơn sản xuất gốc và phiếu điều chỉnh"| PO_DRAFT
 ```
@@ -146,7 +146,7 @@ sequenceDiagram
             PRODEXT-->>PC: In mẫu thử theo bộ file đã chốt
             PC->>PO: Tải ảnh / video mẫu, ngày gửi mẫu vật (nếu có) → Sample Pending
             PO-->>CUST: Mẫu in chờ duyệt (sàn 13)
-            SALE-->>CUST: Gửi thẻ duyệt mẫu in (chat 16)
+            PO-->>CUST: Hệ thống tự đăng thẻ duyệt mẫu in (chat 16)
             CUST->>PO: Duyệt, hoặc Yêu cầu in lại kèm ghi chú
         end
         Note over PC,PO: Yêu cầu in lại thì Điều phối sản xuất ghi lý do PRINT_DEFECT / CUSTOMER_CHANGE, vượt số lần miễn phí chỉ cảnh báo
@@ -184,7 +184,7 @@ sequenceDiagram
         WH->>INVSYS: Cất vào khu OVERFLOW → tồn Available, dời lên bin khi có chỗ (11)
     end
     INVSYS->>OM: Giữ thùng cho đơn liên quan
-    OM->>OM: Mọi Đơn sản xuất đã Received, giữ đủ thùng → Ready to Fulfill
+    OM->>OM: Mọi Đơn sản xuất đã Received, giữ đủ thùng → báo Quản lý kho (đợt chờ xuất kho)
     RC->>RC: Cất hết mọi thùng → Closed
     opt Đơn vị sản xuất không giao nốt
         PC->>PO: Đóng thiếu (Closed, có lý do)
@@ -246,9 +246,9 @@ flowchart TD
     AW_CHOICE -->|"Chờ đủ hàng"| AW_BIN["Thùng nằm tại bin, đã giữ cho đơn"]
     AW_CHOICE -->|"Quản lý kho dùng khu chờ xuất: đích STAGING"| TASK
     AW_CHOICE -->|"Sale cho phép giao một phần: đích DISPATCH"| TASK
-    AW_BIN -.->|"thành phẩm nhập kho xuất, cất xong — §1"| RECV["Mọi Đơn sản xuất của đơn đã Received, giữ đủ thùng<br/>Đơn: Ready to Fulfill<br/>đợt BEFORE_DELIVERY → Due"]
+    AW_BIN -.->|"thành phẩm nhập kho xuất, cất xong — §1"| RECV["Mọi Đơn sản xuất của đơn đã Received, giữ đủ thùng<br/>báo Quản lý kho: đợt chờ xuất kho"]
 
-    ENOUGH -->|Đủ| RELEASE["Đơn: Ready to Fulfill — đợt BEFORE_DELIVERY → Due<br/>Quản lý kho của kho xuất release<br/>phân bổ đủ N thùng LPN cụ thể mỗi dòng — bin, lô, FIFO"]
+    ENOUGH -->|Đủ| RELEASE["Quản lý kho của kho xuất release — nút Xuất kho chỉ hiện khi đợt đã giữ đủ thùng<br/>Đơn: Ready to Fulfill (đã xuất kho) — đợt BEFORE_DELIVERY → Due<br/>phân bổ đủ N thùng LPN cụ thể mỗi dòng — bin, lô, FIFO"]
     RELEASE --> TASK
     RECV --> HAS_TASK{"Đơn đã có task?"}
     HAS_TASK -->|Chưa| TASK["Quản lý kho tạo task, giao người<br/>chọn đích lấy hàng: DISPATCH / STAGING<br/>mỗi thùng đã phân bổ một dòng lấy hàng<br/>đơn Ready to Fulfill → Picking, đơn Awaiting Stock giữ nguyên"]
@@ -338,9 +338,9 @@ sequenceDiagram
             WM->>PICKER: Tạo task đích STAGING cho phần có sẵn
             PICKER->>INVSYS: Lấy nguyên thùng về khu STAGING (MOVE, chưa trừ tồn) → task Staged
         end
-        PO-->>OM: Thành phẩm nhập kho xuất đủ (luồng §1) → Ready to Fulfill
+        PO-->>OM: Thành phẩm nhập kho xuất đủ (luồng §1) → báo Quản lý kho; release → Ready to Fulfill
     else Đủ hàng
-        OM->>OM: Ready to Fulfill
+        OM->>OM: Đủ hàng → báo Quản lý kho; Quản lý kho release → Ready to Fulfill
     end
     OM->>PAY: Đợt BEFORE_DELIVERY chuyển Due
     WM->>INVSYS: Release, phân bổ đủ N thùng LPN mỗi dòng tại kho xuất (FIFO)
@@ -406,7 +406,7 @@ sequenceDiagram
             OM->>PAY: Đơn Returned, xử lý hoàn tiền (15) — luật cũ
         else Không do lỗi hãng (mọi lý do trừ thất lạc, hư hỏng) — 2026-12-01
             OM->>OM: Mở ca giao thất bại chờ Sale ngay khi hãng báo hoàn hàng, đợt sau không release — kho xác nhận phiếu Hàng hoàn (chỉ nhập hàng, không động tiền) thì đơn On Hold, lý do DELIVERY_FAILED, treo khác tạm dừng
-            SALE-->>CUST: Liên hệ khách (ngoài hệ thống / chat) — hệ thống không tự nhắn khách
+            SALE-->>CUST: Liên hệ khách (ngoài hệ thống / chat) — hệ thống chỉ đăng thẻ Giao không thành công vào chat
             alt Giao lại riêng / giao kèm đợt sau (chỉ sau khi kho nhận hàng)
                 SALE->>OM: Ghi nguyên nhân thực tế, quyết định, phí giao lại (chưa thuế, 0 được, Sale tự nhập) — rút lại được trước release
                 WM->>SHIP: Release shipment mới chở hàng hoàn (cùng đơn, cùng đợt — kèm đợt sau thì đợt đó release được ngay, cùng kho, cùng lúc, hàng hoàn trên một xe chở đợt đó), giao như thường
@@ -532,7 +532,7 @@ flowchart TD
     SNAP --> RFQ["Khách bấm Yêu cầu báo giá: số thùng, ngày giao mong muốn<br/>hoặc Yêu cầu báo giá cả dự án: bản chờ duyệt / bị trả lại / Approved, số thùng từng bản, một ngày giao chung<br/>Sale được báo khi mọi dòng Approved<br/>mở chat với Sale kèm thẻ yêu cầu báo giá — nhiều dòng khi cả dự án (16)"]
     PENDING -.->|"Đã gửi kèm yêu cầu báo giá:<br/>Sale nhận ngay, chỉ lập báo giá khi Approved"| RFQ
     PATH -->|"Không — SKU riêng của khách đã có"| QUOTE
-    RFQ --> QUOTE["Sale lập báo giá (14) — một báo giá nhiều dòng khi yêu cầu cả dự án, mọi dòng Approved<br/>số thùng khách nêu là gợi ý, ngày giao mong muốn → ngày giao khách yêu cầu<br/>số thùng từng dòng, đơn giá / cái do Sale nhập — điền sẵn từ bảng giá riêng nội bộ, không có thì giá chuẩn của quy cách<br/>bậc giá và MOQ theo số thùng, hiệu lực<br/>SKU sản xuất lần đầu: thêm dòng phí khuôn / bản in<br/>địa chỉ giao — chọn trong sổ hoặc thêm mới, kho dự kiến xuất, số thùng từng đợt<br/>ước tính ngân sách vận chuyển → phụ phí / thùng từng dòng, Sale sửa không cần duyệt<br/>dòng phí vận chuyển = Σ phụ phí × số thùng"]
+    RFQ --> QUOTE["Sale lập báo giá (14) — một báo giá nhiều dòng khi yêu cầu cả dự án, mọi dòng Approved<br/>số thùng khách nêu là gợi ý, ngày giao mong muốn → ngày giao khách yêu cầu<br/>dòng từ yêu cầu khoá SKU, Sale không thêm dòng<br/>số thùng từng dòng, giá một thùng do Sale nhập, lưu đơn giá / cái — điền sẵn từ bảng giá riêng nội bộ, không có thì giá chuẩn của quy cách<br/>một bậc từ số thùng của dòng, không MOQ, hiệu lực<br/>SKU sản xuất lần đầu: thêm dòng phí khuôn / bản in<br/>địa chỉ giao — chọn trong sổ hoặc thêm mới, kho dự kiến xuất, số thùng từng đợt<br/>ước tính ngân sách vận chuyển → phụ phí / thùng từng dòng, Sale sửa không cần duyệt<br/>dòng phí vận chuyển = Σ phụ phí × số thùng"]
     QUOTE --> PRICE_CHECK{"Sale bấm Gửi — hệ thống đo từng bậc so với giá tham chiếu<br/>có bậc giảm quá ngưỡng (cấu hình, mặc định 10%)<br/>hoặc không có giá tham chiếu? (14 BR-10)"}
     PRICE_CHECK -->|Không| Q_SENT["Gửi báo giá cho khách — Sent<br/>khách thấy giá trên báo giá / thẻ báo giá trong chat"]
     PRICE_CHECK -->|Có| PRICE_REVIEW["Chờ duyệt giá — vẫn Draft, khách không thấy, khoá sửa và gửi<br/>báo Quản lý kinh doanh trong ứng dụng<br/>lưu giá tham chiếu, nguồn, mức giảm từng bậc (14 BR-24)"]
