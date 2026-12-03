@@ -491,6 +491,11 @@ Báo cáo khác: bảng sức chứa kho ([06](../../warehouse/06-warehouse-map-
 >
 > Lỗi do hãng (`LOST`, `DAMAGED`), yêu cầu trả hàng (RMA) và hàng lỗi cần cách ly **giữ nguyên** luồng cũ.
 
+> ✅ **Chốt lại 2026-12-03 (quyết định nhóm — [open-questions D86](../../open-questions/README.md))** — **giao lại chuyến riêng không quay lại lấy hàng** khi mọi thùng hoàn về của ca **còn ở khu xuất hàng**:
+> 1. **Sale quyết định giao lại chuyến riêng là phát hành luôn** — không đợi Quản lý kho release, khi lệnh xuất kho qua được lúc đó và mọi đơn vị cần giao lại nằm trong thùng của chính ca đang chờ ở khu xuất hàng. Không phát hành được ngay (một đợt khác của đơn đang trên đường xuất, hoặc thùng đã cất lên kệ) → quyết định vẫn giữ, Quản lý kho release như cũ.
+> 2. **Bỏ qua lấy hàng**: khi phát hành như vậy (do Sale hoặc Quản lý kho), hệ thống mở nhiệm vụ của ca với **từng thùng được lấy ngay tại khu xuất hàng** (đúng vị trí, đúng LPN, trừ tồn như người lấy quét), nhiệm vụ xong lấy hàng và phiên kiểm thùng chờ ở **trạm kiểm thùng** — đơn đi tiếp kiểm thùng → kế hoạch xếp xe → bàn giao như thường. Thùng nào đã cất lên kệ, hoặc giao **kèm đợt sau**, vẫn qua lấy hàng như cũ.
+> 3. **Trạng thái đơn giữ `Partially Fulfilled`**; chi tiết đơn hiện đơn ở bước **"Kiểm thùng"** (lấy hàng và kiểm thùng là hai bước riêng trên thanh tiến trình) kèm ghi chú **"Giao hàng lại"**, nút chuyển nhanh dẫn tới trạm kiểm thùng thay cho nhiệm vụ lấy hàng.
+
 61. **Luật theo lý do thất bại** — **lý do thất bại** của shipment ([09](../../warehouse/09-shipping/README.md) §4.3 bước 3) quyết định luật sau khi hàng hoàn về:
 
     | Lý do | Sau khi hàng hoàn về |
