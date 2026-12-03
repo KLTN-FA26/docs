@@ -489,6 +489,17 @@ Báo cáo khác: bảng sức chứa kho ([06](../../warehouse/06-warehouse-map-
 >
 > ✅ Chốt chi tiết 2026-12-01 theo backend (chủ dự án, sau vòng rà soát PR backend): ca mở **ngay khi hãng báo hoàn hàng**; chấm dứt ghi được từ lúc đó, có **căn cứ** (thoả thuận / thông báo); giao lại chỉ **sau khi kho nhận hàng**, rút lại được **trước release**; giao kèm đợt sau chỉ khi đợt đó **release được ngay** và **cùng kho**, nhiều shipment hoàn về đi kèm cùng một đợt, đi trong **kế hoạch xếp xe của đợt đó, trên một xe chở đợt đó** (đợt dùng được nhiều xe; đi riêng chỉ khi cho giao một phần); đợt chỉ "Đã giao" khi **chuyến giao lại `Delivered`**; phí giao lại **theo nguyên nhân Sale ghi trên ca** (đến hạn khi `Delivered`; chuyến hoàn về lần nữa thì theo ca mới), bỏ khi hãng làm mất / hỏng, đơn đã chấm dứt hoặc lần giao bị sửa thành thất bại không do khách; chấm dứt chỉ huỷ việc hàng **chưa rời kho**; rút giao lại thì nhả hàng giữ thừa; treo khác **tạm dừng** rồi khôi phục; ca chỉ giữ tồn khác **sau khi thùng của chính nó cất xong**, đúng số đã về. **Ngoại lệ:** đơn đang có **yêu cầu trả hàng (RMA) còn mở** thì hàng hãng hoàn về vẫn **tất toán khi kho nhận hàng** (luật cũ, §4.6 bước 20) — yêu cầu trả hàng đang quyết trạng thái của đơn.
 
+> ✅ **Chốt lại 2026-12-02 (quyết định nhóm — [open-questions D115](../../open-questions/README.md))** — thay bước 62–63 ở hai điểm, **cho mọi hàng hoàn không do lỗi hãng** (mọi lý do trừ `LOST`, `DAMAGED`, kể cả `OTHER` và không có lý do):
+> 1. **Đơn `On Hold` lý do `DELIVERY_FAILED` ngay khi hệ thống ghi nhận giao thất bại** (shipment `Delivery Failed`, hoặc hãng báo hoàn hàng khi chưa ghi thất bại) — không đợi kho xác nhận phiếu nhập hàng hoàn, không đợi cất hàng. Đơn giữ `On Hold` trong suốt lúc hàng về, nhận lại kho, nằm ở khu xuất hàng hay được cất lên kệ; nhận hàng / cất hàng **không** đưa đơn sang `Returned`, `Completed` hay `Cancelled`, không hoàn tiền, không đóng đơn. Treo khác đang có bị tạm dừng như bước 63. Nếu thất bại được gỡ trước khi có ca giao thất bại (hãng giao lại thành công, hoặc sửa lý do thành lỗi của hãng), hệ thống gỡ treo đã đặt; ca đã mở thì chỉ Sale quyết định mới gỡ.
+> 2. **Hàng không vào khu `QUARANTINE`**: phiếu nhập hàng hoàn của shipment đó không chọn khu cách ly; **từng thùng về đúng khu xuất hàng (`DISPATCH`) mà nó đã xuất** (khu ghi trên nhiệm vụ lấy hàng của thùng), tồn `Available` nhưng **không vào ATP / phân bổ** (khu xuất hàng không phải vị trí lấy hàng) nên không bị đơn khác lấy. Không xác định được khu xuất ban đầu → phiếu bị từ chối, không đưa vào khu khác. Hàng có thể nằm ở khu xuất hàng tới khi giao lại; Quản lý kho **tuỳ chọn** lập chuyến cất hàng ([05](../../warehouse/05-putaway/README.md) §4.5) — cất xong thì ca giữ thùng cho đơn như bước 63. **Giao lại không bắt buộc cất trước**: khi Quản lý kho release chuyến giao lại, thùng hoàn về của chính ca đang chờ ở khu xuất hàng được giữ và phân bổ cho chuyến đó ngay (ưu tiên trước mọi ô kệ), dòng lấy hàng trỏ tới khu xuất hàng, người lấy quét LPN tại chỗ rồi kiểm thùng như thường; trong lúc chờ, hệ thống **không** giữ hàng khác của SKU thay cho các thùng này. Thùng đã phân bổ cho chuyến giao lại thì không cất lên kệ nữa; nhiệm vụ cất tuỳ chọn tự huỷ khi thùng được lấy.
+>
+> Lỗi do hãng (`LOST`, `DAMAGED`), yêu cầu trả hàng (RMA) và hàng lỗi cần cách ly **giữ nguyên** luồng cũ.
+
+> ✅ **Chốt lại 2026-12-03 (quyết định nhóm — [open-questions D116](../../open-questions/README.md))** — **giao lại chuyến riêng không quay lại lấy hàng** khi mọi thùng hoàn về của ca **còn ở khu xuất hàng**:
+> 1. **Sale quyết định giao lại chuyến riêng là phát hành luôn** — không đợi Quản lý kho release, khi lệnh xuất kho qua được lúc đó và mọi đơn vị cần giao lại nằm trong thùng của chính ca đang chờ ở khu xuất hàng. Không phát hành được ngay (một đợt khác của đơn đang trên đường xuất, hoặc thùng đã cất lên kệ) → quyết định vẫn giữ, Quản lý kho release như cũ.
+> 2. **Bỏ qua lấy hàng**: khi phát hành như vậy (do Sale hoặc Quản lý kho), hệ thống mở nhiệm vụ của ca với **từng thùng được lấy ngay tại khu xuất hàng** (đúng vị trí, đúng LPN, trừ tồn như người lấy quét), nhiệm vụ xong lấy hàng và phiên kiểm thùng chờ ở **trạm kiểm thùng** — đơn đi tiếp kiểm thùng → kế hoạch xếp xe → bàn giao như thường. Thùng nào đã cất lên kệ, hoặc giao **kèm đợt sau**, vẫn qua lấy hàng như cũ.
+> 3. **Trạng thái đơn giữ `Partially Fulfilled`**; chi tiết đơn hiện đơn ở bước **"Kiểm thùng"** (lấy hàng và kiểm thùng là hai bước riêng trên thanh tiến trình) kèm ghi chú **"Giao hàng lại"**, nút chuyển nhanh dẫn tới trạm kiểm thùng thay cho nhiệm vụ lấy hàng.
+
 61. **Luật theo lý do thất bại** — **lý do thất bại** của shipment ([09](../../warehouse/09-shipping/README.md) §4.3 bước 3) quyết định luật sau khi hàng hoàn về:
 
     | Lý do | Sau khi hàng hoàn về |
@@ -635,7 +646,8 @@ Trang đơn trong back office vẽ tiến độ theo **các bước dưới đâ
 | Đã xác nhận (chọn kho xuất, giữ hàng) | `Confirmed` |
 | Chờ hàng / đang sản xuất | `Awaiting Stock` |
 | Đã xuất kho | `Ready to Fulfill` (Quản lý kho đã release) |
-| Lấy hàng & kiểm thùng | `Picking`, `Packed` |
+| Lấy hàng | `Picking` |
+| Kiểm thùng | `Packed`, `Partially Fulfilled` *(chốt lại 2026-12-03, [D116](../../open-questions/README.md): tách khỏi "Lấy hàng"; đơn giao lại hàng hoàn đứng ở bước của chuyến giao lại — "Kiểm thùng", hoặc "Lấy hàng" khi thùng đã cất lên kệ — kèm ghi chú "Giao hàng lại")* |
 | Đang vận chuyển | `Shipped` |
 | Đã giao | `Delivered` |
 | Hoàn tất | `Completed`, `Closed` |
