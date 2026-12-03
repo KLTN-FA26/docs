@@ -11,21 +11,31 @@
 > ✅ Đã chốt 2026-11-05 (khách tự thiết kế): **chỉ khách tự thiết kế trên app** ([12](../12-product-design/README.md)) — bỏ luồng khách đưa mẫu cho Sale / nhân viên thiết kế hộ và nút "Yêu cầu in theo mẫu" qua chat *(✅ Chốt lại 2026-11-30: bỏ việc Sale thiết kế hộ khách - chỉ khách tự thiết kế (thay phần tương ứng của quyết định 2026-11-29))*. Trang chi tiết có nút **"Thiết kế"** trên từng quy cách **đã có khuôn in** (cấu hình in có model 3D — [01](../../warehouse/01-product-creation/README.md)). **Mẫu thiết kế của tôi** là nơi khách **tạo, sửa, xem lại, gửi duyệt, tạo bản sửa** và **yêu cầu báo giá**. **Đặt hàng từ bản thiết kế = yêu cầu báo giá** gửi Sale: khách vẫn không tự đặt, sàn vẫn ẩn giá ([14](../14-cart-and-order/README.md), [16](../16-sales-chat/README.md)).
 >
 > ✅ Đã chốt 2026-11-26 (giá chuẩn của quy cách): mỗi **quy cách** có thể có **một bảng giá chuẩn nội bộ** — 1–20 bậc, mỗi bậc = số thùng tối thiểu + đơn giá / cái — là giá **ly đã in cho mẫu in thông thường** (ví dụ logo 1–2 màu). **Quản lý kinh doanh** (và System Admin) khai báo / sửa / xoá, **Nhân viên Sale** xem; mọi thay đổi ghi nhật ký kiểm toán; **không bao giờ hiện trên sàn**. **SKU riêng không có giá chuẩn** (dùng bảng giá riêng của khách). **Giá tham chiếu** của một SKU riêng khi lập báo giá: **bảng giá riêng của khách** → **giá chuẩn của quy cách** mà SKU được thiết kế trên đó → không có (§4.2, BR-04, BR-17). Báo giá có bậc giảm quá ngưỡng so với giá tham chiếu, hoặc có bậc không có giá tham chiếu, phải được **Quản lý kinh doanh duyệt giá** trước khi tới khách ([14](../14-cart-and-order/README.md) BR-10, BR-24). Lý do: lần báo giá đầu của mỗi thiết kế (SKU mới) trước đây không có giá gợi ý nào. Thay câu "bảng giá riêng là nguồn giá gợi ý duy nhất; quy cách không có giá" của các mốc trên.
+>
+> ✅ Chốt lại 2026-12-02 (**sàn hiển thị theo quy cách**): đơn vị trên sàn là **quy cách** (biến thể), không còn là sản phẩm. Thay mọi chỗ "trang sản phẩm / thẻ sản phẩm / slug sản phẩm" ở các mốc trên:
+> - **Mỗi quy cách là một mục catalog**: thẻ ở trang danh sách, kết quả tìm kiếm, gợi ý và **trang chi tiết quy cách** đều là của **một quy cách**. Sản phẩm **không còn trang trên sàn** — chỉ là **nhóm** các quy cách (tên sản phẩm hiện kèm tên quy cách; trang quy cách liệt kê các quy cách cùng nhóm để chuyển qua lại).
+> - **Slug và SEO thuộc quy cách**, không thuộc sản phẩm (sản phẩm bỏ slug / SEO). Slug mặc định sinh từ **mã quy cách** như cách sinh slug sản phẩm trước đây (chữ thường, ký tự khác chữ / số thành `-`; trùng thì thêm hậu tố); Quản lý kinh doanh sửa được tới **lần đầu quy cách lên sàn**, sau đó khoá.
+> - **Xuất bản hai tầng** (BR-19): sản phẩm vẫn **xuất bản / ẩn**; **từng quy cách** được **đánh dấu lên sàn / gỡ khỏi sàn** riêng. Một quy cách hiện trên sàn khi **sản phẩm `Published` và quy cách `Active` và quy cách đã được đánh dấu lên sàn**. Đánh dấu quy cách chỉ cần sản phẩm **đã duyệt** (`Approved` / `Published`); xuất bản sản phẩm cần **ít nhất một quy cách đã đánh dấu**.
+> - **Khuôn in không bắt buộc** để lên sàn: quy cách chưa có khuôn in vẫn hiện, không có nút "Thiết kế", chỉ "Chat với Sale" (BR-14).
+> - **Catalog không có chỉ báo còn hàng**: quy cách không có tồn. Chỉ báo còn hàng chỉ còn cho **SKU riêng của khách**, và **SKU riêng chỉ hiện trong mục mẫu thiết kế của tôi** — không còn ở danh sách, tìm kiếm, gợi ý hay trang chi tiết (BR-02).
+> - **Chat với Sale** từ trang quy cách gắn ngữ cảnh **quy cách** ([16](../16-sales-chat/README.md)).
+> - **Thiết kế mới** trong mục mẫu thiết kế của tôi: chọn quy cách từ danh sách **gom theo sản phẩm** (hệ thống gom sẵn, chỉ gồm quy cách đang trên sàn và đã có khuôn in). Bắt đầu thiết kế và nhân bản sang quy cách khác **chỉ trên quy cách đang trên sàn** ([12](../12-product-design/README.md) BR-02).
+> - Gỡ một quy cách khỏi sàn **không** ảnh hưởng bản thiết kế đã có, SKU riêng đã sinh, báo giá hay đơn đang chạy; muốn chặn dùng quy cách trong nghiệp vụ thì **khoá** / **ngừng dùng** ở [01](../../warehouse/01-product-creation/README.md).
 
 ## 1. Mục đích (Purpose)
 
 Trưng bày ly và bao bì cho **khách sỉ đã đăng nhập** trên cổng khách hàng:
 
-- **cây danh mục**, **trang danh sách** (PLP), **trang chi tiết sản phẩm** (PDP), bộ ảnh;
+- **cây danh mục**, **trang danh sách** (PLP), **trang chi tiết quy cách** (PDP), bộ ảnh — *(✅ Chốt lại 2026-12-02: mỗi mục là một **quy cách**, sản phẩm chỉ gom nhóm)*;
 - **tìm kiếm** không dấu, theo tên hoặc mã, có **gợi ý** khi gõ;
-- **quy cách in được** của từng sản phẩm `CUSTOMIZABLE` (dung tích, chất liệu…) — để khách tham khảo và **bắt đầu tự thiết kế** bằng nút **"Thiết kế"** (chỉ quy cách đã có khuôn in); quy cách không có tồn và không hiện giá (giá chuẩn của quy cách chỉ dùng nội bộ — §4.2);
+- **quy cách in được** của sản phẩm `CUSTOMIZABLE` (dung tích, chất liệu…) đã được **đánh dấu lên sàn** — để khách tham khảo và **bắt đầu tự thiết kế** bằng nút **"Thiết kế"** (chỉ quy cách đã có khuôn in); quy cách không có tồn và không hiện giá (giá chuẩn của quy cách chỉ dùng nội bộ — §4.2);
 - **mẫu thiết kế của tôi** — nơi khách **tạo, sửa, xem lại, gửi duyệt** bản thiết kế, **tạo bản sửa** và **yêu cầu báo giá** từ bản đã duyệt; mọi bản luôn thuộc một **dự án thiết kế** (thư viện tài nguyên dùng chung, **gửi duyệt theo dự án** — có thể kèm yêu cầu báo giá, **yêu cầu báo giá cả dự án**); kèm SKU riêng sinh ra từ đó ([12](../12-product-design/README.md)) và **mẫu in chờ duyệt** của Đơn sản xuất để khách **Duyệt** / **Yêu cầu in lại** ([17](../17-order-management/README.md));
-- **SKU thành phẩm riêng của khách** (chỉ khách sở hữu thấy) kèm **số cái / thùng** — **không kèm giá**;
-- **chỉ báo còn hàng** của SKU riêng (không bao giờ hiện số tồn);
+- **SKU thành phẩm riêng của khách** (chỉ khách sở hữu thấy, **chỉ trong mẫu thiết kế của tôi** — *✅ Chốt lại 2026-12-02*) kèm **số cái / thùng** — **không kèm giá**;
+- **chỉ báo còn hàng** của SKU riêng (không bao giờ hiện số tồn; quy cách không có chỉ báo);
 - **yêu cầu báo giá** từ bản thiết kế đã duyệt hoặc **cả dự án**: mở chat với Sale kèm **thẻ yêu cầu báo giá** (nhiều dòng khi yêu cầu cả dự án — [16](../16-sales-chat/README.md));
-- **mở chat với Sale** gắn ngữ cảnh sản phẩm / quy cách / SKU riêng / mẫu thiết kế / đơn cũ để hỏi hàng, yêu cầu báo giá hoặc đặt lại ([16](../16-sales-chat/README.md)).
+- **mở chat với Sale** gắn ngữ cảnh quy cách / SKU riêng / mẫu thiết kế / đơn cũ để hỏi hàng, yêu cầu báo giá hoặc đặt lại ([16](../16-sales-chat/README.md)).
 
-Sàn **không hiển thị giá** (BR-04). Phía back-office, module quản lý **nội dung SEO / slug**, **giá nội bộ** — **bảng giá riêng** của khách cho SKU riêng và **giá chuẩn** của quy cách — cùng việc **xuất bản / ẩn** sản phẩm. Giá nội bộ chỉ nhân viên xem; nó là **giá gợi ý** điền sẵn và **giá tham chiếu** khi Sale lập báo giá: báo giá giảm quá ngưỡng so với giá tham chiếu phải được Quản lý kinh doanh duyệt trước khi tới khách ([14](../14-cart-and-order/README.md) BR-10).
+Sàn **không hiển thị giá** (BR-04). Phía back-office, module quản lý **nội dung SEO / slug của quy cách**, **giá nội bộ** — **bảng giá riêng** của khách cho SKU riêng và **giá chuẩn** của quy cách — cùng việc **xuất bản / ẩn** sản phẩm và **đánh dấu lên sàn / gỡ** từng quy cách (BR-19). Giá nội bộ chỉ nhân viên xem; nó là **giá gợi ý** điền sẵn và **giá tham chiếu** khi Sale lập báo giá: báo giá giảm quá ngưỡng so với giá tham chiếu phải được Quản lý kinh doanh duyệt trước khi tới khách ([14](../14-cart-and-order/README.md) BR-10).
 
 Catalog là **lớp hiển thị tiêu thụ dữ liệu** từ [Product Creation](../../warehouse/01-product-creation/README.md) (một nguồn dữ liệu — [open-questions G1](../../open-questions/README.md)) và **tồn khả dụng (ATP)** từ [Inventory Control](../../warehouse/20-inventory-control/README.md).
 
@@ -42,11 +52,11 @@ Catalog là **lớp hiển thị tiêu thụ dữ liệu** từ [Product Creatio
 
 | Actor | Vai trò |
 |-------|---------|
-| **Khách hàng sỉ (B2B Customer)** | Đăng nhập cổng; duyệt danh mục, tìm kiếm, xem chi tiết sản phẩm và quy cách, xem **SKU riêng** của mình (không có giá). **Tự thiết kế**: bấm **"Thiết kế"** trên quy cách đã có khuôn in; trong **mẫu thiết kế của tôi** sửa bản nháp, xem lại, **gửi duyệt**, **tạo bản sửa** từ bản đã duyệt; tạo **dự án thiết kế**, quản lý thư viện tài nguyên, **gửi duyệt theo dự án** ([12](../12-product-design/README.md)). **Yêu cầu báo giá** từ bản thiết kế đã duyệt hoặc **cả dự án** (nêu số thùng mong muốn, ngày giao mong muốn nếu có). Hồ sơ `Active` mới xem được **tình trạng còn hàng** của SKU riêng. **Duyệt mẫu in**: xem ảnh / video mẫu in thử, bấm **Duyệt** hoặc **Yêu cầu in lại** kèm ghi chú. **Mở chat với Sale** từ sản phẩm, quy cách, SKU riêng, mẫu thiết kế hoặc đơn cũ. Không tự đặt hàng. |
-| **Quản lý kinh doanh (Sales Manager)** | Sửa **slug và nội dung SEO** — cùng System Admin là người duy nhất sửa được (*✅ Đã chốt 2026-11-29*, BR-18); **xuất bản / ẩn** sản phẩm; khai báo **giá nội bộ (bảng giá riêng)** của khách (đơn giá / cái, bậc theo số thùng) cho SKU riêng của chính khách đó; khai báo / sửa / xoá **giá chuẩn** của quy cách (§4.2, *✅ Đã chốt 2026-11-26*) |
+| **Khách hàng sỉ (B2B Customer)** | Đăng nhập cổng; duyệt danh mục, tìm kiếm, xem chi tiết **quy cách** (sản phẩm chỉ là nhóm — *✅ Chốt lại 2026-12-02*), xem **SKU riêng** của mình trong mẫu thiết kế của tôi (không có giá). **Tự thiết kế**: bấm **"Thiết kế"** trên quy cách đã có khuôn in; trong **mẫu thiết kế của tôi** sửa bản nháp, xem lại, **gửi duyệt**, **tạo bản sửa** từ bản đã duyệt; tạo **dự án thiết kế**, quản lý thư viện tài nguyên, **gửi duyệt theo dự án** ([12](../12-product-design/README.md)). **Yêu cầu báo giá** từ bản thiết kế đã duyệt hoặc **cả dự án** (nêu số thùng mong muốn, ngày giao mong muốn nếu có). Hồ sơ `Active` mới xem được **tình trạng còn hàng** của SKU riêng. **Duyệt mẫu in**: xem ảnh / video mẫu in thử, bấm **Duyệt** hoặc **Yêu cầu in lại** kèm ghi chú. **Mở chat với Sale** từ quy cách, SKU riêng, mẫu thiết kế hoặc đơn cũ. Không tự đặt hàng. |
+| **Quản lý kinh doanh (Sales Manager)** | Sửa **slug và nội dung SEO của quy cách** — cùng System Admin là người duy nhất sửa được (*✅ Đã chốt 2026-11-29*, BR-18; *✅ Chốt lại 2026-12-02: slug / SEO thuộc quy cách*); **xuất bản / ẩn** sản phẩm, **đánh dấu lên sàn / gỡ** từng quy cách (BR-19); khai báo **giá nội bộ (bảng giá riêng)** của khách (đơn giá / cái, bậc theo số thùng) cho SKU riêng của chính khách đó; khai báo / sửa / xoá **giá chuẩn** của quy cách (§4.2, *✅ Đã chốt 2026-11-26*) |
 | **Quản trị hệ thống (System Admin)** | Như Quản lý kinh doanh |
-| **Nhân viên Sale (Sales Staff)** | **Xem** giá nội bộ (bảng giá riêng của khách, giá chuẩn của quy cách) làm giá gợi ý khi tư vấn và lập báo giá; nhận hội thoại khách mở từ catalog, gồm **yêu cầu báo giá từ bản thiết kế** hoặc **cả dự án** ([16](../16-sales-chat/README.md)); gửi link sản phẩm / SKU riêng qua [chat](../16-sales-chat/README.md); gửi thẻ duyệt mẫu in, nhắc khách duyệt mẫu in hiện ở đây (ảnh / video mẫu do **Điều phối sản xuất** tải lên vòng mẫu của Đơn sản xuất — [17](../17-order-management/README.md), *cập nhật 2026-11-07*). *(✅ 2026-11-29)* **Không** sửa slug / SEO (BR-18) |
-| **Hệ thống** | Dựng bản hiển thị (projection) và chỉ mục tìm kiếm theo sự kiện; lọc SKU riêng, bản thiết kế và mẫu in theo khách sở hữu; chỉ hiện nút "Thiết kế" trên quy cách đã có khuôn in; tính chỉ báo còn hàng từ ATP; mở hội thoại kèm **thẻ yêu cầu báo giá** khi khách yêu cầu báo giá ([16](../16-sales-chat/README.md)); gửi kết quả duyệt mẫu in về Đơn sản xuất ([17](../17-order-management/README.md)) |
+| **Nhân viên Sale (Sales Staff)** | **Xem** giá nội bộ (bảng giá riêng của khách, giá chuẩn của quy cách) làm giá gợi ý khi tư vấn và lập báo giá; nhận hội thoại khách mở từ catalog, gồm **yêu cầu báo giá từ bản thiết kế** hoặc **cả dự án** ([16](../16-sales-chat/README.md)); gửi link quy cách / SKU riêng qua [chat](../16-sales-chat/README.md); nhắc khách duyệt mẫu in hiện ở đây (thẻ duyệt mẫu in trong chat do hệ thống tự đăng) (ảnh / video mẫu do **Điều phối sản xuất** tải lên vòng mẫu của Đơn sản xuất — [17](../17-order-management/README.md), *cập nhật 2026-11-07*). *(✅ 2026-11-29)* **Không** sửa slug / SEO (BR-18) |
+| **Hệ thống** | Dựng bản hiển thị (projection) và chỉ mục tìm kiếm **theo quy cách** theo sự kiện; lọc SKU riêng, bản thiết kế và mẫu in theo khách sở hữu; chỉ hiện nút "Thiết kế" trên quy cách đã có khuôn in; tính chỉ báo còn hàng từ ATP; mở hội thoại kèm **thẻ yêu cầu báo giá** khi khách yêu cầu báo giá ([16](../16-sales-chat/README.md)); gửi kết quả duyệt mẫu in về Đơn sản xuất ([17](../17-order-management/README.md)) |
 
 ---
 
@@ -56,15 +66,15 @@ Catalog là **lớp hiển thị tiêu thụ dữ liệu** từ [Product Creatio
 
 | Nhóm | Dữ liệu | Nguồn |
 |------|---------|-------|
-| Sản phẩm & quy cách | Sản phẩm `CUSTOMIZABLE` `Published`: tên, mô tả, danh mục, các **quy cách** `Active` (dung tích, chất liệu…) — chỉ là khuôn để in, không có tồn, không hiện giá (giá chuẩn nội bộ: dòng dưới); quy cách **đã có khuôn in** hay chưa (cấu hình in của quy cách — model 3D bắt buộc, khuôn 2D và vùng in hệ thống dựng) | [01 Product Creation](../../warehouse/01-product-creation/README.md) |
+| Sản phẩm & quy cách | Sản phẩm `CUSTOMIZABLE` `Published`: tên (tên nhóm), mô tả, danh mục; các **quy cách** `Active` **đã đánh dấu lên sàn** (dung tích, chất liệu…; tên, mô tả riêng nếu có) — chỉ là khuôn để in, không có tồn, không hiện giá (giá chuẩn nội bộ: dòng dưới); quy cách **đã có khuôn in** hay chưa (cấu hình in của quy cách — model 3D bắt buộc, khuôn 2D và vùng in hệ thống dựng) | [01 Product Creation](../../warehouse/01-product-creation/README.md) |
 | **SKU thành phẩm riêng của khách** | SKU sinh khi bản thiết kế của khách được duyệt (`Approved`): khách sở hữu, snapshot, sản phẩm & quy cách; **quy cách thùng** (số cái chuẩn / thùng) | [12](../12-product-design/README.md), [01](../../warehouse/01-product-creation/README.md) |
 | **Mẫu thiết kế của khách** | Bản thiết kế mà khách là chủ sở hữu: trạng thái (`Draft` / `Pending Review` / `Approved`), ảnh xem trước 2D / 3D, lý do trả lại gần nhất (nếu có), SKU riêng (nếu đã duyệt), dự án chứa bản (luôn có — [12](../12-product-design/README.md) BR-23) | [12](../12-product-design/README.md) |
 | **Dự án thiết kế của khách** | Dự án mà khách là chủ sở hữu: tên, mô tả, trạng thái (`Active` / `Archived`), các bản thiết kế trong dự án, thư viện tài nguyên | [12](../12-product-design/README.md) |
 | **Yêu cầu báo giá** | Từ một bản thiết kế `Approved` (hoặc kèm khi gửi duyệt): **số thùng mong muốn** (số nguyên ≥ 1 — chỉ là gợi ý cho Sale), **ngày giao mong muốn** (không bắt buộc, không ở quá khứ). **Cả dự án**: các bản được chọn (`Pending Review`, bị trả lại hoặc `Approved` — [12](../12-product-design/README.md) BR-25.2; hoặc các bản trong lô khi gửi duyệt theo dự án kèm yêu cầu báo giá), số thùng mong muốn từng bản, **một ngày giao mong muốn chung** | Khách |
 | **Mẫu in chờ duyệt** | Vòng mẫu in đang chờ khách của các Đơn sản xuất `Sample Pending` thuộc khách: SKU riêng, mã Đơn sản xuất, số vòng, **ảnh / video mẫu** Điều phối sản xuất tải lên, ngày gửi mẫu vật (nếu có), kết quả các vòng trước | [17](../17-order-management/README.md) |
-| Ảnh | Ảnh **đã đăng** (bốn mắt) của từng quy cách, ảnh bìa | [01](../../warehouse/01-product-creation/README.md) |
+| Ảnh | Ảnh **đã đăng** của từng quy cách, ảnh bìa của quy cách | [01](../../warehouse/01-product-creation/README.md) |
 | Cây danh mục | Danh mục đang hoạt động, thứ tự, ảnh, SEO của danh mục | [01](../../warehouse/01-product-creation/README.md) |
-| Nội dung catalog | **Slug** (khoá sau lần xuất bản đầu), **tiêu đề SEO** (≤ 255), **mô tả SEO** | Quản lý kinh doanh |
+| Nội dung catalog **của quy cách** *(✅ Chốt lại 2026-12-02)* | **Slug** (mặc định từ mã quy cách; khoá sau lần đầu quy cách lên sàn), **tiêu đề SEO** (≤ 255), **mô tả SEO**; **đánh dấu lên sàn** (BR-19). Sản phẩm không còn slug / SEO | Quản lý kinh doanh |
 | **Giá nội bộ của khách (bảng giá riêng — customer price)** | Cho mỗi (khách, SKU riêng của khách đó): **1–20 bậc**, mỗi bậc = **số thùng tối thiểu** (≥ 1, không trùng) + **đơn giá theo cái** (VND nguyên dương). **Bậc đầu là MOQ gợi ý** (tính theo thùng). Chỉ nhân viên xem | Quản lý kinh doanh |
 | **Giá chuẩn của quy cách (standard price)** *(✅ Đã chốt 2026-11-26)* | Cho mỗi **quy cách** (không cho SKU riêng): tối đa **một bảng**, **1–20 bậc**, mỗi bậc = **số thùng tối thiểu** (≥ 1, không trùng) + **đơn giá theo cái** (VND nguyên dương) — giá ly đã in cho mẫu in thông thường. Chỉ nhân viên xem | Quản lý kinh doanh |
 | Tồn khả dụng (ATP) | ATP **toàn hệ thống** của SKU riêng, theo **số thùng** | [20 · Inventory Control](../../warehouse/20-inventory-control/README.md) |
@@ -75,16 +85,16 @@ Catalog là **lớp hiển thị tiêu thụ dữ liệu** từ [Product Creatio
 | Kết quả | Dùng bởi |
 |---------|----------|
 | **Cây danh mục** | Khách |
-| **Trang danh sách / kết quả tìm kiếm** — mỗi thẻ: tên, ảnh bìa, các quy cách, số SKU riêng của khách thuộc sản phẩm (nếu có); không kèm giá, tồn | Khách |
-| **Gợi ý tìm kiếm** (tên, slug, mã khớp) | Khách |
-| **Trang chi tiết** — tên, mô tả, SEO, các quy cách, bộ ảnh đã đăng, nút **"Thiết kế"** trên quy cách đã có khuôn in; SKU riêng của khách thuộc sản phẩm (nếu có) | Khách |
+| **Trang danh sách / kết quả tìm kiếm** — mỗi thẻ là **một quy cách**: tên sản phẩm + tên quy cách, ảnh bìa của quy cách; không kèm giá, tồn, SKU riêng *(✅ Chốt lại 2026-12-02)* | Khách |
+| **Gợi ý tìm kiếm** — mỗi gợi ý một quy cách (tên, slug, mã khớp) | Khách |
+| **Trang chi tiết quy cách** — tên sản phẩm + quy cách, mô tả, SEO của quy cách, bộ ảnh đã đăng của quy cách, nút **"Thiết kế"** (nếu đã có khuôn in) hoặc **"Chat với Sale"**, các **quy cách cùng nhóm** để chuyển qua lại *(✅ Chốt lại 2026-12-02)* | Khách |
 | **Bắt đầu thiết kế** — bản thiết kế `Draft` mới của khách trên quy cách được chọn | [12](../12-product-design/README.md) |
 | **Mẫu thiết kế của tôi** — danh sách thiết kế của khách, trạng thái, ảnh xem trước, các thao tác theo trạng thái (sửa, xoá bản nháp, gửi duyệt, tạo bản sửa, yêu cầu báo giá), SKU riêng kèm số cái / thùng và chỉ báo còn hàng (không có giá); **dự án thiết kế** (các bản cạnh nhau, thư viện tài nguyên, gửi duyệt theo dự án, yêu cầu báo giá cả dự án); **mẫu in chờ duyệt** | Khách |
 | **Kết quả duyệt mẫu in** của khách — **Duyệt** hoặc **Yêu cầu in lại** kèm ghi chú, gắn đúng vòng mẫu | [17](../17-order-management/README.md) |
 | **Giá nội bộ** cho từng SKU riêng (chỉ nhân viên) — số cái / thùng, các bậc (số thùng tối thiểu → đơn giá / cái), MOQ gợi ý (thùng) | Sale, Quản lý kinh doanh |
 | **Giá chuẩn** cho từng quy cách (chỉ nhân viên) — các bậc (số thùng tối thiểu → đơn giá / cái) | Sale, Quản lý kinh doanh |
 | **Chỉ báo còn hàng** cho từng SKU riêng: `In stock` / `Low stock` / `Out of stock` | Khách |
-| **Hội thoại mở từ catalog** — gắn ngữ cảnh sản phẩm / quy cách / SKU riêng / mẫu thiết kế / đơn cũ; với yêu cầu báo giá: kèm **thẻ yêu cầu báo giá** (bản thiết kế / SKU riêng, số thùng mong muốn, ngày giao mong muốn; **nhiều dòng** khi yêu cầu cả dự án) | [16](../16-sales-chat/README.md), [14](../14-cart-and-order/README.md) |
+| **Hội thoại mở từ catalog** — gắn ngữ cảnh quy cách / SKU riêng / mẫu thiết kế / đơn cũ; với yêu cầu báo giá: kèm **thẻ yêu cầu báo giá** (bản thiết kế / SKU riêng, số thùng mong muốn, ngày giao mong muốn; **nhiều dòng** khi yêu cầu cả dự án) | [16](../16-sales-chat/README.md), [14](../14-cart-and-order/README.md) |
 | Giá gợi ý / **giá tham chiếu** (bậc giá: số thùng tối thiểu → đơn giá / cái; từ bảng giá riêng, không có thì giá chuẩn của quy cách) — điền sẵn vào báo giá và dùng để đo mức giảm khi gửi báo giá | [14](../14-cart-and-order/README.md) |
 
 ---
@@ -93,13 +103,14 @@ Catalog là **lớp hiển thị tiêu thụ dữ liệu** từ [Product Creatio
 
 ### 4.1. Xuất bản & duy trì catalog (Quản lý kinh doanh)
 
-1. **Nội dung catalog** — Quản lý kinh doanh sửa **slug**, **tiêu đề SEO**, **mô tả SEO** (gửi kèm phiên bản đang đọc). *(✅ Đã chốt 2026-11-29)* Chỉ Quản lý kinh doanh và System Admin sửa được; Sale tạo / sửa sản phẩm nháp ở [01](../../warehouse/01-product-creation/README.md) nhưng không sửa nội dung catalog (BR-18). Tên và mô tả hiển thị lấy từ sản phẩm ở [01](../../warehouse/01-product-creation/README.md), không sửa ở đây. Sản phẩm `Discontinued` không sửa được.
-   - Slug được chuẩn hoá (bỏ dấu, `đ` → `d`, chữ thường nối bằng `-`) và **khoá sau lần xuất bản đầu**.
-2. **Xuất bản** — theo điều kiện của [01 §4.5](../../warehouse/01-product-creation/README.md) → sản phẩm `Published`, hiện trên catalog cùng các quy cách. Giá chuẩn của quy cách không bắt buộc và không hiện trên sàn, nên xuất bản không đòi điều kiện về giá. **Ẩn** → về `Approved`. Sản phẩm bị tạm ngưng (`Inactive`) cũng rời catalog; tiếp tục rồi phải xuất bản lại.
-3. **Cập nhật hiển thị** — mỗi lần sửa nội dung, xuất bản, ẩn, tạm ngưng / tiếp tục, ngừng kinh doanh hoặc sinh SKU riêng mới, hệ thống dựng lại bản hiển thị của sản phẩm.
+1. **Nội dung catalog** — Quản lý kinh doanh sửa **slug**, **tiêu đề SEO**, **mô tả SEO** **của từng quy cách** (gửi kèm phiên bản đang đọc) *(✅ Chốt lại 2026-12-02: sản phẩm không còn slug / SEO)*. *(✅ Đã chốt 2026-11-29)* Chỉ Quản lý kinh doanh và System Admin sửa được; Sale tạo / sửa sản phẩm nháp ở [01](../../warehouse/01-product-creation/README.md) nhưng không sửa nội dung catalog (BR-18). Tên và mô tả hiển thị lấy từ sản phẩm ở [01](../../warehouse/01-product-creation/README.md), không sửa ở đây. Sản phẩm `Discontinued` không sửa được.
+   - Slug sinh sẵn từ **mã quy cách** khi tạo quy cách (chữ thường, ký tự khác chữ / số thành `-`; trùng thì thêm hậu tố), được chuẩn hoá (bỏ dấu, `đ` → `d`) khi sửa và **khoá sau lần đầu quy cách lên sàn**.
+2. **Đánh dấu quy cách lên sàn** *(✅ Chốt lại 2026-12-02, BR-19)* — trên từng quy cách: sản phẩm **đã duyệt** (`Approved` / `Published`), quy cách `Active`, có slug và tiêu đề, có **ít nhất một ảnh đã đăng của chính quy cách**. **Không** bắt buộc khuôn in. Sản phẩm chưa `Published` thì quy cách đã đánh dấu **chờ** sản phẩm xuất bản. **Gỡ khỏi sàn** luôn được; gỡ không ảnh hưởng bản thiết kế, SKU riêng, báo giá, đơn.
+3. **Xuất bản** — theo điều kiện của [01 §4.5](../../warehouse/01-product-creation/README.md), **thay điều kiện "≥ 1 quy cách `Active` và ≥ 1 ảnh đã đăng" bằng "≥ 1 quy cách đã đánh dấu lên sàn"** *(✅ Chốt lại 2026-12-02)* → sản phẩm `Published`; các quy cách đã đánh dấu hiện trên catalog. Giá chuẩn của quy cách không bắt buộc và không hiện trên sàn, nên xuất bản không đòi điều kiện về giá. **Ẩn** → về `Approved`. Sản phẩm bị tạm ngưng (`Inactive`) cũng rời catalog; tiếp tục rồi phải xuất bản lại.
+4. **Cập nhật hiển thị** — mỗi lần sửa nội dung, xuất bản, ẩn, đánh dấu / gỡ quy cách, tạm ngưng / tiếp tục, ngừng kinh doanh, khoá / ngừng dùng quy cách, hệ thống dựng lại bản hiển thị **các quy cách** của sản phẩm.
    - Bản nào cập nhật lỗi được thử lại sau mỗi 30 giây.
    - Khởi động lại thì dựng lại toàn bộ.
-   - Tìm kiếm luôn kiểm lại trạng thái thật của sản phẩm, nên bản hiển thị chậm cũng không làm lộ sản phẩm đã ẩn.
+   - Tìm kiếm luôn kiểm lại trạng thái thật của sản phẩm và quy cách, nên bản hiển thị chậm cũng không làm lộ quy cách đã ẩn.
 
 ### 4.2. Giá nội bộ: bảng giá riêng của khách & giá chuẩn của quy cách (Quản lý kinh doanh)
 
@@ -122,24 +133,24 @@ Catalog là **lớp hiển thị tiêu thụ dữ liệu** từ [Product Creatio
    - **Mới nhất** (mặc định khi không có từ khoá) — theo lần xuất bản đầu;
    - **Tên**.
 
-   Mỗi trang mặc định 20 sản phẩm, tối đa 200; kết quả xét trong 500 sản phẩm phù hợp nhất.
+   Mỗi trang mặc định 20 **quy cách**, tối đa 200; kết quả xét trong 500 quy cách phù hợp nhất *(✅ Chốt lại 2026-12-02: mỗi dòng kết quả là một quy cách)*.
 4. **Tìm kiếm:**
    - Không phân biệt dấu (bỏ dấu tiếng Việt cả từ khoá lẫn dữ liệu, `đ` → `d`); từ khoá tối đa 100 ký tự.
-   - Khớp **tên** và **mô tả**; từ cuối khớp theo tiền tố (đang gõ dở); gõ sai chính tả nhẹ vẫn tìm được theo tên.
-   - Khớp **mã** (mã quy cách, mã SKU riêng) chính xác hoặc theo tiền tố — chỉ trong các mã khách được xem (BR-02).
-   - Xếp hạng "liên quan": khớp chữ + gần đúng + **khớp đúng mã được ưu tiên mạnh** + **SKU riêng còn hàng được cộng điểm**.
+   - Khớp **tên** (tên sản phẩm + tên quy cách) và **mô tả**; từ cuối khớp theo tiền tố (đang gõ dở); gõ sai chính tả nhẹ vẫn tìm được theo tên.
+   - Khớp **mã quy cách** chính xác hoặc theo tiền tố. SKU riêng không tìm trên sàn *(✅ Chốt lại 2026-12-02 — BR-02)*.
+   - Xếp hạng "liên quan": khớp chữ + gần đúng + **khớp đúng mã được ưu tiên mạnh** *(bỏ "SKU riêng còn hàng được cộng điểm")*.
 5. **Gợi ý khi gõ** — từ **2 ký tự** (chữ / số) trở lên; mặc định 5, tối đa **10** gợi ý; mỗi gợi ý có tên, đường dẫn, mã khớp. Giới hạn 30 lần / 10 giây mỗi người.
 
-### 4.4. Trang chi tiết, quy cách và tình trạng còn hàng
+### 4.4. Trang chi tiết quy cách và tình trạng còn hàng
 
-1. **Trang chi tiết** — tên, mô tả, nội dung SEO, **các quy cách nhận in** (dung tích, chất liệu…), **bộ ảnh đã đăng** (theo quy cách, có ảnh bìa).
-   - Mỗi quy cách **đã có khuôn in** (cấu hình in có model 3D — [01](../../warehouse/01-product-creation/README.md)) có nút **"Thiết kế"**: bấm → hệ thống tạo một bản thiết kế `Draft` của khách trên quy cách đó và mở trình thiết kế; quy trình thiết kế, gửi duyệt ở [12](../12-product-design/README.md). Quy cách chưa có khuôn in không có nút này (BR-14).
-   - Nút **"Chat với Sale"** mở hội thoại gắn ngữ cảnh sản phẩm / quy cách để hỏi tư vấn ([16](../16-sales-chat/README.md)).
+1. **Trang chi tiết quy cách** *(✅ Chốt lại 2026-12-02 — thay trang chi tiết sản phẩm)* — tên sản phẩm + tên quy cách, mô tả (của quy cách, không có thì của sản phẩm), nội dung SEO của quy cách, thuộc tính (dung tích, chất liệu…), **bộ ảnh đã đăng của quy cách** (có ảnh bìa); danh sách **quy cách cùng nhóm đang trên sàn** để chuyển qua lại. Link tới quy cách không còn trên sàn (gỡ, khoá, ngừng dùng, sản phẩm bị ẩn) → trang **"Sản phẩm không còn khả dụng"** kèm gợi ý các quy cách cùng nhóm còn trên sàn.
+   - Quy cách **đã có khuôn in** (cấu hình in có model 3D — [01](../../warehouse/01-product-creation/README.md)) có nút **"Thiết kế"**: bấm → hệ thống tạo một bản thiết kế `Draft` của khách trên quy cách đó và mở trình thiết kế; quy trình thiết kế, gửi duyệt ở [12](../12-product-design/README.md). Quy cách chưa có khuôn in vẫn hiện nhưng không có nút này, chỉ có "Chat với Sale" (BR-14).
+   - Nút **"Chat với Sale"** mở hội thoại gắn ngữ cảnh **quy cách** để hỏi tư vấn ([16](../16-sales-chat/README.md)).
 
    > Đã chốt 2026-11-04: quy cách của sản phẩm `CUSTOMIZABLE` chỉ là **khuôn để in** — không có tồn, không có giá bán *(✅ Chốt lại 2026-11-26: có thể có **giá chuẩn nội bộ** làm giá tham chiếu — §4.2; không hiện trên sàn)*, không báo giá / đặt trực tiếp. Hàng có tồn và bán được chỉ là **SKU thành phẩm riêng của khách** ([01](../../warehouse/01-product-creation/README.md), [open-questions B19](../../open-questions/README.md)).
-2. **SKU riêng của khách** — khách sở hữu SKU riêng thuộc sản phẩm này thấy thêm các SKU đó (tên thiết kế, quy cách, ảnh xem trước, **số cái / thùng**) kèm chỉ báo còn hàng. Khách khác không thấy (BR-02).
+2. **SKU riêng của khách** — *(✅ Chốt lại 2026-12-02)* **không** hiện trên trang quy cách; chỉ hiện trong **mẫu thiết kế của tôi** (§4.5) kèm số cái / thùng và chỉ báo còn hàng. Khách khác không thấy (BR-02).
 3. **Không hiển thị giá** — trang chi tiết, danh sách, tìm kiếm và mẫu thiết kế của tôi đều không có giá, bậc giá hay MOQ (BR-04). Thay vào đó là nút **"Yêu cầu báo giá"** / **"Chat với Sale"**; khách thấy giá khi Sale gửi **báo giá** ([14](../14-cart-and-order/README.md)) — đơn giá / cái, bậc theo số thùng, thành tiền dòng = số thùng × số cái / thùng × đơn giá / cái ([14](../14-cart-and-order/README.md) BR-08).
-4. **Tình trạng còn hàng** của SKU riêng (chỉ khách `Active`; tối đa 50 SKU mỗi lần hỏi):
+4. **Tình trạng còn hàng** của SKU riêng — hiện ở mục mẫu thiết kế của tôi (chỉ khách `Active`; tối đa 50 SKU mỗi lần hỏi). Quy cách không có chỉ báo còn hàng:
 
    | Hiển thị | Điều kiện |
    |----------|-----------|
@@ -158,7 +169,7 @@ Catalog là **lớp hiển thị tiêu thụ dữ liệu** từ [Product Creatio
 ### 4.5. Mẫu thiết kế của tôi
 
 1. Khách mở mục **Mẫu thiết kế của tôi**: danh sách bản thiết kế mà khách là chủ sở hữu ([12](../12-product-design/README.md)), với trạng thái và ảnh xem trước. Bản khách đã xoá (`Archived`) không hiện. Vòng đời và quy tắc của bản thiết kế thuộc [12](../12-product-design/README.md).
-2. **Thiết kế mới** — khách bấm "Thiết kế" trên một quy cách ở trang chi tiết (§4.4), hoặc bấm "Thiết kế mới" ở đây rồi chọn sản phẩm và quy cách đã có khuôn in → bản `Draft` mới.
+2. **Thiết kế mới** — khách bấm "Thiết kế" trên trang quy cách (§4.4), hoặc bấm "Thiết kế mới" ở đây rồi chọn quy cách trong danh sách **gom theo sản phẩm** (hệ thống gom sẵn; chỉ quy cách đang trên sàn và đã có khuôn in) → bản `Draft` mới *(✅ Chốt lại 2026-12-02)*.
 3. **Thao tác theo trạng thái:**
 
    | Trạng thái | Khách thấy | Khách làm được |
@@ -167,7 +178,7 @@ Catalog là **lớp hiển thị tiêu thụ dữ liệu** từ [Product Creatio
    | `Pending Review` — chờ duyệt | Ảnh xem trước 2D / 3D (chỉ xem) | Chờ duyệt ở back-office (Điều phối sản xuất — *✅ Chốt lại 2026-11-20*); không sửa được |
    | `Approved` — đã duyệt | Ảnh xem trước 2D / 3D (chỉ xem); **SKU riêng** sinh ra kèm số cái / thùng và chỉ báo còn hàng (không có giá) | **Tạo bản sửa** (bản thiết kế mới `Draft`, sao chép nội dung; duyệt xong sinh SKU mới, SKU cũ giữ nguyên); **Yêu cầu báo giá** (§4.6) |
 
-4. SKU riêng vẫn hiện ở đây kể cả khi sản phẩm gốc đang `Unlisted`, chừng nào SKU còn `Active`.
+4. SKU riêng **chỉ** hiện ở đây (*✅ Chốt lại 2026-12-02*), kể cả khi quy cách gốc không còn trên sàn hoặc sản phẩm gốc đang `Unlisted`, chừng nào SKU còn `Active`.
 5. **Mẫu in chờ duyệt** — với SKU riêng có Đơn sản xuất đang `Sample Pending` ([17](../17-order-management/README.md)), mục này hiện vòng mẫu in đang chờ khách: số vòng, **ảnh / video mẫu** Điều phối sản xuất tải lên, ngày gửi mẫu vật (nếu có), kết quả các vòng trước. Khách chọn:
    - **Duyệt** → Đơn sản xuất sang `In Production` ([17](../17-order-management/README.md));
    - **Yêu cầu in lại** kèm **ghi chú** (bắt buộc) → Điều phối sản xuất mở vòng mẫu mới và ghi lý do in lại ở [17](../17-order-management/README.md).
@@ -186,26 +197,26 @@ Catalog là **lớp hiển thị tiêu thụ dữ liệu** từ [Product Creatio
 
 Khách **không tự đặt hàng** trên catalog. Mọi nhu cầu mua đi qua Sale:
 
-1. **Yêu cầu báo giá từ bản thiết kế** — "đặt hàng" từ một bản thiết kế chính là **yêu cầu báo giá** gửi Sale. Từ một bản `Approved` (mục mẫu thiết kế của tôi, hoặc SKU riêng trên trang sản phẩm), khách bấm **"Yêu cầu báo giá"**, nhập:
+1. **Yêu cầu báo giá từ bản thiết kế** — "đặt hàng" từ một bản thiết kế chính là **yêu cầu báo giá** gửi Sale. Từ một bản `Approved` (mục mẫu thiết kế của tôi), khách bấm **"Yêu cầu báo giá"**, nhập:
    - **số thùng mong muốn** (số nguyên ≥ 1) — chỉ là **gợi ý** cho Sale;
    - **ngày giao mong muốn** (không bắt buộc, không ở quá khứ).
 
    Hệ thống mở hội thoại với Sale gắn ngữ cảnh bản thiết kế / SKU riêng, kèm **thẻ yêu cầu báo giá** ([16](../16-sales-chat/README.md)). Sale lập báo giá ([14](../14-cart-and-order/README.md)) với giá gợi ý từ bảng giá riêng của khách, không có thì từ giá chuẩn của quy cách (§4.2); ngày giao mong muốn thành **ngày giao khách yêu cầu** của báo giá.
 2. **Gửi duyệt kèm yêu cầu báo giá** — khi gửi duyệt qua dự án (§4.5 mục 7), khách bật kèm yêu cầu báo giá cho các bản trong lô; yêu cầu thành **yêu cầu báo giá cả dự án** (bước 5). Không còn "Gửi duyệt và yêu cầu báo giá" từng bản *(✅ Chốt lại 2026-12-01: chỉ gửi duyệt theo dự án, từ 1 bản — [12](../12-product-design/README.md) BR-19)*.
 3. **Đặt lại** — từ một đơn cũ, khách bấm **"Đặt lại"**: hệ thống mở hội thoại gắn ngữ cảnh đơn đó. Sale lập báo giá mới, giá gợi ý theo giá nội bộ hiện hành ([14](../14-cart-and-order/README.md)).
-4. **Hỏi hàng / tư vấn** — từ sản phẩm, quy cách, SKU riêng hoặc mẫu thiết kế, khách bấm **"Chat với Sale"**: hệ thống mở hội thoại gắn ngữ cảnh đó ([16](../16-sales-chat/README.md)). Chat không dùng để gửi mẫu cho Sale thiết kế hộ — khách tự thiết kế (§4.4, §4.5).
+4. **Hỏi hàng / tư vấn** — từ quy cách, SKU riêng hoặc mẫu thiết kế, khách bấm **"Chat với Sale"**: hệ thống mở hội thoại gắn ngữ cảnh đó ([16](../16-sales-chat/README.md)). Chat không dùng để gửi mẫu cho Sale thiết kế hộ — khách tự thiết kế (§4.4, §4.5).
 5. **Yêu cầu báo giá cả dự án** — trong một dự án `Active`, khách chọn **một hoặc nhiều bản** (`Pending Review`, bị trả lại hoặc `Approved`), bấm **"Yêu cầu báo giá cả dự án"**, nhập **số thùng mong muốn từng bản** (gợi ý) và **một ngày giao mong muốn chung** (không bắt buộc, không ở quá khứ); hoặc bật kèm yêu cầu báo giá khi **gửi duyệt theo dự án** (§4.5). Hệ thống mở **một hội thoại** gắn ngữ cảnh dự án, kèm **thẻ yêu cầu báo giá nhiều dòng**, mỗi dòng hiện trạng thái bản ([16](../16-sales-chat/README.md)). Sale lập **một báo giá nhiều dòng** khi **mọi dòng đã `Approved`** và được báo lúc yêu cầu đủ điều kiện báo giá ([14](../14-cart-and-order/README.md)). Trước khi có báo giá, khách bỏ được dòng; Sale đóng được yêu cầu treo kèm lý do ([12](../12-product-design/README.md) BR-25).
 
 ---
 
 ## 5. Trạng thái / Vòng đời (Lifecycle)
 
-Catalog không có chứng từ. Một sản phẩm hiện trên catalog khi **`Published`** ở [01](../../warehouse/01-product-creation/README.md); mỗi SKU riêng mang một chỉ báo còn hàng. Mẫu in chờ duyệt chỉ hiện khi Đơn sản xuất ở `Sample Pending`; vòng đời Đơn sản xuất và các vòng mẫu in thuộc [17](../17-order-management/README.md). Vòng đời **bản thiết kế** (`Draft` → `Pending Review` → `Approved`; `Archived` khi khách xoá bản nháp) thuộc [12](../12-product-design/README.md); vòng đời **dự án thiết kế** (`Active` → `Archived`) cũng thuộc [12](../12-product-design/README.md) §5.4; mục mẫu thiết kế của tôi chỉ hiển thị và gọi thao tác của 12 (§4.5).
+Catalog không có chứng từ. *(✅ Chốt lại 2026-12-02)* Một **quy cách** hiện trên catalog khi sản phẩm **`Published`** ở [01](../../warehouse/01-product-creation/README.md), quy cách **`Active`** và **đã đánh dấu lên sàn** (BR-19); mỗi SKU riêng mang một chỉ báo còn hàng. Mẫu in chờ duyệt chỉ hiện khi Đơn sản xuất ở `Sample Pending`; vòng đời Đơn sản xuất và các vòng mẫu in thuộc [17](../17-order-management/README.md). Vòng đời **bản thiết kế** (`Draft` → `Pending Review` → `Approved`; `Archived` khi khách xoá bản nháp) thuộc [12](../12-product-design/README.md); vòng đời **dự án thiết kế** (`Active` → `Archived`) cũng thuộc [12](../12-product-design/README.md) §5.4; mục mẫu thiết kế của tôi chỉ hiển thị và gọi thao tác của 12 (§4.5).
 
 | Trạng thái hiển thị | Ý nghĩa | Chuyển tiếp cho phép | Ai thực hiện |
 |---------------------|---------|----------------------|--------------|
-| `Listed` | Sản phẩm `Published`: hiện trong danh sách, tìm kiếm, trang chi tiết | → `Unlisted` (ẩn, tạm ngưng, ngừng kinh doanh) | Quản lý kinh doanh / System Admin |
-| `Unlisted` | Sản phẩm `Approved` (chưa / thôi xuất bản), `Inactive` hoặc `Discontinued`: không hiện, link trực tiếp không xem được nữa | → `Listed` (xuất bản; với `Inactive` phải tiếp tục trước) | Quản lý kinh doanh / System Admin |
+| `Listed` (theo **quy cách**) | Sản phẩm `Published` ∧ quy cách `Active` ∧ quy cách đã đánh dấu lên sàn: hiện trong danh sách, tìm kiếm, trang chi tiết quy cách | → `Unlisted` (gỡ quy cách, ẩn / tạm ngưng / ngừng kinh doanh sản phẩm, khoá / ngừng dùng quy cách) | Quản lý kinh doanh / System Admin |
+| `Unlisted` | Thiếu một trong ba điều kiện trên: không hiện; link trực tiếp → trang "Sản phẩm không còn khả dụng" | → `Listed` (đánh dấu quy cách và / hoặc xuất bản sản phẩm; với `Inactive` phải tiếp tục trước) | Quản lý kinh doanh / System Admin |
 
 | Chỉ báo còn hàng (theo SKU riêng) | Điều kiện |
 |-----------------------------------|-----------|
@@ -216,8 +227,8 @@ Catalog không có chứng từ. Một sản phẩm hiện trên catalog khi **`
 ```mermaid
 stateDiagram-v2
     [*] --> Unlisted
-    Unlisted --> Listed: Xuất bản (đủ điều kiện ở 01)
-    Listed --> Unlisted: Ẩn / tạm ngưng / ngừng kinh doanh
+    Unlisted --> Listed: Sản phẩm Published + quy cách Active + đã đánh dấu
+    Listed --> Unlisted: Gỡ quy cách / ẩn, tạm ngưng, ngừng sản phẩm / khoá, ngừng quy cách
 ```
 
 ---
@@ -226,24 +237,30 @@ stateDiagram-v2
 
 ### Business rules
 
-- **BR-01:** Chỉ sản phẩm `Published` hiển thị; chỉ quy cách và SKU riêng `Active` được liệt kê. Catalog chỉ dành cho người đã đăng nhập.
-- **BR-02:** **SKU thành phẩm riêng chỉ hiển thị với khách sở hữu** — trong danh sách, tìm kiếm, gợi ý, trang chi tiết và mẫu thiết kế của tôi. Với khách khác, SKU đó coi như không tồn tại.
+- **BR-01:** Chỉ **quy cách** `Active` **đã đánh dấu lên sàn** của sản phẩm `Published` hiển thị (BR-19); mỗi quy cách là một mục catalog, sản phẩm không có trang riêng *(✅ Chốt lại 2026-12-02 — thay "chỉ sản phẩm `Published` hiển thị")*. Catalog chỉ dành cho người đã đăng nhập.
+- **BR-02:** **SKU thành phẩm riêng chỉ hiển thị với khách sở hữu, và chỉ trong mẫu thiết kế của tôi** *(✅ Chốt lại 2026-12-02 — bỏ khỏi danh sách, tìm kiếm, gợi ý, trang chi tiết)*. Với khách khác, SKU đó coi như không tồn tại.
 - **BR-03:** **Tình trạng còn hàng và mẫu in chờ duyệt chỉ trả cho khách có hồ sơ `Active`**. Khách `Blocked` / `Inactive` không đăng nhập được ([18](../18-customer-information/README.md)); khách `Pending Activation` đăng nhập được nhưng không thấy tồn.
 - **BR-04:** **Sàn không hiển thị giá** — không có giá, bậc giá hay MOQ ở bất cứ màn hình catalog nào (danh sách, tìm kiếm, gợi ý, trang chi tiết, mẫu thiết kế của tôi), kể cả với SKU riêng. Khách chỉ thấy giá trên **báo giá / đơn / hợp đồng** do Sale lập (trang chứng từ trên cổng hoặc thẻ trong chat — [14](../14-cart-and-order/README.md)). Giá nội bộ gồm **bảng giá riêng** (mỗi (khách, SKU riêng) một bảng, chỉ cho khách sở hữu) và **giá chuẩn của quy cách** (mỗi quy cách tối đa một bảng; SKU riêng không có giá chuẩn). **Giá tham chiếu** của một SKU riêng lấy theo thứ tự: bảng giá riêng của khách → giá chuẩn của quy cách mà SKU được thiết kế trên đó → không có (§4.2). Không có giá nhóm *(✅ Chốt lại 2026-11-26 — thay "bảng giá riêng là nguồn giá gợi ý duy nhất; không có giá gốc; quy cách không có giá")*.
 - **BR-05:** Bảng giá riêng và giá chuẩn đều có **1–20 bậc** theo **số thùng** (số thùng tối thiểu ≥ 1, không trùng); bậc đầu là **MOQ gợi ý** (số thùng). Dòng báo giá chưa nhập bậc giá được **điền sẵn** từ bảng giá riêng, không có thì từ giá chuẩn của quy cách (khi tổng số thùng của SKU trên báo giá ≥ bậc đầu của giá chuẩn); không có cả hai thì Sale tự nhập *(✅ Chốt lại 2026-11-26)*. Đơn giá theo bậc chọn bằng **tổng số thùng của SKU trong báo giá**; MOQ ràng buộc là MOQ trên báo giá ([14](../14-cart-and-order/README.md) BR-07).
 - **BR-06:** Mọi giá là **VND nguyên dương**, **theo cái**; thành tiền dòng = số thùng × số cái / thùng × đơn giá / cái ([14](../14-cart-and-order/README.md) BR-08). Không có thời hạn hiệu lực, không có duyệt giá nội bộ (cả bảng giá riêng lẫn giá chuẩn). Giá nội bộ chỉ là **giá gợi ý** và **giá tham chiếu**; giá được chốt trên báo giá / đơn ([14](../14-cart-and-order/README.md)); báo giá giảm quá ngưỡng so với giá tham chiếu, hoặc không có giá tham chiếu, cần Quản lý kinh doanh **duyệt giá báo giá** ([14](../14-cart-and-order/README.md) BR-10, BR-24).
 - **BR-07:** Tình trạng còn hàng tính từ **ATP toàn hệ thống** của SKU riêng (định nghĩa ở [Glossary](../../glossary/README.md), [20 BR-01](../../warehouse/20-inventory-control/README.md)); **không bao giờ hiện số ATP**. ✅ Đã chốt 2026-11-05 ([open-questions C3](../../open-questions/README.md)): chỉ báo **giữ tính theo mọi kho**, không theo kho phục vụ khu vực giao; giữ hàng cho đơn chỉ dùng tồn **tại kho xuất** ([17](../17-order-management/README.md) BR-22, [20 BR-01](../../warehouse/20-inventory-control/README.md)), và khi Sale chọn kho xuất hệ thống **ưu tiên gợi ý kho đang có đủ hàng** — chỉ báo trên sàn không cam kết hàng ở kho xuất (§4.4).
 - **BR-08:** **Khách không đặt hàng trên catalog.** Mọi lối "đặt hàng", "yêu cầu báo giá" (kể cả từ bản thiết kế), "đặt lại" đều mở hội thoại với Sale gắn ngữ cảnh ([16](../16-sales-chat/README.md)); đơn do Sale tạo từ báo giá đã chấp nhận ([14](../14-cart-and-order/README.md)). Tự thiết kế trên app không phải đặt hàng.
-- **BR-09:** Slug khoá sau lần xuất bản đầu; nội dung catalog của sản phẩm `Discontinued` không sửa được.
-- **BR-10:** Chỉ Quản lý kinh doanh / System Admin khai báo giá nội bộ (bảng giá riêng và giá chuẩn của quy cách) và xuất bản; Sale chỉ xem giá nội bộ. Khách không bao giờ xem được giá nội bộ.
+- **BR-09:** Slug **của quy cách** khoá sau **lần đầu quy cách lên sàn** *(✅ Chốt lại 2026-12-02 — sản phẩm không còn slug)*; nội dung catalog của quy cách thuộc sản phẩm `Discontinued` hoặc quy cách `Obsolete` không sửa được.
+- **BR-10:** Chỉ Quản lý kinh doanh / System Admin khai báo giá nội bộ (bảng giá riêng và giá chuẩn của quy cách), xuất bản sản phẩm và đánh dấu / gỡ quy cách (BR-19); Sale chỉ xem giá nội bộ. Khách không bao giờ xem được giá nội bộ.
 - **BR-11:** **Quy cách chỉ để xem và thiết kế**: không có giá bán (giá chuẩn của quy cách chỉ là giá tham chiếu nội bộ — BR-17), không có chỉ báo còn hàng, không được báo giá / đặt trực tiếp. Muốn mua, khách tự thiết kế trên quy cách (nút "Thiết kế"), gửi duyệt rồi yêu cầu báo giá; chỉ SKU riêng sinh từ bản thiết kế đã duyệt (`Approved`) mới được báo giá ([12](../12-product-design/README.md), [14](../14-cart-and-order/README.md)).
 - **BR-12:** **Khách đặt theo số thùng, không đặt lẻ.** Mỗi SKU riêng hiển thị **số cái chuẩn / thùng** ([01](../../warehouse/01-product-creation/README.md)); mọi số lượng khách thấy trên catalog (tình trạng còn hàng) và trên báo giá (MOQ, bậc giá) tính theo thùng.
 - **BR-13:** **Duyệt mẫu in trên sàn** chỉ dành cho **khách sở hữu** SKU của Đơn sản xuất, chỉ khi Đơn sản xuất ở `Sample Pending` và vòng mẫu đang chờ khách. Khách chỉ chọn **Duyệt** hoặc **Yêu cầu in lại** (bắt buộc ghi chú); mỗi vòng nhận đúng một kết quả, kết quả đã ghi (trên sàn hoặc qua thẻ chat) thì không đổi được. Quy tắc vòng mẫu, lý do in lại, số lần in mẫu miễn phí thuộc [17](../17-order-management/README.md). ✅ Đã chốt 2026-11-05: mỗi vòng mẫu chỉ nhận một kết quả, đã ghi thì không đổi — xem [open-questions](../../open-questions/README.md).
-- **BR-14:** **Nút "Thiết kế"** chỉ hiện trên quy cách `Active` của sản phẩm `Published` **đã có khuôn in** (cấu hình in của quy cách — model 3D bắt buộc, khuôn 2D và vùng in hệ thống dựng — [01](../../warehouse/01-product-creation/README.md)). Quy cách chưa có khuôn in chỉ để xem; khách không bắt đầu thiết kế được trên quy cách đó ([12](../12-product-design/README.md)).
+- **BR-14:** **Nút "Thiết kế"** chỉ hiện trên quy cách **đang trên sàn** (BR-01) **đã có khuôn in** (cấu hình in của quy cách — model 3D bắt buộc, khuôn 2D và vùng in hệ thống dựng — [01](../../warehouse/01-product-creation/README.md)). Quy cách chưa có khuôn in **vẫn lên sàn được** (khuôn in không phải điều kiện đánh dấu — BR-19) nhưng chỉ để xem và **chat với Sale**; khách không bắt đầu thiết kế được trên quy cách đó ([12](../12-product-design/README.md)).
 - **BR-15:** **Mẫu thiết kế của tôi chỉ hiện bản thiết kế của chính khách** (khách khác coi như không tồn tại, như BR-02). Thao tác theo trạng thái của [12](../12-product-design/README.md): chỉ bản `Draft` được sửa, xoá, gửi duyệt; bản `Pending Review` và `Approved` chỉ xem; muốn đổi bản `Approved` thì **tạo bản sửa** (bản mới `Draft`; duyệt xong sinh SKU riêng mới, SKU cũ giữ nguyên). Không có thao tác duyệt bản thiết kế trên cổng khách hàng — Điều phối sản xuất duyệt ở back-office (*✅ Chốt lại 2026-11-20*). **Dự án thiết kế** cũng chỉ hiện với chủ sở hữu; thao tác dự án (thêm / gỡ bản, thư viện, gửi duyệt theo dự án, đóng dự án) theo [12](../12-product-design/README.md) BR-17–BR-22.
 - **BR-16:** **Yêu cầu báo giá từ bản thiết kế** chỉ từ bản **`Approved`** (SKU riêng đã sinh); gửi kèm khi gửi duyệt thì đi theo yêu cầu báo giá cả dự án bên dưới *(✅ Chốt lại 2026-12-01: chỉ gửi duyệt theo dự án, từ 1 bản — [12](../12-product-design/README.md) BR-19)*. Sale chỉ **lập báo giá** khi bản đã `Approved`. **Số thùng** khách nêu là **gợi ý**, không ràng buộc báo giá; **ngày giao mong muốn** thành ngày giao khách yêu cầu của báo giá ([14](../14-cart-and-order/README.md)). Yêu cầu báo giá không giữ hàng, không có giá. **Yêu cầu báo giá cả dự án** gồm các bản của một dự án `Active` (`Pending Review`, bị trả lại hoặc `Approved`), một ngày giao mong muốn chung, gửi riêng hoặc kèm khi gửi duyệt theo dự án; Sale chỉ lập báo giá khi mọi dòng đã `Approved` ([12](../12-product-design/README.md) BR-21, BR-25) *(✅ Chốt lại 2026-11-25: trước đây chỉ gồm bản `Approved`)*.
 - **BR-17:** **Giá chuẩn của quy cách** *(✅ Đã chốt 2026-11-26)*. Mỗi quy cách có **tối đa một bảng giá chuẩn**, 1–20 bậc (số thùng tối thiểu ≥ 1, không trùng; đơn giá / cái VND nguyên dương), là giá ly đã in cho **mẫu in thông thường**; không có giá nhóm, không có khoảng giá tối thiểu / tối đa. **SKU riêng không có giá chuẩn**: giá chuẩn của quy cách là giá tham chiếu cho mọi SKU riêng được thiết kế trên quy cách đó khi khách chưa có bảng giá riêng cho SKU (BR-04). Quản lý kinh doanh / System Admin khai báo, sửa, xoá; Sale xem; mọi thay đổi ghi nhật ký kiểm toán; **không bao giờ hiện trên sàn**. Sale được nâng giá trên giá chuẩn (thiết kế in nhiều màu) mà không cần duyệt; giảm quá ngưỡng thì báo giá cần duyệt ([14](../14-cart-and-order/README.md) BR-10).
-- **BR-18:** **Nội dung catalog do Quản lý kinh doanh** *(✅ Đã chốt 2026-11-29)*. Chỉ Quản lý kinh doanh và System Admin sửa **slug, tiêu đề SEO, mô tả SEO** — bằng một quyền ghi riêng, tách khỏi quyền tạo / sửa sản phẩm, để Sale tạo và sửa sản phẩm nháp ([01](../../warehouse/01-product-creation/README.md)) mà không sửa được nội dung sàn. Xuất bản / ẩn giữ như cũ (BR-10).
+- **BR-18:** **Nội dung catalog do Quản lý kinh doanh** *(✅ Đã chốt 2026-11-29; ✅ Chốt lại 2026-12-02: nội dung thuộc **quy cách**)*. Chỉ Quản lý kinh doanh và System Admin sửa **slug, tiêu đề SEO, mô tả SEO của quy cách** — bằng một quyền ghi riêng, tách khỏi quyền tạo / sửa sản phẩm, để Sale tạo và sửa sản phẩm nháp ([01](../../warehouse/01-product-creation/README.md)) mà không sửa được nội dung sàn. Xuất bản / ẩn giữ như cũ (BR-10).
+- **BR-19:** **Xuất bản hai tầng** *(✅ Đã chốt 2026-12-02)*. Sản phẩm **xuất bản / ẩn**; từng quy cách **đánh dấu lên sàn / gỡ**. Một quy cách hiện trên sàn khi **sản phẩm `Published` ∧ quy cách `Active` ∧ quy cách đã đánh dấu**.
+  - **Đánh dấu quy cách**: sản phẩm `Approved` / `Published` (không cần `Published` — tránh vòng lặp với điều kiện xuất bản sản phẩm), quy cách `Active`, có slug và tiêu đề, có ≥ 1 ảnh đã đăng của chính quy cách. **Không** bắt buộc khuôn in.
+  - **Xuất bản sản phẩm**: đủ điều kiện ở [01 §4.5](../../warehouse/01-product-creation/README.md) và có **≥ 1 quy cách đã đánh dấu**.
+  - Ẩn / tạm ngưng sản phẩm: mọi quy cách rời sàn, **dấu của từng quy cách giữ nguyên** — xuất bản lại thì hiện lại đúng các quy cách cũ. Quy cách bị khoá: rời sàn, giữ dấu; ngừng dùng: rời sàn, mất dấu.
+  - Gỡ quy cách cuối cùng: sản phẩm vẫn `Published` nhưng không hiện gì trên sàn; back-office cảnh báo.
+  - Gỡ quy cách khỏi sàn **không** chặn bản thiết kế đã có (mở, sửa, bản sửa, gửi duyệt), SKU riêng đã sinh, báo giá hay đơn; chỉ chặn **bắt đầu thiết kế mới / nhân bản sang** quy cách đó ([12](../12-product-design/README.md) BR-02). Chặn dùng trong nghiệp vụ là việc của **khoá / ngừng dùng** quy cách ([01](../../warehouse/01-product-creation/README.md)).
 
 ### Edge case
 
@@ -252,15 +269,15 @@ stateDiagram-v2
 | Hết hàng ngay khi khách đang xem | Chỉ báo cập nhật sau tối đa 10 giây; Sale kiểm lại tồn khi lập đơn ([14](../14-cart-and-order/README.md)) |
 | Sàn báo `In stock` nhưng hàng nằm rải ở nhiều kho, không kho nào đủ cho đơn | Chỉ báo tính theo mọi kho (BR-07). Khi đơn `Confirmed`, Sale chọn kho xuất theo gợi ý (ưu tiên kho đủ hàng, rồi kho còn chỗ); phần thiếu tại kho xuất đi Đơn sản xuất ([17](../17-order-management/README.md) §4.2) |
 | Khách muốn mua SKU riêng `Out of stock` | Khách vẫn mở chat với Sale; Sale báo thời gian có hàng, đơn thiếu hàng được bổ sung qua Đơn sản xuất ([17](../17-order-management/README.md)) |
-| Khách muốn đặt thẳng một quy cách (chưa có thiết kế) | Quy cách không báo giá được (BR-11); khách bấm "Thiết kế" trên quy cách → tự thiết kế, gửi duyệt ([12](../12-product-design/README.md)) → yêu cầu báo giá khi bản `Approved` (hoặc "Gửi duyệt và yêu cầu báo giá") |
-| Quy cách khách muốn chưa có khuôn in | Không có nút "Thiết kế" (BR-14); khách chat với Sale; Quản lý kinh doanh khai báo cấu hình in cho quy cách ở [01](../../warehouse/01-product-creation/README.md) |
-| Khách chưa có SKU riêng nào | Catalog chỉ hiện sản phẩm và quy cách; mục mẫu thiết kế của tôi trống hoặc chỉ có bản chưa duyệt (`Draft` / `Pending Review`); khách vẫn chat với Sale được |
+| Khách muốn đặt thẳng một quy cách (chưa có thiết kế) | Quy cách không báo giá được (BR-11); khách bấm "Thiết kế" trên quy cách → tự thiết kế, gửi duyệt ([12](../12-product-design/README.md)) → yêu cầu báo giá khi bản `Approved` (hoặc gửi duyệt theo dự án kèm yêu cầu báo giá) |
+| Quy cách khách muốn chưa có khuôn in | Quy cách vẫn hiện trên sàn nếu đã đánh dấu, nhưng không có nút "Thiết kế" (BR-14); khách chat với Sale (ngữ cảnh quy cách); Quản lý kinh doanh khai báo cấu hình in cho quy cách ở [01](../../warehouse/01-product-creation/README.md) |
+| Khách chưa có SKU riêng nào | Catalog chỉ hiện các quy cách; mục mẫu thiết kế của tôi trống hoặc chỉ có bản chưa duyệt (`Draft` / `Pending Review`); khách vẫn chat với Sale được |
 | Khách muốn yêu cầu báo giá cho bản đang `Pending Review` (lúc gửi duyệt chưa chọn yêu cầu báo giá) | Chưa có nút "Yêu cầu báo giá" (BR-16); khách chờ bản được duyệt, hoặc chat với Sale hỏi trước |
 | Khách gửi duyệt kèm yêu cầu báo giá, một bản bị Điều phối sản xuất trả lại | Bản về `Draft` kèm lý do; yêu cầu báo giá cả dự án vẫn mở, Sale chưa lập báo giá được (BR-16, [12](../12-product-design/README.md) BR-25.3); thẻ yêu cầu báo giá trong hội thoại hiện trạng thái bản thiết kế ([16](../16-sales-chat/README.md)); khách sửa và gửi duyệt lại |
 | Khách gửi duyệt nhiều bản trong dự án, một bản không qua tự kiểm | Không bản nào được gửi; hệ thống báo lỗi theo từng bản ([12](../12-product-design/README.md) BR-19); khách sửa hoặc bỏ chọn bản lỗi rồi gửi lại |
 | Khách muốn yêu cầu báo giá cả dự án nhưng có bản chưa duyệt | Được: yêu cầu chứa được bản chờ duyệt hoặc bị trả lại; Sale lập báo giá khi mọi dòng đã `Approved` và được báo lúc đó (BR-16, [12](../12-product-design/README.md) BR-25.2). Muốn báo giá ngay phần đã duyệt thì khách chỉ chọn bản `Approved` hoặc bỏ dòng chưa duyệt |
 | Khách bấm "Gửi duyệt" nhưng ảnh không đủ độ phân giải / nằm ngoài vùng in | Hệ thống tự kiểm báo lỗi cụ thể, bản vẫn `Draft` ([12](../12-product-design/README.md)); không mở yêu cầu báo giá |
-| Sản phẩm bị ẩn khi khách có link trực tiếp | Trang sản phẩm không xem được nữa; SKU riêng của khách vẫn xem được trong mẫu thiết kế của tôi |
+| Quy cách bị gỡ / sản phẩm bị ẩn khi khách có link trực tiếp | Trang "Sản phẩm không còn khả dụng" kèm gợi ý quy cách cùng nhóm còn trên sàn (không còn thì không gợi ý); bản thiết kế và SKU riêng của khách vẫn xem được trong mẫu thiết kế của tôi |
 | Quản lý kinh doanh đổi giá nội bộ (bảng giá riêng hoặc giá chuẩn) sau khi Sale đã gửi báo giá hoặc gửi duyệt giá | Báo giá đã gửi giữ giá của nó; lượt gửi duyệt giữ giá tham chiếu đã lưu lúc gửi ([14](../14-cart-and-order/README.md) BR-24); giá nội bộ mới chỉ dùng cho báo giá lập / gửi sau |
 | Khách hỏi giá trên sàn | Sàn không hiện giá (BR-04); khách bấm "Yêu cầu báo giá" → chat với Sale, nhận báo giá |
 | Khách có nhiều SKU riêng, một số hết hàng | Mỗi SKU riêng có chỉ báo riêng |
@@ -271,10 +288,10 @@ stateDiagram-v2
 | Khách xem mẫu in và muốn đổi logo / màu (không phải lỗi in) | Không chọn được "sửa file" ở bước duyệt mẫu; khách tự **tạo bản sửa** từ bản `Approved` trong mẫu thiết kế của tôi, gửi duyệt ([12](../12-product-design/README.md)) → SKU riêng mới; Sale đổi SKU dòng đơn theo [17](../17-order-management/README.md) |
 | Mẫu in chờ duyệt nhưng khách không phản hồi | Đơn sản xuất ở lại `Sample Pending`; Sale nhắc khách qua [chat](../16-sales-chat/README.md) |
 | Khách cần một số cái không chia hết cho số cái / thùng | Không bán lẻ (BR-12); khách trao đổi với Sale qua chat để chọn số thùng nguyên |
-| Khách gõ đúng mã SKU riêng của khách khác | Không tìm thấy (BR-02) |
-| Khách mới chưa kích hoạt (`Pending Activation`) | Xem được catalog nhưng không thấy tình trạng còn hàng; vẫn mở chat với Sale được |
+| Khách gõ mã SKU riêng (của mình hay của khách khác) trên ô tìm kiếm | Không tìm thấy — SKU riêng không tìm trên sàn (BR-02); xem trong mẫu thiết kế của tôi |
+| Khách mới chưa kích hoạt (`Pending Activation`) | Xem được catalog nhưng không thấy tình trạng còn hàng của SKU riêng; vẫn mở chat với Sale được |
 | Kết quả tìm kiếm rỗng | Gõ sai nhẹ vẫn tìm theo tên; nếu vẫn rỗng, bỏ bớt từ khoá hoặc danh mục |
-| Bản hiển thị chưa kịp cập nhật sau khi ẩn | Tìm kiếm kiểm lại trạng thái thật; bản lỗi được thử lại mỗi 30 giây |
+| Bản hiển thị chưa kịp cập nhật sau khi ẩn / gỡ | Tìm kiếm kiểm lại trạng thái thật của sản phẩm và quy cách; bản lỗi được thử lại mỗi 30 giây |
 | Danh mục bị ngưng | Cả nhánh con biến khỏi cây; lọc theo danh mục đó báo không tìm thấy |
 
 ---
@@ -283,10 +300,10 @@ stateDiagram-v2
 
 | Module | Quan hệ |
 |--------|---------|
-| [01 · Product Creation](../../warehouse/01-product-creation/README.md) | Nguồn sản phẩm `CUSTOMIZABLE`, quy cách, ảnh đã đăng, cây danh mục; điều kiện xuất bản; trạng thái `Published`; **cấu hình in** của quy cách (đã có khuôn in hay chưa — quyết định nút "Thiết kế"); SKU riêng của khách thuộc sản phẩm `CUSTOMIZABLE` và quy cách thùng (số cái chuẩn / thùng); quy cách mà SKU riêng được thiết kế trên đó — nơi gắn **giá chuẩn** (§4.2) |
+| [01 · Product Creation](../../warehouse/01-product-creation/README.md) | Nguồn sản phẩm `CUSTOMIZABLE`, quy cách, ảnh đã đăng, cây danh mục; điều kiện xuất bản sản phẩm; trạng thái `Published`; trạng thái quy cách (`Active` / khoá / ngừng dùng) và **dấu lên sàn** của quy cách (BR-19); **cấu hình in** của quy cách (đã có khuôn in hay chưa — quyết định nút "Thiết kế"); SKU riêng của khách thuộc sản phẩm `CUSTOMIZABLE` và quy cách thùng (số cái chuẩn / thùng); quy cách mà SKU riêng được thiết kế trên đó — nơi gắn **giá chuẩn** (§4.2) |
 | [20 · Inventory Control](../../warehouse/20-inventory-control/README.md) | ATP toàn hệ thống (mọi kho) của SKU riêng (theo số thùng) để tính chỉ báo còn hàng; giữ hàng cho đơn chỉ dùng tồn tại kho xuất |
 | [12 · Quản lý mẫu & thiết kế](../12-product-design/README.md) | Nút "Thiết kế" mở trình thiết kế trên quy cách đã có khuôn in; mục mẫu thiết kế của tôi gọi các thao tác của bản thiết kế (sửa, xoá bản nháp, gửi duyệt, tạo bản sửa) và của **dự án thiết kế** (thư viện tài nguyên, gửi duyệt theo dự án, đóng dự án); SKU riêng sinh khi bản được duyệt (`Approved`); khách cần sửa thiết kế sau khi xem mẫu in → bản sửa |
 | [14 · Báo giá, Đơn hàng & Hợp đồng](../14-cart-and-order/README.md) | Bảng giá riêng của khách, không có thì giá chuẩn của quy cách, làm giá gợi ý và **giá tham chiếu** của báo giá — giảm quá ngưỡng hoặc không có giá tham chiếu thì **duyệt giá báo giá** (BR-10, BR-24 của 14); giá chỉ hiện với khách trên báo giá / đơn / hợp đồng; yêu cầu báo giá từ bản thiết kế hoặc cả dự án (số thùng gợi ý, ngày giao mong muốn → ngày giao khách yêu cầu) và đặt lại đi qua Sale |
-| [16 · Sales Chat](../16-sales-chat/README.md) | Khách mở chat gắn ngữ cảnh sản phẩm / quy cách / SKU riêng / mẫu thiết kế / đơn cũ; **thẻ yêu cầu báo giá** từ bản thiết kế (nhiều dòng khi yêu cầu cả dự án); Sale gửi link sản phẩm / SKU riêng; thẻ duyệt mẫu in (cùng thao tác với mục mẫu thiết kế của tôi) |
+| [16 · Sales Chat](../16-sales-chat/README.md) | Khách mở chat gắn ngữ cảnh quy cách / SKU riêng / mẫu thiết kế / đơn cũ; **thẻ yêu cầu báo giá** từ bản thiết kế (nhiều dòng khi yêu cầu cả dự án); Sale gửi link quy cách / SKU riêng; thẻ duyệt mẫu in (cùng thao tác với mục mẫu thiết kế của tôi) |
 | [17 · Order Management](../17-order-management/README.md) | Đơn cũ để khách mở chat đặt lại; **trang đơn của khách** (trạng thái, theo dõi giao hàng theo từng xe: tên hãng, mã vận đơn, biển số, các mốc hành trình) và thông báo "đã bàn giao vận chuyển" thuộc 17 (§5.2), không thuộc catalog; hàng hết được bổ sung qua Đơn sản xuất; **mẫu in chờ duyệt** của Đơn sản xuất `Sample Pending` và kết quả Duyệt / Yêu cầu in lại; hàng dư / hàng trả của SKU riêng làm tồn khả dụng |
 | [18 · Customer Information](../18-customer-information/README.md) | Trạng thái hồ sơ khách quyết định xem tình trạng còn hàng; giá nội bộ gắn hồ sơ khách |
