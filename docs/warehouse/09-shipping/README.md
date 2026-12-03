@@ -167,8 +167,10 @@ Mục đích: từ danh sách kiện cần giao, hệ thống tính **cần lo�
    - toạ độ & hướng đặt từng kiện;
    - % lấp đầy thể tích & tải trọng từng xe;
    - **kiện không xếp được kèm lý do**: quá khổ, quá nặng, hết xe sẵn có, hết chỗ, hết thời gian tìm, hoặc để ra ngoài bằng tay.
-3. **Kiểm tra trên mô hình 3D & chỉnh tay** — Dispatch Staff xem từng xe; có thể **kéo thả kiện** rồi **tính lại riêng xe đó**. Còn kiện không xếp được thì:
-   - thêm xe / đổi loại xe / đổi chế độ rồi tính lại (quay về `Draft` nếu đổi danh sách kiện, loại xe hoặc chế độ); hoặc
+
+   *(✅ 04/12/2026 — XEP-THU)* Kế hoạch **đã có xe** thì "Tính xếp xe", "Tính lại xe", "Đưa lại vào xe" và đổi lô / loại xe / chế độ ("Đổi loại xe / chế độ") chỉ tạo **bản tính thử, chưa lưu**: màn so bản đang lưu với bản thử (số xe, số xe từng loại, kiện đã xếp, kiện chưa xếp, % lấp đầy thể tích; với một xe: số kiện, % thể tích, % tải trọng của xe đó), có biểu ngữ ngắn "Kết quả chưa lưu" và hai nút **"Lưu kết quả này"** (nút chính, nổi bật) / **"Bỏ, giữ bản cũ"**. Tên các nút tính giữ nguyên. Lần tính đầu (kế hoạch chưa có xe nào) lưu ngay. Bố cục chỉnh tay trên 3D vẫn lưu bằng **"Lưu bố cục"** (BR-41).
+3. **Kiểm tra trên mô hình 3D & chỉnh tay** — Dispatch Staff xem từng xe; có thể **kéo thả kiện** rồi **tính lại riêng xe đó** (kế hoạch đã có xe: bản tính thử như bước 2). Còn kiện không xếp được thì:
+   - thêm xe / đổi loại xe / đổi chế độ rồi **tính thử**; lưu bản thử thì đầu vào mới và sơ đồ mới được lưu cùng lúc, kế hoạch vẫn `Planned` (kế hoạch chưa có xe nào thì đổi đầu vào về `Draft` rồi tính như cũ) *(✅ 04/12/2026 — XEP-THU)*; hoặc
    - **xác nhận để lại** các kiện đó. Không được để lại phần của đơn **không cho giao một phần**.
 4. **Đối chiếu với ước tính** — xem số kiện (đưa vào = đã xếp + không xếp), thể tích, khối lượng, số xe so với ước tính của đơn. Hệ thống gắn cờ:
    - chưa có ước tính / ước tính chưa đủ / ước tính có thùng không xếp được;
@@ -430,7 +432,7 @@ stateDiagram-v2
 | Trạng thái | Ý nghĩa | Chuyển tiếp cho phép | Ai thực hiện |
 |------------|---------|----------------------|--------------|
 | `Draft` | Đang chọn kiện, loại xe, chế độ chọn xe | → `Planned`, → `Cancelled` | Dispatch Staff |
-| `Planned` | Đã có phương án xếp; xem 3D, chỉnh tay & tính lại từng xe; xác nhận để lại kiện không xếp được | → `Planned` (chỉnh tay, tính lại), → `Draft` (đổi kiện / loại xe / chế độ), → `Confirmed`, → `Cancelled` | Dispatch Staff / Load Planner |
+| `Planned` | Đã có phương án xếp; xem 3D, chỉnh tay & tính lại từng xe; xác nhận để lại kiện không xếp được | → `Planned` (chỉnh tay, lưu bản tính thử — kể cả đổi kiện / loại xe / chế độ), → `Draft` (đổi kiện / loại xe / chế độ khi kế hoạch chưa có xe), → `Confirmed`, → `Cancelled` | Dispatch Staff / Load Planner |
 | `Confirmed` | Đã chốt; khoá danh sách kiện & sơ đồ; mỗi xe một chuyến bàn giao | → `Dispatched` (mọi xe bàn giao & rời kho, hoặc **bỏ xe** `Planned` còn lại khỏi kế hoạch), → `Planned` (mở lại, có lý do, khi chưa xe nào bàn giao), → `Cancelled` (có lý do, khi chưa xe nào bàn giao) | Dispatch Staff; bỏ xe: Quản lý kho, System Admin |
 | `Dispatched` | Mọi xe đã xác nhận bàn giao & rời kho (xe `Planned` không có xe thay thì đã bị bỏ khỏi kế hoạch) | *(cuối)* | Hệ thống |
 | `Cancelled` | Huỷ; kiện trở lại khu `DISPATCH` chờ kế hoạch khác | *(cuối)* | Dispatch Staff / Quản lý kho / System Admin |
@@ -449,8 +451,8 @@ stateDiagram-v2
 stateDiagram-v2
     [*] --> Draft
     Draft --> Planned: Tính phương án xếp
-    Planned --> Planned: Chỉnh tay + tính lại xe
-    Planned --> Draft: Đổi kiện / loại xe / chế độ
+    Planned --> Planned: Chỉnh tay / lưu bản tính thử
+    Planned --> Draft: Đổi kiện / loại xe / chế độ (chưa có xe)
     Planned --> Confirmed: Chốt kế hoạch
     Confirmed --> Planned: Mở lại (chưa xe nào bàn giao)
     Confirmed --> Dispatched: Mọi xe bàn giao và rời kho / bỏ xe còn lại
@@ -568,6 +570,8 @@ stateDiagram-v2
 - **BR-38:** **Phiếu xuất kho 02-VT.** Mẫu 02-VT theo Thông tư 99/2025/TT-BTC, trình bày như phiếu 01-VT đã có của hệ thống. **Số** `<mã chuyến>/<mã đơn>`; **người nhận hàng** = tài xế; **bộ phận** = hãng + biển số; **lý do xuất kho** "Xuất bán theo đơn hàng …, hợp đồng số …, đợt giao …"; **ngày** = ngày in; mỗi SKU của đơn trên xe một dòng (số thùng, số cái); **đơn giá, thành tiền để trống**. **Kế toán chưa có quyền** xem / in; **không hiện** ở chứng từ giao hàng của đơn cho Sale ([17](../../ecommerce/17-order-management/README.md)). Quyền in / xem theo quyền chuyến bàn giao, không thêm mã quyền mới.
 - **BR-39:** **Excel của biên bản bàn giao.** Biên bản bàn giao của chuyến xuất **PDF và Excel** (kiện nhóm theo đơn; một sheet theo đơn, một sheet chi tiết kiện). **Chỉ biên bản bàn giao có Excel** — 02-VT, biên bản giao nhận và sơ đồ xếp chỉ PDF.
 - **BR-40:** **Gỡ lô khỏi xe** *(XUAT5-GOLO)*. Chuyến `Vehicle Booked` của kế hoạch `Confirmed`, **trước khi bàn giao** (kể cả khi xe khác của kế hoạch đã đi): Dispatch Staff / Quản lý kho gỡ một hoặc vài lô khỏi xe, bắt buộc xác nhận, ghi chú tuỳ chọn. Kết quả: lô **rời xe và kế hoạch** (lý do `REMOVED_FROM_VEHICLE`), kiện về khu `DISPATCH` chờ kế hoạch khác; **chỉ xe đó được tính lại sơ đồ**; chuyến **giữ đặt xe và trạng thái**; **bộ chứng từ phải in lại** (BR-37). **Từ chối khi:** (a) lô có kiện trên xe khác của kế hoạch (409 `LOAD_REMOVAL_SPLITS_SHIPMENT`); (b) đơn **không cho giao một phần** mà phần còn lại của đơn vẫn trong kế hoạch → 409 `ORDER_PARTIAL_SHIPMENT_NOT_ALLOWED` (nêu đơn), nên phải gỡ **mọi lô của đơn đó trong kế hoạch** cùng một lần — nếu một lô của đơn nằm trên xe khác thì bị từ chối, trừ khi Sale cho phép giao một phần (giữ luật của huỷ có kiểm soát cũ); (c) gỡ hết lô của xe — dùng "Huỷ đặt xe" (rồi "Bỏ xe khỏi kế hoạch" nếu cần — BR-14, chỉ áp cho xe `Planned`); (d) sơ đồ tính lại không xếp đủ kiện còn lại. Chỉ làm trên web.
+
+- **BR-41:** **Tính thử rồi mới lưu** *(✅ 04/12/2026 — XEP-THU)*. Với kế hoạch đã có xe, tính lại cả kế hoạch, tính lại một xe, đưa kiện từ khay vào xe và đổi lô / loại xe / chế độ chỉ cho **bản thử**; bố cục đang lưu (kể cả chỉnh tay) không đổi cho tới khi bấm "Lưu kết quả này". "Đổi loại xe / chế độ" đổi loại xe và chế độ của **cả kế hoạch** nên là bản thử của cả kế hoạch. Bản thử chỉ lưu được khi kế hoạch **chưa đổi** từ lúc tính thử và còn hạn (**30 phút**); nếu không, hệ thống từ chối và phải tính thử lại. Chỉ người tính thử lưu được bản đó; quyền như tính xếp xe. Lần tính đầu của kế hoạch chưa có xe lưu ngay. Chỉnh tay 3D lưu bằng "Lưu bố cục" (BR-11). Các nút tính giữ tên cũ; "Lưu kết quả này" là nút chính. Hệ thống không chặn các lời gọi lưu trực tiếp cũ.
 
 ### Edge case
 

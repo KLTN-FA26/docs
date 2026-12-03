@@ -498,8 +498,8 @@ Chi tiết: [09 · Shipping §4.2, §5.3](../warehouse/09-shipping/README.md#42-
 stateDiagram-v2
     [*] --> Draft
     Draft --> Planned: Tính phương án xếp
-    Planned --> Planned: Chỉnh tay + tính lại xe
-    Planned --> Draft: Đổi kiện / loại xe / chế độ
+    Planned --> Planned: Chỉnh tay / lưu bản tính thử
+    Planned --> Draft: Đổi kiện / loại xe / chế độ (chưa có xe)
     Planned --> Confirmed: Chốt kế hoạch
     Confirmed --> Planned: Mở lại (chưa xe nào bàn giao)
     Confirmed --> Dispatched: Mọi xe bàn giao và rời kho / bỏ xe còn lại
