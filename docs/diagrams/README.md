@@ -272,7 +272,7 @@ flowchart TD
     TO_CHECK --> CHECK_START
     PICKED --> CHECK_START["NV kho bắt đầu phiên kiểm thùng tại khu xuất hàng DISPATCH<br/>quét LPN từng thùng: đúng đơn, đúng SKU — thùng Checked; rồi quét mã nhãn vận chuyển → Labeled (đã kiểm)<br/>thùng hư hỏng: loại → Removed, cất lại vào QUARANTINE"]
 
-    CHECK_START --> LABEL["Kích thước, khối lượng theo quy cách thùng của SKU<br/>nhãn phát và in khi bắt đầu phiên, dán lên từng thùng; quét khớp LPN + nhãn → Labeled<br/>nhãn không khoá đơn — huỷ / đổi địa chỉ được tới trước khi xếp xe"]
+    CHECK_START --> LABEL["Kích thước, khối lượng theo quy cách thùng của SKU<br/>nhãn do máy chủ phát khi bắt đầu phiên (web hay mobile), web in, dán lên từng thùng; quét khớp LPN + nhãn → Labeled<br/>nhãn không khoá đơn — huỷ / đổi địa chỉ được tới trước khi xếp xe"]
     LABEL --> COMPLETE{"Hoàn tất kiểm thùng:<br/>đủ thùng?"}
     COMPLETE -->|Đủ| PACKED["Phiên kiểm thùng: Completed<br/>Đơn: Packed — đã kiểm đủ thùng và dán nhãn<br/>Shipment: Ready to Dispatch"]
     COMPLETE -->|"Thiếu, đơn được giao một phần"| PART["Đơn: Partially Fulfilled<br/>Shipment: Ready to Dispatch<br/>phần còn lại lấy bổ sung sau, cùng kho xuất"]
@@ -362,7 +362,7 @@ sequenceDiagram
         WM->>INVSYS: Chuyển cả tác vụ sang khu xuất hàng (DISPATCH) → trừ tồn, thùng và phân bổ Consumed → task Picked
     end
     CHECKER->>CHECKER: Bắt đầu phiên kiểm thùng tại khu xuất hàng, quét LPN từng thùng (đúng đơn, đúng SKU), rồi quét mã nhãn vận chuyển của thùng (đã kiểm)
-    CHECKER->>CHECKER: Nhãn phát và in khi bắt đầu phiên, dán lên từng thùng (kích thước, khối lượng theo quy cách thùng)
+    CHECKER->>CHECKER: Nhãn do máy chủ phát khi bắt đầu phiên (web hay mobile), web in, dán lên từng thùng (kích thước, khối lượng theo quy cách thùng)
     CHECKER-->>OM: Nhãn không khoá đơn — huỷ / đổi địa chỉ được tới trước khi bắt đầu xếp xe
     CHECKER->>OM: Hoàn tất → Packed (hoặc Partially Fulfilled), shipment Ready to Dispatch
     opt Đợt BEFORE_DELIVERY chưa thu
