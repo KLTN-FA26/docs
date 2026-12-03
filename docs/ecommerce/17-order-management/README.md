@@ -500,6 +500,12 @@ Báo cáo khác: bảng sức chứa kho ([06](../../warehouse/06-warehouse-map-
 > 2. **Bỏ qua lấy hàng**: khi phát hành như vậy (do Sale hoặc Quản lý kho), hệ thống mở nhiệm vụ của ca với **từng thùng được lấy ngay tại khu xuất hàng** (đúng vị trí, đúng LPN, trừ tồn như người lấy quét), nhiệm vụ xong lấy hàng và phiên kiểm thùng chờ ở **trạm kiểm thùng** — đơn đi tiếp kiểm thùng → kế hoạch xếp xe → bàn giao như thường. Thùng nào đã cất lên kệ, hoặc giao **kèm đợt sau**, vẫn qua lấy hàng như cũ.
 > 3. **Trạng thái đơn giữ `Partially Fulfilled`**; chi tiết đơn hiện đơn ở bước **"Kiểm thùng"** (lấy hàng và kiểm thùng là hai bước riêng trên thanh tiến trình) kèm ghi chú **"Giao hàng lại"**, nút chuyển nhanh dẫn tới trạm kiểm thùng thay cho nhiệm vụ lấy hàng.
 
+> ✅ **Chốt lại 2026-12-03 (quyết định nhóm — [open-questions D117](../../open-questions/README.md))** — **hàng hoàn do giao lỗi không cất lên kệ**:
+> 1. Hàng về, Quản lý kho lập **phiếu nhập hàng hoàn** ([03](../../warehouse/03-receipt/README.md) §4.2; kho nhận tự điền theo kho đã xuất lô giao): thùng nguyên vào **khu xuất hàng chờ giao lại**; thùng hư Quản lý kho chọn đưa **vào khu cách ly** ngay trên phiếu. Không còn nhiệm vụ cất tuỳ chọn (D115 điểm 2 thay bằng điểm này).
+> 2. **Sale chấm dứt** (hoặc hàng về sau khi phần còn lại đã đóng): thùng còn ở khu xuất hàng **tự chuyển vào khu cách ly** của kho; từ đó Quản lý kho gỡ cách ly để cất lên kệ hoặc ghi giảm ([20](../../warehouse/20-inventory-control/README.md) §4.8).
+> 3. **Sale giao lại**: mọi thùng còn ở khu xuất hàng → đi thẳng kiểm thùng (D116); có thùng đã vào cách ly → Quản lý kho release, phần thiếu lấy từ kệ như thường.
+> 4. Trạng thái đơn không đổi so với D115 / D116: giao thất bại → `On Hold`; Sale giao lại → `Partially Fulfilled` → bàn giao → `Shipped` → `Delivered`; chấm dứt → `Returned` (chưa giao được gì) hoặc theo phần đã giao.
+
 61. **Luật theo lý do thất bại** — **lý do thất bại** của shipment ([09](../../warehouse/09-shipping/README.md) §4.3 bước 3) quyết định luật sau khi hàng hoàn về:
 
     | Lý do | Sau khi hàng hoàn về |

@@ -190,6 +190,8 @@ Các module khác **ghi** tồn: nhận thành phẩm theo Đơn sản xuất v�
 
 ### 4.8. Cách ly hàng lỗi (Quarantine)
 
+> ✅ **Chốt lại 2026-12-03 ([open-questions D117](../../open-questions/README.md))**: hàng hãng hoàn về không do lỗi hãng **không luôn vào cách ly** — thùng nguyên về khu xuất hàng chờ giao lại (D115); vào `QUARANTINE` khi **NV kho đánh dấu thùng hư lúc nhập phiếu**, hoặc **tự chuyển khi Sale chấm dứt** (không giao lại). Từ đó xử lý như bước 3 (gỡ cách ly → cất, hoặc ghi giảm).
+
 1. **Hàng vào `Quarantine`** theo hai đường:
    - **hàng hoàn về** (giao thất bại / khách trả): nhập qua [03](../03-receipt/README.md) phiếu loại Hàng hoàn, **luôn** vào thẳng khu `QUARANTINE` (§4.4);
    - **thùng lỗi phát hiện sau khi nhập kho** (khi cất, lấy, kiểm thùng, kiểm kê): Quản lý kho **cách ly nguyên thùng** — chọn thùng LPN, vị trí đích thuộc khu `QUARANTINE`, lý do. Thùng chuyển sang khu cách ly, trạng thái tồn → `Quarantine`, ghi một dòng sổ `STATUS_CHANGE`.
