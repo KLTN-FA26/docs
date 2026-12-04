@@ -523,7 +523,7 @@ Chi tiết: [12 · Thiết kế của khách](../ecommerce/12-product-design/REA
 ```mermaid
 flowchart TD
     ENTRY(["Khách sỉ xem sản phẩm, quy cách trên sàn — sàn không hiện giá<br/>chat với Sale"]) --> PATH{"Hàng in theo<br/>mẫu mới?"}
-    PATH -->|Có| DESIGN["Khách bấm Thiết kế trên quy cách đã có khuôn in (13)<br/>tải ảnh / logo, đặt lên khuôn 2D, thêm chữ, xem trước 3D<br/>lưu — bản thiết kế Draft trong một dự án thiết kế (12)<br/>dùng logo từ thư viện dự án"]
+    PATH -->|Có| DESIGN["Khách bấm Thiết kế trên quy cách Published đã có khuôn in (13)<br/>sản phẩm và quy cách ngừng xuất bản: không thiết kế mới (01)<br/>tải ảnh / logo, đặt lên khuôn 2D, thêm chữ, xem trước 3D<br/>lưu — bản thiết kế Draft trong một dự án thiết kế (12)<br/>dùng logo từ thư viện dự án"]
     DESIGN --> SUBMIT["Khách chọn bản trong dự án — từ 1 bản<br/>bấm Gửi duyệt, tất cả hoặc không<br/>có thể kèm yêu cầu báo giá dự án<br/>trình thiết kế xuất bộ file mô tả từ bố cục"]
     SUBMIT --> PREFLIGHT{"Hệ thống preflight từng bản<br/>độ phân giải ở kích thước in, phần tử nằm trong vùng in<br/>định dạng, dung lượng, quy cách đã có quy cách thùng"}
     PREFLIGHT -->|"Không đạt: báo lỗi cụ thể, vẫn Draft"| DESIGN

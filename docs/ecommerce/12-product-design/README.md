@@ -75,7 +75,7 @@ Snapshot (qua SKU riêng) được dùng ở các bước sau:
 | Trường | Mô tả | Bắt buộc |
 |--------|-------|----------|
 | Khách hàng & chủ sở hữu | Tài khoản khách hàng đang đăng nhập, **thuộc đúng một khách sỉ** ([18](../18-customer-information/README.md)); hệ thống gán | Có |
-| Sản phẩm & quy cách | Một sản phẩm in theo mẫu (`CUSTOMIZABLE`) và một **quy cách** (dung tích, chất liệu…) `Active`, **đã có khuôn in** ([01 §4.10](../../warehouse/01-product-creation/README.md)) | Có |
+| Sản phẩm & quy cách | Một sản phẩm in theo mẫu (`CUSTOMIZABLE`) và một **quy cách** (dung tích, chất liệu…) `Published` của sản phẩm `Published` *(✅ Chốt lại 2026-12-04 — vòng đời mới)*, **đã có khuôn in** ([01 §4.10](../../warehouse/01-product-creation/README.md)) | Có |
 | **Cấu hình in của quy cách** | Do Quản lý kinh doanh khai báo ở [01 §4.10](../../warehouse/01-product-creation/README.md): **model 3D** (kích thước thật — đo kích thước, xem trước 3D), **khoảng không in**, **ràng buộc file** (độ phân giải tối thiểu ở kích thước in thật, định dạng, dung lượng tối đa); **khuôn 2D** và **vùng in** hệ thống dựng từ kích thước | Có (model 3D bắt buộc) |
 | Tên thiết kế | ≤ 200 ký tự, khách đặt | Có |
 | **Ảnh / logo tải lên** | File khách tải lên, đúng **định dạng** và **dung lượng** theo ràng buộc file của quy cách | Không khi lưu nháp; bản gửi duyệt phải có ít nhất một phần tử (ảnh hoặc chữ) |
@@ -123,7 +123,7 @@ Snapshot (qua SKU riêng) được dùng ở các bước sau:
 
 ### 4.1. Bắt đầu thiết kế
 
-1. Trên **trang chi tiết quy cách** ([13](../13-catalog/README.md) §4.4 — *✅ Chốt lại 2026-12-02: sàn hiển thị theo quy cách*), khách bấm **"Thiết kế"**. Nút chỉ có ở quy cách **đang trên sàn** ([13](../13-catalog/README.md) BR-19) **đã có khuôn in** (cấu hình in: model 3D + kích thước — [01 §4.10](../../warehouse/01-product-creation/README.md)).
+1. Trên **trang chi tiết quy cách** ([13](../13-catalog/README.md) §4.4 — *✅ Chốt lại 2026-12-02: sàn hiển thị theo quy cách*), khách bấm **"Thiết kế"**. Nút chỉ có ở quy cách **đang trên sàn** (quy cách và sản phẩm `Published` — [13](../13-catalog/README.md) BR-19, *(✅ Chốt lại 2026-12-04 — vòng đời mới)*) **đã có khuôn in** (cấu hình in: model 3D + kích thước — [01 §4.10](../../warehouse/01-product-creation/README.md)).
 2. Hệ thống tạo **bản thiết kế** ở `Draft`, chủ sở hữu là tài khoản khách đang đăng nhập (BR-01), gắn sản phẩm, quy cách và **dự án** — dự án khách chọn (một dự án `Active` của chính khách, còn chỗ), không chọn thì **dự án mặc định** "Thiết kế của tôi" của khách, chưa có thì hệ thống tự tạo (BR-23.2); khách đặt tên (đổi được khi còn `Draft`).
 3. Khách cũng tạo bản thiết kế mới từ **mẫu thiết kế của tôi** (chọn dự án, sản phẩm, quy cách), **ngay trong một dự án thiết kế** (§4.9), hoặc tạo **bản sửa** từ bản đã duyệt (§4.7).
 
@@ -148,7 +148,7 @@ Snapshot (qua SKU riêng) được dùng ở các bước sau:
     - mọi ảnh, chữ, logo nằm **trong vùng in**; riêng **nền phủ kín vùng in** được cắt theo vùng in *(✅ Chốt lại 2026-12-01: bỏ lề an toàn, lề tràn)*;
     - mọi file đúng **định dạng**, **dung lượng**;
     - quy cách **Chỉ in đen** ([01 §4.10](../../warehouse/01-product-creation/README.md)): chữ, viền chữ, nét vẽ, nền chỉ dùng màu đen `#000000`, không dùng nền hoa văn — sai là **không đạt**; ảnh có màu khác đen / trắng chỉ **cảnh báo** (không chặn), Điều phối sản xuất quyết khi duyệt *(✅ 2026-12-02)*;
-    - quy cách và sản phẩm **còn dùng được** (quy cách `Active`, sản phẩm `Approved` / `Published`) và quy cách **đã có quy cách thùng** ([01](../../warehouse/01-product-creation/README.md)) — ✅ đã chốt 2026-11-05, xem [open-questions B25](../../open-questions/README.md).
+    - quy cách và sản phẩm **còn dùng được** (quy cách `Published`, sản phẩm `Published` — ✅ Chốt lại 2026-12-04 — vòng đời mới) và quy cách **đã có quy cách thùng** ([01](../../warehouse/01-product-creation/README.md)) — ✅ đã chốt 2026-11-05, xem [open-questions B25](../../open-questions/README.md).
 11. **Không đạt** → hệ thống báo **lỗi cụ thể** (phần tử nào, lỗi gì, ví dụ "logo.png chỉ đạt 180 DPI ở kích thước in, cần ≥ 300"); bản thiết kế **vẫn `Draft`**, khách sửa rồi gửi lại.
 12. **Đạt** → `Pending Review`. Bản thiết kế **khoá sửa** (BR-07); hệ thống báo cho Điều phối sản xuất (hàng chờ duyệt).
 
@@ -196,7 +196,7 @@ SKU riêng **không hiện giá trên sàn** (sàn ẩn giá — [13](../13-cata
     - **thuộc cùng dự án** với bản gốc nếu dự án đó `Active` và còn chỗ; khách cũng chọn được một dự án `Active` khác của mình. Dự án của bản gốc đã đóng hoặc đã đủ bản thì khách **phải chọn** một dự án `Active` khác; chưa chọn thì hệ thống từ chối, không tạo bản sửa. Bản sửa không bao giờ đứng lẻ (BR-22, BR-23.3).
 22. Bản sửa đi lại từ §4.2. Khi bản sửa được duyệt, hệ thống chốt bộ file mới, sinh **snapshot mới và SKU riêng mới**. Snapshot và SKU cũ giữ nguyên, nên báo giá, đơn, Đơn sản xuất và tồn kho đã dùng SKU cũ không bị ảnh hưởng (BR-12).
 
-    **Nhân bản sang quy cách khác** *(✅ Đã chốt 2026-11-25)* — từ một bản thiết kế của mình (trừ bản đã xoá), khách bấm **"Nhân bản"** và chọn **một quy cách khác của cùng sản phẩm** (đã có khuôn in, **đang trên sàn** — *✅ Chốt lại 2026-12-02*; bản gốc nằm trên quy cách đã gỡ khỏi sàn vẫn nhân bản được sang quy cách khác). Hệ thống tạo **bản thiết kế mới** ở `Draft`: sao chép ảnh, bố cục đã khớp vào vùng in của quy cách đích, ghi nguồn là bản gốc; bản gốc không đổi. Bản nhân bản theo **cùng quy tắc dự án như bản sửa** (bước 21): vào dự án của bản nguồn nếu `Active` và còn chỗ, không thì khách phải chọn một dự án `Active` khác (BR-23.3). Bản nhân bản đi lại từ §4.2 và được duyệt riêng.
+    **Nhân bản sang quy cách khác** *(✅ Đã chốt 2026-11-25)* — từ một bản thiết kế của mình (trừ bản đã xoá), khách bấm **"Nhân bản"** và chọn **một quy cách khác của cùng sản phẩm** (đã có khuôn in, **đang trên sàn** — *✅ Chốt lại 2026-12-02*; bản gốc nằm trên quy cách đã ngừng xuất bản vẫn nhân bản được sang quy cách khác). Hệ thống tạo **bản thiết kế mới** ở `Draft`: sao chép ảnh, bố cục đã khớp vào vùng in của quy cách đích, ghi nguồn là bản gốc; bản gốc không đổi. Bản nhân bản theo **cùng quy tắc dự án như bản sửa** (bước 21): vào dự án của bản nguồn nếu `Active` và còn chỗ, không thì khách phải chọn một dự án `Active` khác (BR-23.3). Bản nhân bản đi lại từ §4.2 và được duyệt riêng.
 
 > ⚠️ Giả định: SKU riêng cũ **vẫn `Active`** sau khi có bản sửa (còn tồn, còn đơn đang mở); khách chọn SKU nào khi yêu cầu báo giá. Quản lý kinh doanh ngừng SKU cũ theo quy trình ngừng biến thể ở [01](../../warehouse/01-product-creation/README.md). Đổi SKU của một đơn đã chốt sang SKU mới đi theo quy trình thay đổi đơn ở [17](../17-order-management/README.md), chỉ khi Đơn sản xuất liên quan chưa sang `In Production`. Xem [open-questions B5](../../open-questions/README.md).
 
@@ -300,7 +300,7 @@ Mọi bản thiết kế thuộc một dự án (BR-23) và đi đúng vòng đ�
 
 Snapshot **không có vòng đời**: sinh ra một lần khi bản thiết kế được duyệt và không bao giờ thay đổi. Mỗi bản thiết kế có tối đa một snapshot và một SKU riêng; mỗi SKU riêng gắn đúng một snapshot.
 
-Vòng đời của SKU riêng (`Active` → `Obsolete`) theo trạng thái biến thể ở [01](../../warehouse/01-product-creation/README.md); bản sửa là một bản thiết kế khác, có nguồn là snapshot cũ và sinh SKU riêng mới.
+Vòng đời của SKU riêng (`Active` ⇄ `Blocked`, → `Obsolete`) là của riêng SKU, theo [01](../../warehouse/01-product-creation/README.md) §5.3 — quy cách hoặc sản phẩm ngừng xuất bản không đổi trạng thái SKU, chỉ làm SKU tạm không báo giá được *(✅ Chốt lại 2026-12-04 — vòng đời mới)*; bản sửa là một bản thiết kế khác, có nguồn là snapshot cũ và sinh SKU riêng mới.
 
 ### 5.3. Lịch sử quyết định
 
@@ -352,7 +352,7 @@ Lịch sử của dự án (BR-13):
 ### Business rules
 
 - **BR-01:** Mỗi bản thiết kế thuộc **đúng một khách**, **một sản phẩm `CUSTOMIZABLE`** và **một quy cách**. Chủ sở hữu là tài khoản khách hàng đang hoạt động **của chính khách đó** (mỗi khách một tài khoản đăng nhập) và là **người tạo duy nhất**; nhân viên không tạo, không sửa bản thiết kế của khách.
-- **BR-02:** Chỉ bắt đầu thiết kế (và nhân bản sang) được trên quy cách `Active` **đã được đánh dấu lên sàn** ([13](../13-catalog/README.md) BR-19) của sản phẩm `Approved` / `Published`, **đã có cấu hình in** (model 3D + kích thước — [01 §4.10](../../warehouse/01-product-creation/README.md)) *(✅ Chốt lại 2026-12-02 — thêm điều kiện đã đánh dấu lên sàn: gỡ quy cách khỏi sàn thì không bắt đầu thiết kế mới trên nó; trang quy cách chỉ hiện khi sản phẩm `Published`)*. Điều kiện này **không** áp cho bản đã có: mở / sửa bản nháp, tạo bản sửa, gửi duyệt giữ điều kiện quy cách `Active` của sản phẩm `Approved` / `Published` như trước, kể cả khi quy cách đã gỡ khỏi sàn.
+- **BR-02:** Chỉ bắt đầu thiết kế (và nhân bản sang) được trên quy cách **`Published`** của sản phẩm **`Published`** ([13](../13-catalog/README.md) BR-19), **đã có cấu hình in** (model 3D + kích thước — [01 §4.10](../../warehouse/01-product-creation/README.md)) *(✅ Chốt lại 2026-12-04 — vòng đời mới)* ~~quy cách `Active` đã được đánh dấu lên sàn của sản phẩm `Approved` / `Published`~~. Bản đã có: mở / sửa bản nháp, tạo bản sửa vẫn được khi quy cách hoặc sản phẩm `Unpublished`, nhưng **gửi duyệt** (preflight — §4.3) và sinh SKU riêng chỉ được khi quy cách và sản phẩm `Published` ([01](../../warehouse/01-product-creation/README.md) §5.2); quy cách `Obsolete` hoặc sản phẩm `Discontinued` thì không gửi duyệt được nữa.
 - **BR-03:** **Phạm vi nhìn thấy.** Bản `Draft` chỉ chủ sở hữu thấy. Bản `Pending Review` thêm Điều phối sản xuất (hàng chờ duyệt) và nhân viên xem qua **yêu cầu báo giá đang mở** gắn bản đó — Sale, Quản lý kinh doanh (chỉ xem) *(✅ Chốt lại 2026-11-20: Quản lý kinh doanh không còn thấy hàng chờ duyệt, chỉ còn đường yêu cầu báo giá)*. Thiết kế **đã duyệt** và SKU riêng thì Sale, Quản lý kinh doanh và Điều phối sản xuất tra được theo khách (để báo giá, lập đơn, lập Đơn sản xuất). Khách chỉ thấy thiết kế và SKU của chính mình; với người khác coi như không tồn tại.
 
   > ⚠️ Giả định: nhân viên **không xem** bản `Draft` của khách (khách cần hỗ trợ thì gửi ảnh chụp / mô tả qua chat). Xem [open-questions B38](../../open-questions/README.md).
@@ -361,7 +361,7 @@ Lịch sử của dự án (BR-13):
 - **BR-06:** **Preflight không thay cho duyệt người.** Chỉ Điều phối sản xuất đang hoạt động (quyền **Duyệt kỹ thuật thiết kế**, mặc định gán Điều phối sản xuất — *✅ Chốt lại 2026-11-20; trước đây Quản lý kinh doanh*) được Duyệt / Trả lại; mỗi lần duyệt gồm **duyệt kỹ thuật** và **kiểm duyệt nội dung**. Trả lại bắt buộc lý do.
 - **BR-07:** Bản `Pending Review` **khoá sửa**: không nhận file, không đổi bố cục, không xoá. Muốn sửa thì chờ kết quả duyệt.
 - **BR-08:** **Snapshot bất biến từ lúc duyệt.** Snapshot gồm bộ file xuất, nội dung thiết kế, checksum SHA-256 của từng file và của cả bộ. Bản `Approved` không nhận file, không sửa bố cục, không xoá.
-- **BR-09:** **Duyệt = chốt bộ file (đóng dấu file mô tả thiết kế, sinh hướng dẫn sản xuất) + snapshot + SKU riêng, trong cùng một bước.** Bộ file không còn khớp bố cục / cấu hình in, không chốt được bộ file hoặc không sinh được SKU riêng (ví dụ trùng mã, sản phẩm / quy cách đã ngừng) thì việc duyệt bị từ chối, bản thiết kế ở lại `Pending Review`.
+- **BR-09:** **Duyệt = chốt bộ file (đóng dấu file mô tả thiết kế, sinh hướng dẫn sản xuất) + snapshot + SKU riêng, trong cùng một bước.** Bộ file không còn khớp bố cục / cấu hình in, không chốt được bộ file hoặc không sinh được SKU riêng (ví dụ trùng mã, sản phẩm / quy cách không còn `Published` — ✅ Chốt lại 2026-12-04 — vòng đời mới) thì việc duyệt bị từ chối, bản thiết kế ở lại `Pending Review`.
 - **BR-10:** **Toàn vẹn thiết kế.**
   - SKU riêng chỉ được báo giá, đặt và đưa vào Đơn sản xuất cho **đúng khách sở hữu**.
   - Ở mọi lần dùng (gắn báo giá / đơn / Đơn sản xuất, tải file), file lưu trữ phải khớp checksum đã chốt.
@@ -413,7 +413,7 @@ Lịch sử của dự án (BR-13):
 | Điều phối sản xuất trả lại (vi phạm bản quyền, chữ quá nhỏ…) | Về `Draft` kèm lý do; khách sửa, gửi duyệt lại (preflight chạy lại). |
 | Khách muốn sửa khi bản đang `Pending Review` | Không sửa được (BR-07); chờ kết quả duyệt, hoặc tạo bản thiết kế mới. |
 | Hai người cùng thao tác trên một bản thiết kế (khách mở hai tab; hai Điều phối sản xuất cùng duyệt) | Người sau bị từ chối vì phiên bản đã đổi (BR-11); tải lại rồi làm tiếp. |
-| Quy cách / sản phẩm bị khoá hoặc ngừng khi bản đang `Pending Review` | Không sinh được SKU riêng → duyệt bị từ chối (BR-09); Điều phối sản xuất trả lại kèm lý do, khách chọn quy cách khác bằng bản thiết kế mới. |
+| Quy cách / sản phẩm ngừng xuất bản hoặc ngừng dùng / ngừng kinh doanh khi bản đang `Pending Review` *(✅ Chốt lại 2026-12-04 — vòng đời mới)* | Không sinh được SKU riêng → duyệt bị từ chối (BR-09); Điều phối sản xuất trả lại kèm lý do; khách chọn quy cách khác bằng bản thiết kế mới, hoặc chờ quy cách xuất bản lại rồi gửi duyệt lại. |
 | Không chốt được bộ file khi duyệt (đóng dấu, sinh hướng dẫn sản xuất lỗi) | Duyệt bị từ chối, bản thiết kế ở lại `Pending Review` (BR-09); Điều phối sản xuất duyệt lại sau. |
 | Quản lý kinh doanh sửa cấu hình in sau khi khách gửi duyệt | Bộ file không còn khớp cấu hình in → không duyệt được (BR-09); Điều phối sản xuất trả lại kèm lý do, khách xuất lại bộ file và gửi duyệt lại. |
 | Khách đã đạt số bản nháp tối đa | Không tạo bản mới; khách xoá bớt bản nháp (⚠️ giả định §4.1). |
