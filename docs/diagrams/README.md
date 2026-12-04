@@ -57,12 +57,12 @@ flowchart TD
     PO_SENT -.->|"thông báo INFO; WARN nếu còn trống dự kiến chuyển sang âm"| WHM_NOTE["Quản lý kho của kho nhận<br/>biết hàng sắp về, chuẩn bị chỗ"]
     EXT -.->|"xác nhận nhận đơn, ngày hoàn thành dự kiến"| PO_ACC["Điều phối sản xuất ghi nhận tay, ghi chú tuỳ chọn<br/>Đơn sản xuất: Accepted<br/>ngày dự kiến muộn hơn ngày cần hàng: cảnh báo AT_RISK<br/>quá ngày cần hàng chưa nhận đủ: PRODUCTION_LATE"]
     PO_ACC --> FLAG{"Cờ cần duyệt mẫu in?"}
-    FLAG -->|Có| SAMPLE["Đơn vị sản xuất in mẫu thử theo bộ file đã chốt<br/>Điều phối sản xuất tải ảnh / video của vòng mẫu, ghi ngày gửi mẫu vật nếu có<br/>Hệ thống tự đăng thẻ duyệt mẫu in cho khách<br/>Đơn sản xuất: Sample Pending"]
-    SAMPLE --> CUST_SAMPLE{"Khách xem mẫu in chờ duyệt<br/>trên sàn — mẫu thiết kế của tôi<br/>hoặc thẻ duyệt mẫu in trong chat"}
-    CUST_SAMPLE -->|"Yêu cầu in lại, kèm ghi chú"| REPRINT["Điều phối sản xuất ghi lý do in lại: PRINT_DEFECT / CUSTOMER_CHANGE<br/>mở vòng mẫu mới — vẫn Sample Pending<br/>vượt số lần in mẫu miễn phí của hợp đồng: cảnh báo, không chặn"]
+    FLAG -->|Có| SAMPLE["Đơn vị sản xuất in mẫu thử theo bộ file đã chốt<br/>Điều phối sản xuất tải ảnh / video của vòng mẫu, mỗi tệp gắn SKU, ghi ngày gửi mẫu vật nếu có<br/>Hệ thống báo khách: chuông, email, tự đăng thẻ duyệt mẫu in<br/>Đơn sản xuất: Sample Pending"]
+    SAMPLE --> CUST_SAMPLE{"Khách trả lời từng SKU<br/>trên sàn — trang Mẫu in chờ duyệt<br/>hoặc thẻ duyệt mẫu in trong chat"}
+    CUST_SAMPLE -->|"Có SKU yêu cầu in lại, kèm ghi chú"| REPRINT["Điều phối sản xuất ghi lý do in lại: PRINT_DEFECT / CUSTOMER_CHANGE<br/>mở vòng mẫu mới chỉ gồm các SKU bị gửi lại — vẫn Sample Pending<br/>vượt số lần in mẫu miễn phí của hợp đồng: cảnh báo, không chặn"]
     REPRINT --> SAMPLE
     CUST_SAMPLE -.->|"Cần sửa file thiết kế"| REDESIGN(["Khách tạo bản sửa ở 12, được duyệt thì sinh SKU mới<br/>Sale đổi SKU dòng đơn<br/>Điều phối sản xuất huỷ Đơn sản xuất này, lập Đơn sản xuất mới"])
-    CUST_SAMPLE -->|"Duyệt mẫu"| PO_INPROD["Đơn sản xuất: In Production<br/>đơn vị sản xuất in hàng loạt, đóng thùng đúng số cái chuẩn"]
+    CUST_SAMPLE -->|"Mọi SKU đã duyệt mẫu"| PO_INPROD["Đơn sản xuất: In Production<br/>đơn vị sản xuất in hàng loạt, đóng thùng đúng số cái chuẩn"]
     FLAG -->|"Không — đơn vị sản xuất báo bắt đầu"| PO_INPROD
     PO_INPROD --> DELIVER["Giao các thùng thành phẩm về đúng kho nhận<br/>kèm phiếu giao ghi số Đơn sản xuất, số thùng"]
 
@@ -147,10 +147,10 @@ sequenceDiagram
             PC->>PO: Tải ảnh / video mẫu, ngày gửi mẫu vật (nếu có) → Sample Pending
             PO-->>CUST: Mẫu in chờ duyệt (sàn 13)
             PO-->>CUST: Hệ thống tự đăng thẻ duyệt mẫu in (chat 16)
-            CUST->>PO: Duyệt, hoặc Yêu cầu in lại kèm ghi chú
+            CUST->>PO: Từng SKU: Duyệt, hoặc Yêu cầu in lại kèm ghi chú
         end
         Note over PC,PO: Yêu cầu in lại thì Điều phối sản xuất ghi lý do PRINT_DEFECT / CUSTOMER_CHANGE, vượt số lần miễn phí chỉ cảnh báo
-        PO->>PO: Khách duyệt mẫu → In Production
+        PO->>PO: Mọi SKU được duyệt mẫu → In Production
     else Không cần duyệt mẫu in
         PC->>PO: Đơn vị sản xuất báo bắt đầu → In Production
     end
@@ -433,8 +433,8 @@ stateDiagram-v2
     Draft --> Sent: Điều phối sản xuất gửi, hệ thống gửi phiếu
     Sent --> Accepted: Đơn vị sản xuất xác nhận, ngày dự kiến
     Accepted --> SamplePending: Cần duyệt mẫu in, tải mẫu vòng 1
-    SamplePending --> SamplePending: Khách yêu cầu in lại, vòng mới
-    SamplePending --> InProduction: Khách duyệt mẫu
+    SamplePending --> SamplePending: Khách gửi lại SKU, vòng mới cho các SKU đó
+    SamplePending --> InProduction: Mọi SKU được duyệt mẫu
     Accepted --> InProduction: Không cần duyệt mẫu, bắt đầu sản xuất
     Sent --> InProduction: Hàng về khi không cần duyệt mẫu
     InProduction --> PartiallyReceived: Nhập kho một phần
@@ -518,6 +518,8 @@ stateDiagram-v2
 
 Chi tiết: [12 · Thiết kế của khách](../ecommerce/12-product-design/README.md), [13 · Catalog](../ecommerce/13-catalog/README.md), [16 · Sales Chat](../ecommerce/16-sales-chat/README.md), [14 · Báo giá, Đơn hàng & Hợp đồng](../ecommerce/14-cart-and-order/README.md), [15 · Thanh toán theo hợp đồng & Công nợ](../ecommerce/15-payment/README.md). Khách **không tự đặt hàng** trên sàn: đơn do Sale tạo từ báo giá đã chấp nhận. **Sàn không hiển thị giá** *(Đã chốt 2026-11-05)*: giá chỉ có trên báo giá / đơn / hợp đồng; **đơn giá do Sale nhập**, hệ thống gợi ý từ **bảng giá riêng nội bộ** của khách, không có thì từ **giá chuẩn của quy cách** (Sales Manager khai báo, chỉ nhân viên xem — [13](../ecommerce/13-catalog/README.md) §4.2); báo giá có bậc giảm quá ngưỡng so với giá tham chiếu, hoặc không có giá tham chiếu, **chờ Quản lý kinh doanh duyệt giá** trước khi tới khách *(✅ Chốt lại 2026-11-26 — thay "Sale tự quyết giá, chỉ báo sau khi gửi" của 2026-11-25; [14](../ecommerce/14-cart-and-order/README.md) BR-10, BR-24)*. Dòng báo giá / đơn chỉ là **SKU thành phẩm riêng của khách** (không còn hàng trơn), ghi **số thùng** (kèm số cái / thùng) và **đơn giá theo cái**; MOQ và bậc giá theo số thùng; thành tiền dòng = số thùng × số cái / thùng × đơn giá / cái ([14](../ecommerce/14-cart-and-order/README.md) BR-07, BR-08). SKU **sản xuất lần đầu** có thêm **dòng phí khuôn / bản in** trên báo giá, đơn và hợp đồng — thu theo các đợt như hàng hoá ([14](../ecommerce/14-cart-and-order/README.md) BR-17, [15](../ecommerce/15-payment/README.md)); hợp đồng ghi **số lần in mẫu miễn phí** dùng khi duyệt mẫu in ([14](../ecommerce/14-cart-and-order/README.md) BR-18).
 
+*(✅ Chủ dự án chốt 2026-12-03 — [open-questions D115 – D128](../open-questions/README.md))* Báo giá **gắn một dự án thiết kế**; yêu cầu báo giá có **địa chỉ giao** (một yêu cầu mở mỗi dự án và địa chỉ); khách **xin gộp** sản phẩm mới vào báo giá đang dở hoặc chọn báo giá riêng; Sale **thu hồi** được báo giá đã gửi; đơn đã tạo mà chưa ai ký thì thêm / bớt / đổi qua **báo giá bổ sung**, khách chấp nhận thì hệ thống áp vào đơn và đưa hợp đồng về nháp bản mới. Phí vận chuyển gợi ý theo **chính sách mốc km × m³** (khách thấy chi tiết từng đợt), thay ngân sách xe; Sale đặt được **phụ phí theo thùng** có lý do ([14](../ecommerce/14-cart-and-order/README.md) BR-42 – BR-49).
+
 ```mermaid
 flowchart TD
     ENTRY(["Khách sỉ xem sản phẩm, quy cách trên sàn — sàn không hiện giá<br/>chat với Sale"]) --> PATH{"Hàng in theo<br/>mẫu mới?"}
@@ -529,10 +531,10 @@ flowchart TD
     PENDING --> REVIEW{"Điều phối sản xuất duyệt kỹ thuật<br/>và kiểm duyệt nội dung<br/>lượt duyệt dự án: xem cả bộ, quyết định từng bản"}
     REVIEW -->|"Trả lại, kèm lý do: về Draft"| DESIGN
     REVIEW -->|Duyệt| SNAP["Hệ thống chốt bộ file: file mô tả thiết kế, xem trước 2D / 3D, đặc tả<br/>chốt design snapshot bất biến, checksum<br/>sinh SKU thành phẩm riêng của khách, quy cách thùng theo quy cách — Approved"]
-    SNAP --> RFQ["Khách bấm Yêu cầu báo giá: số thùng, ngày giao mong muốn<br/>hoặc Yêu cầu báo giá cả dự án: bản chờ duyệt / bị trả lại / Approved, số thùng từng bản, một ngày giao chung<br/>Sale được báo khi mọi dòng Approved<br/>mở chat với Sale kèm thẻ yêu cầu báo giá — nhiều dòng khi cả dự án (16)"]
+    SNAP --> RFQ["Khách bấm Yêu cầu báo giá: số thùng, ngày giao mong muốn, địa chỉ giao<br/>một yêu cầu mở mỗi dự án và địa chỉ; bản đã có: Đổi / Cộng / Riêng<br/>hoặc Yêu cầu báo giá cả dự án: bản chờ duyệt / bị trả lại / Approved, số thùng từng bản, một ngày giao chung<br/>Sale được báo khi mọi dòng Approved<br/>mở chat với Sale kèm thẻ yêu cầu báo giá — nhiều dòng khi cả dự án (16)"]
     PENDING -.->|"Đã gửi kèm yêu cầu báo giá:<br/>Sale nhận ngay, chỉ lập báo giá khi Approved"| RFQ
     PATH -->|"Không — SKU riêng của khách đã có"| QUOTE
-    RFQ --> QUOTE["Sale lập báo giá (14) — một báo giá nhiều dòng khi yêu cầu cả dự án, mọi dòng Approved<br/>số thùng khách nêu là gợi ý, ngày giao mong muốn → ngày giao khách yêu cầu<br/>dòng từ yêu cầu khoá SKU, Sale không thêm dòng<br/>số thùng từng dòng, giá một thùng do Sale nhập, lưu đơn giá / cái — điền sẵn từ bảng giá riêng nội bộ, không có thì giá chuẩn của quy cách<br/>một bậc từ số thùng của dòng, không MOQ, hiệu lực<br/>SKU sản xuất lần đầu: thêm dòng phí khuôn / bản in<br/>địa chỉ giao — chọn trong sổ hoặc thêm mới, kho dự kiến xuất, số thùng từng đợt<br/>ước tính ngân sách vận chuyển → phụ phí / thùng từng dòng, Sale sửa không cần duyệt<br/>dòng phí vận chuyển = Σ phụ phí × số thùng"]
+    RFQ --> QUOTE["Sale lập báo giá (14) — gắn một dự án, mọi dòng thuộc dự án đó<br/>một báo giá nhiều dòng khi yêu cầu cả dự án, mọi dòng Approved<br/>số thùng khách nêu là gợi ý, ngày giao mong muốn → ngày giao khách yêu cầu<br/>dòng từ yêu cầu khoá SKU, dòng mới chỉ vào khi khách xin gộp<br/>số thùng từng dòng, giá một thùng do Sale nhập, lưu đơn giá / cái — điền sẵn từ bảng giá riêng nội bộ, không có thì giá chuẩn của quy cách<br/>một bậc từ số thùng của dòng, không MOQ, hiệu lực<br/>SKU sản xuất lần đầu: thêm dòng phí khuôn / bản in — điền sẵn từ bảng phí khuôn mặc định<br/>phụ phí theo thùng tuỳ chọn, có lý do khách xem<br/>địa chỉ giao — lấy từ yêu cầu, kho dự kiến xuất, số thùng từng đợt<br/>ước tính phí vận chuyển theo chính sách mốc km × m³ từng đợt → phụ phí / thùng từng dòng, Sale sửa không cần duyệt<br/>dòng phí vận chuyển = Σ phụ phí × số thùng, khách thấy chi tiết từng đợt"]
     QUOTE --> PRICE_CHECK{"Sale bấm Gửi — hệ thống đo từng bậc so với giá tham chiếu<br/>có bậc giảm quá ngưỡng (cấu hình, mặc định 10%)<br/>hoặc không có giá tham chiếu? (14 BR-10)"}
     PRICE_CHECK -->|Không| Q_SENT["Gửi báo giá cho khách — Sent<br/>khách thấy giá trên báo giá / thẻ báo giá trong chat"]
     PRICE_CHECK -->|Có| PRICE_REVIEW["Chờ duyệt giá — vẫn Draft, khách không thấy, khoá sửa và gửi<br/>báo Quản lý kinh doanh trong ứng dụng<br/>lưu giá tham chiếu, nguồn, mức giảm từng bậc (14 BR-24)"]
@@ -540,11 +542,15 @@ flowchart TD
     PRICE_REVIEW -.->|"Từ chối kèm lý do / Sale rút lại: về nháp"| QUOTE
 
     Q_SENT --> Q_RESP{"Khách phản hồi trên sàn<br/>hoặc thẻ hành động trong chat"}
-    Q_RESP -->|"Yêu cầu sửa"| Q_REV["Changes Requested → bản sửa mới"]
+    Q_RESP -->|"Yêu cầu sửa<br/>hoặc khách xin gộp: hệ thống yêu cầu sửa thay khách"| Q_REV["Changes Requested → bản sửa mới"]
     Q_REV --> QUOTE
+    Q_SENT -.->|"Sale thu hồi, lý do khách đọc được<br/>Draft bản sửa mới"| QUOTE
+    MERGE["Khách thêm bản Approved cùng dự án, cùng địa chỉ<br/>chọn Gộp vào QT-… hoặc Báo giá riêng (14 BR-44)"] -->|"Gộp: Sale thêm vào báo giá<br/>hoặc từ chối có lý do → yêu cầu riêng"| QUOTE
     Q_RESP -->|"Hết hiệu lực"| Q_EXP(["Báo giá: Expired"])
     Q_RESP -->|"Chấp nhận đúng số thùng Sale đã báo<br/>muốn đổi số lượng thì yêu cầu sửa"| ACCEPT["Báo giá: Accepted<br/>chốt luôn địa chỉ giao trên báo giá"]
     ACCEPT --> ORDER["Sale tạo đơn từ báo giá<br/>chốt số thùng, số cái / thùng, đơn giá / cái, dòng phí khuôn / bản in, dòng phí vận chuyển<br/>giao tới địa chỉ trên báo giá — không lấy địa chỉ mặc định<br/>Đơn: Draft — báo giá Converted"]
+    ORDER -.->|"Chưa ai ký: thêm / bớt / đổi"| SUPP["Báo giá bổ sung QT-…-BS1 (14 BR-46)<br/>duyệt giá, ước tính, gửi như báo giá thường<br/>khách chấp nhận: hệ thống áp vào đơn — đơn Draft<br/>hợp đồng Sent về Draft bản +1, rút lượt chờ duyệt"]
+    SUPP -.-> CONTRACT
 
     ORDER --> CONTRACT["Sale lập hợp đồng mua bán — Draft<br/>các bên, dòng hàng và giá, dòng phí khuôn / bản in<br/>điều khoản giao: một địa chỉ, lịch giao — các đợt giao, cửa sổ giao, số thùng từng SKU<br/>số lần in mẫu miễn phí — mặc định từ cấu hình chung<br/>lịch thanh toán: ON_SIGNING / BEFORE_DELIVERY / AFTER_DELIVERY<br/>đợt trước / sau giao gắn được một đợt giao"]
     CONTRACT --> TERMS{"Có Điều khoản khác hoặc<br/>phạt / dung sai / bảo hành khác chuẩn?"}
@@ -626,8 +632,9 @@ stateDiagram-v2
     state "Partially Refunded" as PartiallyRefunded
 
     [*] --> Draft: Sale tạo từ báo giá
+    Draft --> Draft: Áp báo giá bổ sung khách đã chấp nhận
     Draft --> PendingContract: Gửi hợp đồng
-    PendingContract --> Draft: Huỷ hợp đồng để lập lại
+    PendingContract --> Draft: Huỷ hợp đồng để lập lại / khách chấp nhận báo giá bổ sung
     PendingContract --> PendingPayment: Ký, còn đợt ON_SIGNING
     PendingContract --> Confirmed: Ký, đủ điều kiện
     PendingContract --> OnHold: Ký, tín dụng vượt / quá hạn
@@ -705,6 +712,7 @@ stateDiagram-v2
     [*] --> Draft: Sale lập cho đơn Draft
     Draft --> Sent: Đủ duyệt điều khoản, kiểm công nợ, gửi khách
     Sent --> Draft: Khách yêu cầu chỉnh sửa có lý do, bản sửa +1
+    Sent --> Draft: Hệ thống - khách chấp nhận báo giá bổ sung, bản sửa +1
     Sent --> CustomerSigned: Khách ký OTP hoặc tải PDF đã ký
     CustomerSigned --> Signed: Công ty ký (khác người lập và gửi)
     Sent --> Signed: Sale ghi nhận file hai bên đã ký
