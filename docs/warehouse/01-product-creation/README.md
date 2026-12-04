@@ -57,7 +57,7 @@ Hai lớp dữ liệu liên kết **1:1** theo từng SKU (quy cách và SKU ri�
 
 | Nhóm | Lớp dữ liệu | Trường dữ liệu | Bắt buộc |
 |------|-------------|----------------|----------|
-| **Định danh** | Product | **Mã sản phẩm** (chữ in hoa, số, `_`, `-`; tối đa 50 ký tự; không đổi được), **tên tiếng Việt** (≤ 255), **tên tiếng Anh** (≤ 300). Loại luôn là `CUSTOMIZABLE` (hệ thống gán, không chọn) | Có |
+| **Định danh** | Product | **Mã sản phẩm** (chữ in hoa, số, `_`, `-`; tối đa 50 ký tự; không đổi được), **tên tiếng Việt** (≤ 255); ~~tên tiếng Anh~~ *(✅ Chốt lại 2026-12-04: bỏ tên tiếng Anh — sản phẩm chỉ có tên tiếng Việt từ 2026-11-27)*. Loại luôn là `CUSTOMIZABLE` (hệ thống gán, không chọn) | Có |
 | **Phân loại** | Product | **Danh mục chính** (một), **thương hiệu** — phải đang hoạt động khi chọn mới | Có trước khi xuất bản |
 | **Nhóm thuế (tax class)** | Product | `STANDARD` / `REDUCED` / `EXEMPT` (mức thuế suất, không liên quan loại sản phẩm). ⚠️ Nghĩa của `EXEMPT` (không chịu thuế — KCT — hay thuế suất 0%) và cách áp 0% cho khách khu chế xuất chưa chốt — [open-questions D35](../../open-questions/README.md) | Có |
 | **Thuộc tính biến thể (variant axes)** | Product / Variant | Chọn từ từ điển thuộc tính loại `SELECT` hoặc `COLOR` (ví dụ Dung tích × Chất liệu) → tổ hợp sinh ra các **quy cách** | Không (không có trục → một quy cách mặc định) |
@@ -114,7 +114,7 @@ Hai lớp dữ liệu liên kết **1:1** theo từng SKU (quy cách và SKU ri�
 
 ### 4.2. Khởi tạo bản nháp
 
-1. **Tạo sản phẩm** — Quản lý kinh doanh / System Admin nhập mã, tên tiếng Việt, tên tiếng Anh, nhóm thuế, danh mục chính, thương hiệu → `Draft` (loại `CUSTOMIZABLE`).
+1. **Tạo sản phẩm** — Quản lý kinh doanh / System Admin nhập mã, tên tiếng Việt, nhóm thuế, danh mục chính, thương hiệu → `Draft` (loại `CUSTOMIZABLE`).
 2. **Khai báo trục biến thể** — chọn các thuộc tính `SELECT` / `COLOR` làm trục (chỉ khi `Draft` và chưa biến thể nào có giá trị trục).
 3. **Sinh quy cách** — hệ thống sinh **ma trận tổ hợp** (tối đa **100 tổ hợp mới mỗi lần**).
    - Không có trục: một **quy cách mặc định**, mã = mã sản phẩm.
@@ -135,7 +135,7 @@ Hai lớp dữ liệu liên kết **1:1** theo từng SKU (quy cách và SKU ri�
 
 ### 4.5. Xuất bản sản phẩm và từng quy cách
 
-1. **Xuất bản sản phẩm** — Quản lý kinh doanh / System Admin chuyển `Draft` → `Published` *(✅ Chốt lại 2026-12-04 — vòng đời mới)*. Hệ thống kiểm theo thứ tự: có **danh mục**, có **thương hiệu**, có **tên tiếng Anh** và **nhóm thuế**. **Không** đòi quy cách nào đã xuất bản: sản phẩm `Published` chưa có quy cách `Published` thì sàn chưa hiện gì, back-office nhắc "Chưa có quy cách nào trên sàn". Xuất bản sản phẩm **không** tự xuất bản quy cách `Draft`.
+1. **Xuất bản sản phẩm** — Quản lý kinh doanh / System Admin chuyển `Draft` → `Published` *(✅ Chốt lại 2026-12-04 — vòng đời mới)*. Hệ thống kiểm theo thứ tự: có **danh mục**, có **thương hiệu** và có **nhóm thuế** *(✅ Chốt lại 2026-12-04: bỏ tên tiếng Anh — sản phẩm chỉ có tên tiếng Việt từ 2026-11-27)*. **Không** đòi quy cách nào đã xuất bản: sản phẩm `Published` chưa có quy cách `Published` thì sàn chưa hiện gì, back-office nhắc "Chưa có quy cách nào trên sàn". Xuất bản sản phẩm **không** tự xuất bản quy cách `Draft`.
 2. **Xuất bản từng quy cách** — Quản lý kinh doanh / System Admin chuyển quy cách `Draft` / `Unpublished` → `Published`, **từng quy cách một** ([13](../../ecommerce/13-catalog/README.md) BR-19). Điều kiện: sản phẩm **`Published`**, quy cách có slug và tiêu đề, có ít nhất một **ảnh đã đăng của chính quy cách**; **không** bắt buộc cấu hình in. Lần xuất bản đầu tiên **khoá mã và giá trị trục** của quy cách (BR-01). *(Thay "đánh dấu quy cách lên sàn / gỡ" của 2026-12-02: dấu lên sàn gộp vào trạng thái `Published` / `Unpublished` của quy cách.)*
 3. **Ngừng xuất bản một quy cách** — Quản lý kinh doanh / System Admin chuyển `Published` → `Unpublished` (lý do không bắt buộc), ghi lý do ngừng **"tự thân"**. Quy cách rời sàn; không thiết kế mới, không gửi duyệt thiết kế, không sinh SKU riêng trên quy cách; SKU riêng sinh từ quy cách không báo giá / đặt đơn mới; đơn đang chạy đi tiếp. Thay cho **khoá quy cách** (`Blocked`) cũ.
 4. Không kiểm giá: giá chuẩn của quy cách không bắt buộc, chỉ dùng nội bộ và không hiện trên sàn ([13](../../ecommerce/13-catalog/README.md) §4.2); giá bán chỉ có ở SKU riêng, trên báo giá / đơn / hợp đồng (§4.8).
@@ -246,7 +246,7 @@ Hai lớp dữ liệu liên kết **1:1** theo từng SKU (quy cách và SKU ri�
 
 | Trạng thái | Ý nghĩa | Chuyển tiếp cho phép | Ai thực hiện |
 |------------|---------|----------------------|--------------|
-| `Draft` (Nháp) | Đang soạn; sửa được mọi thông tin (trừ mã); chưa dùng được cho nghiệp vụ nào | → `Published` (xuất bản — có danh mục, thương hiệu, tên tiếng Anh, nhóm thuế); → `Discontinued`; xoá (nếu chưa biến thể nào được tham chiếu) | Quản lý kinh doanh / System Admin |
+| `Draft` (Nháp) | Đang soạn; sửa được mọi thông tin (trừ mã); chưa dùng được cho nghiệp vụ nào | → `Published` (xuất bản — có danh mục, thương hiệu, nhóm thuế); → `Discontinued`; xoá (nếu chưa biến thể nào được tham chiếu) | Quản lý kinh doanh / System Admin |
 | `Published` (Đã xuất bản) | Các quy cách `Published` hiện trên sàn; dùng được cho thiết kế, và qua SKU riêng: báo giá, đơn, Đơn sản xuất, nhập kho | → `Unpublished` (lý do bắt buộc; quy cách `Published` → `Unpublished` "do sản phẩm"), → `Discontinued` | Quản lý kinh doanh / System Admin |
 | `Unpublished` (Ngừng xuất bản) | Ẩn khỏi sàn; chặn thiết kế mới, sinh SKU riêng, báo giá và đơn mới; đơn đang chạy đi tiếp | → `Published` (xuất bản lại; quy cách ngừng "do sản phẩm" tự lên lại), → `Discontinued` | Quản lý kinh doanh / System Admin |
 | `Discontinued` (Ngừng kinh doanh) | Vĩnh viễn; mọi quy cách và SKU riêng `Obsolete` | *(cuối)* | Quản lý kinh doanh / System Admin |
@@ -254,7 +254,7 @@ Hai lớp dữ liệu liên kết **1:1** theo từng SKU (quy cách và SKU ri�
 ```mermaid
 stateDiagram-v2
     [*] --> Draft
-    Draft --> Published: Xuất bản (có danh mục, thương hiệu, tên EN, nhóm thuế)
+    Draft --> Published: Xuất bản (có danh mục, thương hiệu, nhóm thuế)
     Published --> Unpublished: Ngừng xuất bản, có lý do (quy cách ngừng "do sản phẩm")
     Unpublished --> Published: Xuất bản lại (quy cách "do sản phẩm" tự lên lại)
     Draft --> Discontinued: Ngừng kinh doanh
@@ -321,7 +321,7 @@ stateDiagram-v2
 - **BR-02:** Chỉ xoá được sản phẩm `Draft` mà chưa biến thể nào được chứng từ tham chiếu. Sản phẩm khác chỉ được ngừng xuất bản / ngừng kinh doanh; thuộc tính đang dùng chỉ được ngưng.
 - **BR-03:** **Quy cách thùng** *(Đã chốt 2026-11-04)*: SKU riêng phải có quy cách thùng — đơn vị thùng (**số cái chuẩn / thùng, cố định cho SKU** — BR-10, BR-11), kích thước thùng (→ thể tích thùng), khối lượng thùng đầy — kế thừa từ quy cách khi sinh (✅ đã chốt 2026-11-05, §4.8). *(✅ Chốt lại 2026-11-22)* Inventory Item **không có** khối lượng, kích thước một đơn vị cơ sở (trước đây là trường không bắt buộc): mọi số đo hệ thống dùng — cất hàng, bảng sức chứa kho, nhãn giao, xếp xe — là của **thùng**; vì vậy thùng chưa có kích thước, khối lượng thùng đầy thì **không nhập kho** theo Đơn sản xuất được ([03](../03-receipt/README.md) BR-13). Xem [open-questions C21](../../open-questions/README.md). **Mỗi SKU riêng chỉ có một quy cách thùng** *(✅ Đã chốt 2026-11-06)*: không hỗ trợ nhiều quy cách thùng / nhiều cấp đóng gói (ví dụ cái → cây → thùng, hoặc thùng 500 và thùng 1.000) trên cùng một SKU — đây là giới hạn có chủ đích, khớp với việc đơn vị sản xuất đóng thùng theo một chuẩn cố định cho mỗi loại ly / bao bì và kho không mở thùng. Khách cần kiểu thùng khác thì đó là **SKU riêng khác** (bản thiết kế / bản sửa được duyệt với quy cách thùng khác). Xem [open-questions A11](../../open-questions/README.md).
 - **BR-04:** Chỉ quy cách **`Published`** của sản phẩm `Published` hiển thị trên catalog *(✅ Chốt lại 2026-12-04 — vòng đời mới)*. Chỉ **SKU riêng** `Active` có quy cách gốc `Published` và sản phẩm `Published` được đưa vào báo giá, đơn mới; quy cách không bao giờ. Sản phẩm / quy cách ngừng xuất bản không dừng đơn đang chạy: Đơn sản xuất lập cho đơn đã có vẫn lập, gửi được ([17](../../ecommerce/17-order-management/README.md) §4.3). Ngừng kinh doanh chặn cả Đơn sản xuất mới (§4.9).
-- **BR-05:** Xuất bản sản phẩm đòi: danh mục, thương hiệu, tên tiếng Anh, nhóm thuế; **không** đòi quy cách nào đã xuất bản. Xuất bản quy cách đòi: sản phẩm **`Published`**, slug, tiêu đề, ít nhất một ảnh đã đăng của quy cách; từng quy cách một — sản phẩm xuất bản không tự xuất bản quy cách `Draft` *(✅ Chốt lại 2026-12-04 — vòng đời mới)*. Slug **của quy cách** khoá sau lần đầu quy cách lên sàn *(✅ Chốt lại 2026-12-02)*.
+- **BR-05:** Xuất bản sản phẩm đòi: danh mục, thương hiệu, nhóm thuế *(✅ Chốt lại 2026-12-04: bỏ tên tiếng Anh — sản phẩm chỉ có tên tiếng Việt từ 2026-11-27)*; **không** đòi quy cách nào đã xuất bản. Xuất bản quy cách đòi: sản phẩm **`Published`**, slug, tiêu đề, ít nhất một ảnh đã đăng của quy cách; từng quy cách một — sản phẩm xuất bản không tự xuất bản quy cách `Draft` *(✅ Chốt lại 2026-12-04 — vòng đời mới)*. Slug **của quy cách** khoá sau lần đầu quy cách lên sàn *(✅ Chốt lại 2026-12-02)*.
 - **BR-06:** Module này **không lưu giá**. Quy cách không có giá bán; SKU riêng có giá trên báo giá / đơn / hợp đồng ([14](../../ecommerce/14-cart-and-order/README.md)); **giá chuẩn nội bộ** của quy cách và bảng giá riêng nội bộ của SKU riêng khai báo ở [13](../../ecommerce/13-catalog/README.md) §4.2, chỉ là giá gợi ý / giá tham chiếu cho Sale *(✅ Chốt lại 2026-11-26: trước đây quy cách không có giá nào)*. Sàn không hiển thị giá *(Đã chốt 2026-11-05)*.
 - **BR-07:** Mỗi biến thể có **đúng một** Inventory Item (1:1), tạo tự động khi sinh biến thể. Không bán combo / bundle ([G7](../../open-questions/README.md)).
 - **BR-08:** Inventory Item chỉ chứa dữ liệu hàng vật lý và kiểm soát tồn; **không** chứa nội dung bán hàng.
