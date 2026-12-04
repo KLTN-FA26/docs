@@ -80,7 +80,7 @@ Putaway là **chặng cuối** của luồng nhập kho **2 bước**: WH/Input 
    - là **bin** (không phải khu vực) của **cùng kho**, cho phép cất (`is_putaway_target`);
    - bin, kệ và kho đều đang **`Active`**;
    - **thùng vừa bin theo từng chiều**: D × R × C của thùng (quy cách thùng — [01](../01-product-creation/README.md)) ≤ rộng × dài của bin × chiều cao lọt của tầng; thùng có cờ **cho phép xoay** được xoay ngang (đổi D và R), vừa theo một trong hai hướng là đạt ([06 §4.4](../06-warehouse-map-slotting/README.md));
-   - **còn chỗ theo thể tích**: thể tích trống của bin (thể tích bin **tự tính** − tổng thể tích các thùng đang nằm trong bin − thể tích **đang giữ chỗ** cho lượt cất khác, §4.5) ≥ thể tích thùng. Bin chưa tính được thể tích (dữ liệu cũ: tầng thiếu chiều cao lọt) coi như không giới hạn (✅ đã chốt 2026-11-05 — [06 §4.6](../06-warehouse-map-slotting/README.md));
+   - **còn chỗ theo xếp thử (Trial packing)** *(✅ Đã chốt 2026-12-04 — thay "thể tích trống ≥ thể tích thùng")*: hệ thống **xếp thử** cả các thùng đang nằm trong bin, các thùng **đang giữ chỗ** cho lượt cất khác (§4.5) và thùng mới vào bin; bin còn chỗ khi **đặt được mọi thùng** theo quy tắc: thùng **đứng thẳng** (chỉ xoay ngang khi có cờ cho phép xoay), **cách nhau và cách vách bin 10 mm** (theo chiều cao không có khe), thùng ở trên phải **kê trọn trên mặt các thùng bên dưới cùng một độ cao**, thùng SKU nào cũng được kê lên SKU khác. Chỉ so tổng thể tích thì có thể "đủ thể tích" mà thực tế không đặt vừa. Thùng chưa có kích thước thì không xếp và không làm bin bị từ chối; bin chưa khai rộng / dài thì không giới hạn; tầng thiếu chiều cao lọt thì không giới hạn chiều cao (✅ đã chốt 2026-11-05 — [06 §4.6](../06-warehouse-map-slotting/README.md)). Thể tích trống vẫn được tính, nhưng chỉ để **xếp hạng và hiển thị**;
    - **không vượt tải trọng**: tổng khối lượng thùng đang có + khối lượng đang giữ chỗ cho lượt cất khác + khối lượng thùng mới ≤ tải trọng tối đa của bin. Bin không khai báo tải trọng thì không kiểm.
 
    Độ lấp đầy tính trên **mọi SKU, mọi trạng thái** đang nằm trong bin.
@@ -101,6 +101,8 @@ Putaway là **chặng cuối** của luồng nhập kho **2 bước**: WH/Input 
 
    Bin **chưa tính được thể tích** (dữ liệu cũ: tầng thiếu chiều cao lọt) xếp **sau mọi bin đã có thể tích**; giữa các bin này vẫn theo nhóm rồi mã vị trí.
 
+   **Xem 3D** *(✅ Đã chốt 2026-12-04)*: mỗi bin gợi ý có nút "Xem 3D" — hiện cách xếp thử ở trên dạng 3D, chỉ để xem: thùng đang có, chỗ lượt cất khác đang giữ (trong suốt) và **thùng sắp cất** (tô màu riêng), kèm kết luận **Lọt / Không lọt** và lý do. Cách xếp chỉ chứng minh có một cách đặt vừa, **không lưu** và không bắt NV kho xếp theo.
+
    > Ví dụ: Đơn sản xuất PO-12 về 3 thùng SKU A (0,1 m³ / thùng); kho có bin trống B03 (0,8 m³), B04 (1,5 m³), bin B02 chứa SKU A lô PO-09. Thùng 1: chưa bin nào có lô PO-12 → nhóm 2, cả 3 thùng (0,3 m³) vừa cả B03 và B04 → **B03** (nhỏ hơn) đứng đầu; B02 ở nhóm 3. Thùng 2, 3: B03 đã có lô PO-12 → nhóm 1 → B03.
 
 ### 4.3. Cất hàng
@@ -112,7 +114,7 @@ Putaway là **chặng cuối** của luồng nhập kho **2 bước**: WH/Input 
    - khác kho;
    - bin không dùng được hoặc không cho phép cất;
    - thùng không vừa bin (kể cả khi xoay ngang được);
-   - vượt thể tích hoặc tải trọng.
+   - không còn chỗ (xếp thử không đặt được thùng — §4.2) hoặc vượt tải trọng.
 
    Hai người không cùng lúc cất vào một bin: hệ thống xếp hàng các lần cất vào cùng bin.
 7. **Ghi tồn** — thùng chuyển từ vị trí nguồn sang bin, tồn **`Inbound` → `Available`** (hàng hoàn gỡ cách ly: **`Quarantine` → `Available`**), ghi dòng sổ `MOVE`. Thùng **đã được người chuyển tay** vào đúng bin đó ([11](../11-intra-warehouse-transfer/README.md)) thì được cất tại chỗ (dòng sổ `STATUS_CHANGE`), và không bị tính hai lần vào thể tích / tải trọng.
@@ -224,7 +226,7 @@ Giữ chỗ hết hạn (30 phút không thao tác — §4.5 bước 16) **khôn
 
 - **BR-01:** Chỉ hai nguồn có nhiệm vụ cất: thùng của **phiếu nhập theo Đơn sản xuất đã xác nhận** (tồn `Inbound` ở khu `RECEIVING`), và thùng hàng hoàn được **Quản lý kho gỡ cách ly** (khu `QUARANTINE` — §4.4). Hàng khác ở khu cách ly chưa có quyết định thì không cất.
 - **BR-02:** Tồn kho **luôn gắn với một vị trí** — một **bin** hoặc một **khu vực chứa hàng**. Không tồn tại tồn "không vị trí".
-- **BR-03:** Không đặt hàng vượt **thể tích** của bin (`capacity_volume_m3` — **hệ thống tự tính** = rộng × dài bin × chiều cao lọt của tầng, không nhập tay — [06](../06-warehouse-map-slotting/README.md) BR-19) — tính theo tổng thể tích thùng (D × R × C theo quy cách thùng); không vượt **tải trọng tối đa** (`max_weight`) — tính theo tổng khối lượng thùng đầy *(Đã chốt 2026-11-05)*. Tải trọng không khai báo thì không kiểm; bin chưa tính được thể tích (dữ liệu cũ thiếu chiều cao lọt) thì không kiểm thể tích (✅ đã chốt 2026-11-05 — [06 §4.6](../06-warehouse-map-slotting/README.md)).
+- **BR-03:** Chỉ đặt thùng vào bin khi **xếp thử** đặt được mọi thùng của bin — thùng đang có, thùng đang giữ chỗ và thùng mới — trong kích thước bin (rộng × dài của bin × chiều cao lọt của tầng — [06](../06-warehouse-map-slotting/README.md) BR-19): đứng thẳng, cách nhau và cách vách 10 mm, kê trọn trên thùng bên dưới, SKU nào cũng kê lên được *(✅ Đã chốt 2026-12-04 — thay "tổng thể tích thùng ≤ thể tích bin" của 2026-11-05)*; không vượt **tải trọng tối đa** (`max_weight`) — tính theo tổng khối lượng thùng đầy *(Đã chốt 2026-11-05)*. Tải trọng không khai báo thì không kiểm; tầng thiếu chiều cao lọt (dữ liệu cũ) thì không giới hạn chiều cao (✅ đã chốt 2026-11-05 — [06 §4.6](../06-warehouse-map-slotting/README.md)); bin chưa khai rộng / dài thì không giới hạn chỗ.
 - **BR-04:** Chỉ cất vào **bin** cho phép cất (`is_putaway_target`) của cùng kho mà **thùng vừa bin theo từng chiều** — D × R × C của thùng ≤ rộng × dài của bin × chiều cao lọt của tầng, được xoay ngang (đổi D và R) nếu thùng có cờ cho phép xoay ([06](../06-warehouse-map-slotting/README.md) BR-01) — với bin, kệ và kho đều `Active` — ngoại lệ duy nhất là khu `OVERFLOW` khi kho đầy hoặc thùng không vừa bin nào (BR-13). Một bin có thể chứa nhiều thùng, nhiều SKU / lô nếu còn thể tích và tải trọng.
 - **BR-05:** Gợi ý ưu tiên **gom cùng lô**; phải mở chỗ mới thì dùng **bin trống** — bin nhỏ nhất chứa được cả phần còn lại của lô — trước khi trộn vào bin có cùng SKU lô khác, rồi bin có SKU khác; trong nhóm, bin đang dở được lấp đầy trước; bin chưa tính được thể tích xếp cuối (§4.2, *✅ Đã chốt 2026-11-08*). FIFO (ngày nhập) được bảo đảm ở bước **phân bổ khi lấy hàng** ([20](../20-inventory-control/README.md), [07](../07-picking/README.md)), không ở bước gợi ý bin. Không có hạn dùng, không FEFO *(Đã chốt 2026-11-05)*.
 - **BR-06:** Nhiệm vụ `Done` không sửa; điều chỉnh vị trí sau đó dùng [Intra-warehouse Transfer](../11-intra-warehouse-transfer/README.md) (di chuyển nguyên thùng).
