@@ -295,7 +295,7 @@ flowchart TD
 
     SHIPPED --> MANUAL["Hãng báo lại ngoài hệ thống, Quản lý kho ghi tay<br/>đã lấy hàng / đang giao: ghi mốc hành trình theo chuyến, không đổi trạng thái"]
     MANUAL --> RESULT{"Kết quả giao"}
-    RESULT -->|"Thành công, POD nếu có"| DELIVERED["Đơn: Delivered<br/>đợt AFTER_DELIVERY đến hạn — công nợ phải thu"]
+    RESULT -->|"Thành công, kèm POD bắt buộc (1–5 file)"| DELIVERED["Đơn: Delivered<br/>đợt AFTER_DELIVERY đến hạn — công nợ phải thu"]
     RESULT -->|"Thất bại, có lý do"| FAILED["Đơn: Delivery Failed"]
     FAILED -->|"Hãng giao lại thành công, Quản lý kho ghi"| DELIVERED
     DELIVERED -.->|"Hãng báo sai: Quản lý kho sửa tay, có lý do"| FAILED
@@ -391,7 +391,7 @@ sequenceDiagram
     end
     alt Giao thành công
         CARRIER-->>WM: Báo đã giao (ngoài hệ thống)
-        WM->>SHIP: Ghi tay giao thành công (ngày giao, POD nếu có)
+        WM->>SHIP: Ghi tay giao thành công (ngày giao, POD bắt buộc 1–5 file)
         SHIP->>OM: Delivered
         OM->>PAY: Đợt AFTER_DELIVERY đến hạn (công nợ phải thu)
         CUST->>ACC: Chuyển khoản theo kỳ hạn
