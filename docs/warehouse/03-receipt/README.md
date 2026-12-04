@@ -37,7 +37,7 @@ Phiếu nhập kho là **điểm hàng hoá chính thức thuộc quyền kiểm
 
 - cập nhật tiến độ Đơn sản xuất (đã nhận / còn thiếu) ở [17](../../ecommerce/17-order-management/README.md);
 - sinh nhiệm vụ [Putaway](../05-putaway/README.md) — mỗi thùng một nhiệm vụ;
-- với hàng hoàn: báo [17](../../ecommerce/17-order-management/README.md) hàng đã về kho (căn cứ xử lý đơn `Returned` và hoàn tiền).
+- với hàng hoàn: báo [17](../../ecommerce/17-order-management/README.md) hàng đã về kho — căn cứ xử lý đơn `Returned` và hoàn tiền (hàng khách trả, hàng hoàn do lỗi hãng); *(✅ Chốt lại 2026-12-01)* hàng hoàn **không do lỗi hãng** (mọi lý do trừ thất lạc, hư hỏng) thì phiếu **chỉ nhập hàng**, không dẫn tới hoàn tiền — Sale quyết định giao lại hoặc chấm dứt ([17](../../ecommerce/17-order-management/README.md) §4.15).
 
 > ⚠️ Giả định: Tồn kho khả dụng để bán (available-to-promise) chỉ được cộng **sau khi Putaway hoàn tất**, không phải ngay khi nhập. Hàng ở khu nhận hàng coi là "đã nhận, chưa khả dụng" (`Inbound`). Xem [open-questions](../../open-questions/README.md).
 
@@ -96,7 +96,7 @@ Phiếu nhập kho là **điểm hàng hoá chính thức thuộc quyền kiểm
 | **Tồn `Inbound` ở khu nhận hàng** theo SKU + lô, **nằm trong từng thùng** (thùng `In Stock`) khi phiếu theo Đơn sản xuất được xác nhận | 05 Putaway, báo cáo tồn |
 | **Thùng sẵn sàng cất** — mọi thùng của phiếu theo Đơn sản xuất khi xác nhận | 05 Putaway |
 | **Tồn `Quarantine` ở khu cách ly** — thùng hàng hoàn khi phiếu hàng hoàn được xác nhận; chờ Quản lý kho quyết định | [20 §4.4](../20-inventory-control/README.md), [05](../05-putaway/README.md) (cất lại sau khi gỡ cách ly) |
-| **Sự kiện hàng hoàn đã về kho** (đơn, shipment / RMA, các thùng nhận) | [17](../../ecommerce/17-order-management/README.md), [15](../../ecommerce/15-payment/README.md) (hoàn tiền) |
+| **Sự kiện hàng hoàn đã về kho** (đơn, shipment / RMA, các thùng nhận) | [17](../../ecommerce/17-order-management/README.md), [15](../../ecommerce/15-payment/README.md) (hoàn tiền — trừ hàng hoàn không do lỗi hãng: chỉ nhập hàng, ca giao thất bại chờ Sale, *✅ 2026-12-01*) |
 
 ---
 
@@ -144,15 +144,19 @@ Phiếu nhập kho là **điểm hàng hoá chính thức thuộc quyền kiểm
 
 *(Đã chốt 2026-11-05)* Hàng hoàn gồm kiện hãng vận chuyển trả về kho (RTO — shipment `Delivery Failed` rồi hoàn về, [09](../09-shipping/README.md)) và hàng khách trả theo yêu cầu trả hàng đã duyệt (RMA — [17 §4.10](../../ecommerce/17-order-management/README.md)). Hàng hoàn **luôn** nhập qua phiếu này, không cộng thẳng tồn.
 
+> ✅ **Chốt lại 2026-12-02 ([open-questions D115](../../open-questions/README.md))**: phiếu hàng hoàn của **shipment hãng hoàn về không do lỗi hãng** (mọi lý do trừ `LOST`, `DAMAGED`) **không chọn khu `QUARANTINE`** — khi xác nhận, từng thùng nguyên về **khu xuất hàng (`DISPATCH`) nó đã xuất**, tồn `Available` (không vào ATP vì khu xuất hàng không phải vị trí lấy hàng), kèm một nhiệm vụ cất nguồn `CARRIER_RETURN` chờ sẵn (cất là tuỳ chọn). Thùng không xác định được khu xuất ban đầu → từ chối (`RETURN_DISPATCH_ORIGIN_UNKNOWN`). Thùng đã mở vẫn không nhập lại tồn như bước 12. Phiếu của RMA và của `LOST` / `DAMAGED` giữ nguyên các bước dưới.
+
+> ✅ **Chốt lại 2026-12-03 ([open-questions D117](../../open-questions/README.md))**: hàng hãng hoàn về không do lỗi hãng **không cất lên kệ nữa** — không có nhiệm vụ cất `CARRIER_RETURN`. Phiếu RTO: **kho nhận là kho đã xuất lô giao**, hệ thống tự điền theo lô đã chọn, **không cho chọn kho khác** (bước 9). Khi quét, **thùng hư** NV kho chọn **đưa vào một khu `QUARANTINE` của kho ngay trên phiếu**, từng thùng; thùng nguyên về khu xuất hàng ban đầu chờ giao lại. Thùng đã mở vẫn không nhập tồn (bước 12) nên không chọn được cách ly.
+
 9. **Tạo phiếu hàng hoàn** — NV kho chọn **shipment hoàn về** hoặc **RMA** của đơn, chọn khu `QUARANTINE` của kho → phiếu `Draft`.
 10. **Quét LPN từng thùng** — hệ thống chỉ nhận thùng **thuộc shipment / đơn được tham chiếu** (thùng đã xuất cho đơn đó); thùng khác bị từ chối. Mỗi thùng giữ nguyên mã LPN, SKU, **lô gốc** (mã Đơn sản xuất của lần nhập đầu — BR-03), số cái chuẩn / thùng; không cấp mã mới, không gán lô mới, nhãn rách thì in lại theo mã LPN (bước 4). NV kho ghi chú tình trạng bên ngoài nếu có.
 11. **Đối chiếu** — hệ thống hiện số thùng đã quét so với số thùng của shipment / RMA. Thiếu thùng → phiếu vẫn xác nhận được với các thùng thực có; Quản lý kho xử lý phần thiếu với hãng / khách **ngoài hệ thống** (✅ đã chốt 2026-11-05 — xem Edge case).
 12. **Xác nhận phiếu hàng hoàn** — hệ thống:
     - đưa từng thùng vào khu **`QUARANTINE`**: thùng `Consumed` → `In Stock` (giữ mã LPN gốc), tồn ở trạng thái **`Quarantine`** (không thuộc ATP), ghi dòng sổ biến động có chứng từ nguồn là phiếu hàng hoàn ([20](../20-inventory-control/README.md));
-    - báo [17](../../ecommerce/17-order-management/README.md) hàng đã về kho (căn cứ đơn `Returned` và hoàn tiền ở [15](../../ecommerce/15-payment/README.md));
+    - báo [17](../../ecommerce/17-order-management/README.md) hàng đã về kho (căn cứ đơn `Returned` và hoàn tiền ở [15](../../ecommerce/15-payment/README.md)); *(✅ Chốt lại 2026-12-01)* shipment hoàn về **không do lỗi hãng**: phiếu **chỉ nhập hàng** — không đóng số lượng trên đơn, không động tới tiền; ca giao thất bại (mở từ khi hãng báo hoàn hàng) chờ Sale quyết định và đơn treo `DELIVERY_FAILED`; ngày xác nhận phiếu là mốc tính N ngày; Sale đã chấm dứt ca trước khi hàng về thì phiếu chỉ nhập hàng, không treo đơn; đơn đang có yêu cầu trả hàng còn mở thì vẫn tất toán như luật cũ ([17](../../ecommerce/17-order-management/README.md) §4.15 bước 63, 67 — *✅ 2026-12-01 theo backend*);
     - phiếu → **`Closed`** (không mở nhiệm vụ cất).
 13. **Quản lý kho quyết định** từng thùng trong khu cách ly ([20 §4.4](../20-inventory-control/README.md)):
-    - **gỡ cách ly** → thùng được cất lại lên bin qua [05](../05-putaway/README.md), trở thành tồn `Available` của SKU riêng — dùng được cho **đơn sau của chính khách sở hữu**;
+    - **gỡ cách ly** → thùng được cất lại lên bin qua [05](../05-putaway/README.md), trở thành tồn `Available` của SKU riêng — dùng được cho **đơn sau của chính khách sở hữu**; *(✅ 2026-12-01)* thùng hoàn về **không do lỗi hãng** thì cất xong được **giữ (theo SKU) cho chuyến giao lại** của đơn trong lúc ca còn mở — ca chỉ giữ tồn khác của SKU sau khi chính thùng hoàn về của nó đã cất xong, đúng số đã về; Sale chấm dứt thì thùng là tồn tự do của SKU, phục vụ đơn sau của chính khách ([17](../../ecommerce/17-order-management/README.md) §4.15);
     - **ghi giảm** cả thùng bằng **điều chỉnh tồn có duyệt** (lý do `DAMAGED`…) ở [20 §4.3](../20-inventory-control/README.md).
 
 > ✅ Đã chốt 2026-11-05: phiếu hàng hoàn lập tại **kho xuất của đơn** (hàng hoàn về kho đã gửi); thùng hàng hoàn giữ nguyên mã LPN gốc; phiếu hàng hoàn đóng ngay khi xác nhận, việc gỡ cách ly / ghi giảm theo dõi ở [20](../20-inventory-control/README.md). Xem [open-questions](../../open-questions/README.md).
@@ -189,7 +193,7 @@ stateDiagram-v2
 
 ### Business rules
 
-- **BR-01:** Phiếu theo Đơn sản xuất chỉ tạo cho Đơn sản xuất **nhận được hàng** (BR-15), **chỉ tại đúng kho nhận** của Đơn sản xuất. **Một phiếu nhập = một Đơn sản xuất.** Đơn sản xuất `Draft`, `Pending Approval`, `Received`, `Closed`, `Cancelled` không nhận được.
+- **BR-01:** Phiếu theo Đơn sản xuất chỉ tạo cho Đơn sản xuất **nhận được hàng** (BR-15), **chỉ tại đúng kho nhận** của Đơn sản xuất. **Một phiếu nhập = một Đơn sản xuất.** Đơn sản xuất `Draft`, `Pending Approval` (chỉ còn trong lịch sử — *✅ Chốt lại 2026-11-20*), `Received`, `Closed`, `Cancelled` không nhận được.
 - **BR-02:** Tổng **số thùng** nhận luỹ kế của một dòng Đơn sản xuất ≤ **số thùng trên dòng**. Tổng tính trên **mọi phiếu nhập chưa huỷ** của Đơn sản xuất, kể cả phiếu nháp. Kiểm khi đếm và khi xác nhận. Vượt → **chặn**; thùng làm vượt không được nhận (không mở thùng để nhận một phần). ✅ Đã chốt 2026-11-05: không có dung sai nhận vượt (tính theo số thùng); dung sai cấu hình được là phạm vi sau. Xem [open-questions](../../open-questions/README.md).
 - **BR-03:** **Lô bắt buộc, tự gán** *(✅ Đã chốt 2026-11-05)*: mọi SKU riêng theo dõi theo lô ([01](../01-product-creation/README.md) BR-17). Lô của thùng nhập theo Đơn sản xuất = **mã Đơn sản xuất** của phiếu, hệ thống tự gán; người dùng không nhập, không sửa. Mọi thùng của một Đơn sản xuất — kể cả nhận qua nhiều phiếu — cùng một lô. Thùng hàng hoàn **giữ lô gốc**, không gán lô mới.
 - **BR-04:** Hàng chưa qua Putaway (`Inbound` ở khu nhận hàng) và hàng hoàn ở khu cách ly (`Quarantine`) **không** được tính vào tồn khả dụng bán.
@@ -206,8 +210,8 @@ stateDiagram-v2
 - **BR-10:** **Nhận thiếu** không đóng dòng Đơn sản xuất: phần thiếu vẫn mở để nhận ở phiếu sau. Chỉ **Điều phối sản xuất** **đóng thiếu** Đơn sản xuất ở [17](../../ecommerce/17-order-management/README.md); phiếu nhập không tự đóng Đơn sản xuất.
 - **BR-11:** Hàng nhập ghi tồn theo **đúng SKU trên dòng Đơn sản xuất**. Tồn thuộc SKU, **không gắn sẵn với đơn** (gắn đơn là việc phân bổ ở [17](../../ecommerce/17-order-management/README.md) / [20](../20-inventory-control/README.md)).
 - **BR-12:** **Chỉ nhập theo thùng** *(Đã chốt 2026-11-04)*: mọi hàng nhận đều nằm trong một thùng LPN; mỗi dòng nhập có ít nhất một thùng; số thực nhận của dòng bằng số thùng. Không có tồn ngoài thùng.
-- **BR-13:** **Mọi thùng đúng số cái chuẩn** *(Đã chốt 2026-11-05)*: số cái trong mỗi thùng nhận vào bằng **số cái chuẩn / thùng** của SKU ([01](../01-product-creation/README.md) BR-11). Thùng có số cái khác số chuẩn (thiếu hay thừa) **không được nhận**: trả nguyên thùng lại đơn vị sản xuất, phần tương ứng **vẫn mở** trên Đơn sản xuất.
-- **BR-14:** **Hàng hoàn** *(Đã chốt 2026-11-05)*: nhập qua phiếu hàng hoàn tham chiếu **một** shipment hoàn về hoặc **một** RMA; chỉ nhận thùng LPN thuộc shipment / đơn đó, thùng giữ mã LPN và **lô gốc** (BR-03); nhập **thẳng vào khu `QUARANTINE`** (tồn `Quarantine`, không qua `RECEIVING`, không mở nhiệm vụ cất). **Quản lý kho** quyết định gỡ cách ly (cất lại qua [05](../05-putaway/README.md)) hoặc ghi giảm bằng điều chỉnh có duyệt ([20](../20-inventory-control/README.md)).
+- **BR-13:** **Mọi thùng đúng số cái chuẩn** *(Đã chốt 2026-11-05)*: số cái trong mỗi thùng nhận vào bằng **số cái chuẩn / thùng** của SKU ([01](../01-product-creation/README.md) BR-11). Thùng có số cái khác số chuẩn (thiếu hay thừa) **không được nhận**: trả nguyên thùng lại đơn vị sản xuất, phần tương ứng **vẫn mở** trên Đơn sản xuất. *(✅ Chốt lại 2026-11-22)* Thùng nhập theo Đơn sản xuất phải có **quy cách thùng đủ kích thước và khối lượng thùng đầy** ([01](../01-product-creation/README.md) BR-03): thiếu thì dòng nhập bị từ chối, vì Inventory Item không còn số đo nào thay thế. Thùng hàng hoàn (BR-14) không kiểm điều này.
+- **BR-14:** **Hàng hoàn** *(Đã chốt 2026-11-05)*: nhập qua phiếu hàng hoàn tham chiếu **một** shipment hoàn về hoặc **một** RMA; chỉ nhận thùng LPN thuộc shipment / đơn đó, thùng giữ mã LPN và **lô gốc** (BR-03); nhập **thẳng vào khu `QUARANTINE`** (tồn `Quarantine`, không qua `RECEIVING`, không mở nhiệm vụ cất). **Quản lý kho** quyết định gỡ cách ly (cất lại qua [05](../05-putaway/README.md)) hoặc ghi giảm bằng điều chỉnh có duyệt ([20](../20-inventory-control/README.md)). *(✅ Chốt lại 2026-12-01)* Phiếu hàng hoàn của shipment hoàn về **không do lỗi hãng** chỉ nhập hàng, không động tới tiền; thùng gỡ cách ly cất xong được giữ (theo SKU) cho chuyến giao lại trong lúc ca còn mở — ca chỉ giữ tồn khác của SKU sau khi thùng của chính nó cất xong, đúng số đã về; ca đã chấm dứt trước khi hàng về thì phiếu chỉ nhập hàng, không treo đơn, không mở ca mới (*✅ 2026-12-01 theo backend*; [17](../../ecommerce/17-order-management/README.md) BR-38).
 - **BR-15:** **Trạng thái Đơn sản xuất nhận được hàng:** `In Production` / `Partially Received`. Đơn sản xuất **bật cờ cần duyệt mẫu in** mà mẫu chưa được khách duyệt (`Sent` / `Accepted` / `Sample Pending`) → **chặn** nhập kho. Đơn sản xuất **không bật** cờ mà còn `Sent` / `Accepted` → nhận được; lúc xác nhận phiếu, hệ thống tự chuyển Đơn sản xuất qua `In Production` rồi `Partially Received` / `Received` (✅ đã chốt 2026-11-05, §4.1).
 
 ### Edge case
@@ -234,7 +238,8 @@ stateDiagram-v2
 | Quét thùng hàng hoàn không thuộc shipment / đơn được tham chiếu | Từ chối thùng đó (BR-14); kiểm lại chứng từ tham chiếu |
 | Hàng hoàn về thiếu thùng so với shipment / RMA | ✅ Đã chốt 2026-11-05: xác nhận các thùng thực có; Quản lý kho xử lý phần thiếu với hãng vận chuyển / khách ngoài hệ thống; báo Sale. Xem [open-questions](../../open-questions/README.md) |
 | Thùng hàng hoàn đã bị mở / nghi thiếu cái | Vẫn nhận cả thùng vào `QUARANTINE`, ghi chú tình trạng; Quản lý kho ghi giảm bằng điều chỉnh có duyệt nếu không dùng được ([20](../20-inventory-control/README.md)) |
-| Thùng hàng hoàn nguyên vẹn | Quản lý kho gỡ cách ly → cất lại lên bin ([05](../05-putaway/README.md)); dùng cho đơn sau của chính khách sở hữu SKU |
+| Thùng hàng hoàn nguyên vẹn | Quản lý kho gỡ cách ly → cất lại lên bin ([05](../05-putaway/README.md)); dùng cho đơn sau của chính khách sở hữu SKU; hàng hoàn không do lỗi hãng: trong lúc ca còn mở, giữ (theo SKU) cho chuyến giao lại của đơn — chỉ sau khi thùng của chính ca cất xong, đúng số đã về (*✅ 2026-12-01*) |
+| Hàng hoàn về sau khi Sale đã chấm dứt ca (khách huỷ khi hàng còn trên đường) *(✅ 2026-12-01)* | Phiếu hàng hoàn chỉ nhập hàng vào `QUARANTINE`; không treo đơn, không mở ca mới, không thu phí lần hai; gỡ cách ly thì là tồn tự do của SKU riêng của khách ([17](../../ecommerce/17-order-management/README.md) §4.15 bước 63) |
 
 ---
 
