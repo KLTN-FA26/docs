@@ -374,7 +374,7 @@ Trường có dấu `?` là tùy chọn; để trống thì hệ thống **khôn
 | Module | Quan hệ |
 |--------|---------|
 | [05 · Putaway](../05-putaway/README.md) | Nhận danh sách bin gợi ý (đã trừ giữ chỗ của lượt cất); điểm đứng của bin và lộ trình lượt cất vẽ trên bản đồ; kiểm lại ràng buộc (kể cả thùng vừa bin) tại bin được quét; khu `RECEIVING` là vị trí nguồn; thùng không vừa bin nào hoặc kho đầy cất vào khu `OVERFLOW` |
-| [07 · Picking](../07-picking/README.md) | Phân bổ chỉ từ vị trí cho phép lấy hàng và dùng được; quét mã vị trí và LPN khi lấy; thùng đã lấy đưa vào `STAGING` (giữ cho đơn) hoặc thẳng sang khu xuất hàng `DISPATCH` (mặc định) |
+| [07 · Picking](../07-picking/README.md) | Phân bổ chỉ từ vị trí cho phép lấy hàng và dùng được; xác nhận lấy hàng bằng quét LPN (vị trí chỉ là chỉ dẫn; mã vị trí chỉ quét khi báo thiếu); thùng đã lấy đưa vào `STAGING` (giữ cho đơn) hoặc thẳng sang khu xuất hàng `DISPATCH` (mặc định) |
 | [03 · Receipt](../03-receipt/README.md) / [08 · Outbound Check & Labeling](../08-packing/README.md) | Thùng thành phẩm nhập ở `RECEIVING`, hàng lỗi / hoàn về ở `QUARANTINE`; kiểm thùng & dán nhãn giao **tại khu xuất hàng `DISPATCH`** |
 | [17 · Order Management](../../ecommerce/17-order-management/README.md) | Quản lý kho quyết định dùng khu chờ xuất `STAGING` cho đơn; Điều phối sản xuất (lập Đơn sản xuất) xem **Bảng sức chứa kho** (kèm %) (cảnh báo, không chặn); Sale chọn kho xuất chỉ nhận cảnh báo trong hộp chọn kho, không xem bảng (*✅ Chốt lại 2026-11-29*); Đơn sản xuất đang mở tạo nên cột Sắp về |
 | [09 · Shipping](../09-shipping/README.md) | Địa chỉ kho in trên nhãn giao hàng và biên bản; thùng đã dán nhãn gom theo shipment, chờ xe ở khu xuất hàng `DISPATCH` |
