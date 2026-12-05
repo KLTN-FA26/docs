@@ -275,7 +275,7 @@ flowchart TD
     PICKED --> CHECK_START["NV kho bắt đầu phiên kiểm thùng tại khu xuất hàng DISPATCH<br/>máy chủ phát nhãn; Thử quét chỉ để thử, không ghi gì<br/>thùng hư hỏng: loại → Removed, cất lại vào QUARANTINE"]
 
     CHECK_START --> LABEL["Kích thước, khối lượng theo quy cách thùng của SKU<br/>web in bộ mẫu in (nhãn 100×150 + bảng In toàn bộ, một PDF; ghi người / lúc), dán lên từng thùng<br/>nhãn không khoá đơn — huỷ / đổi địa chỉ được tới khi xe đầu tiên chở hàng của đơn bàn giao"]
-    LABEL --> COMPLETE{"Đã kiểm thùng (bộ mẫu in đã in):<br/>đủ thùng?"}
+    LABEL --> COMPLETE{"Đã kiểm thùng (bộ mẫu in đã in, chưa cũ):<br/>đủ thùng?"}
     COMPLETE -->|Đủ| PACKED["Phiên kiểm thùng: Completed<br/>Đơn: Packed — đã kiểm đủ thùng và dán nhãn<br/>Shipment: Ready to Dispatch"]
     COMPLETE -->|"Thiếu, đơn được giao một phần"| PART["Đơn: Partially Fulfilled<br/>Shipment: Ready to Dispatch<br/>phần còn lại lấy bổ sung sau, cùng kho xuất"]
     PART -.->|"phần còn lại về kho xuất"| RECV
@@ -289,7 +289,7 @@ flowchart TD
     WB_IN --> WAYBILL
     WAYBILL -->|Có| PRINT["In bộ chứng từ bàn giao — một PDF:<br/>02-VT từng đơn → biên bản bàn giao → biên bản giao nhận từng shipment → sơ đồ xếp<br/>ghi người / lúc; đổi lô, địa chỉ, tài xế, biển số, mã vận đơn → in lại"]
     PRINT --> TICK["Tick đủ chứng từ của lần in"]
-    TICK --> GATE{"Đợt BEFORE_DELIVERY áp cho shipment đã Paid?<br/>đơn không treo, không thùng Cần in lại nhãn"}
+    TICK --> GATE{"Đợt BEFORE_DELIVERY áp cho shipment đã Paid<br/>(hoặc Sale cho phép đợt giao đi trước khi trả)?<br/>đơn không treo, không thùng Cần in lại nhãn"}
     GATE -->|Chưa| BLOCK["Từ chối xác nhận bàn giao cả chuyến<br/>gỡ lô đó khỏi xe (Gỡ lô khỏi xe — tính lại sơ đồ xe, in lại bộ), lô chờ ở khu DISPATCH<br/>hoặc chờ Kế toán ghi nhận đủ tiền"]
     BLOCK -.-> GATE
     GATE -->|Rồi| HANDOVER["Xác nhận bàn giao — tất cả hoặc không, ký trên giấy<br/>Shipment: Handed Over, chuyến Dispatched"]
@@ -701,7 +701,7 @@ Chi tiết: [14 · §5.2 Hợp đồng mua bán](../ecommerce/14-cart-and-order/
 | Mốc đến hạn của đợt | Chuyển `Due` khi | Ảnh hưởng tới đơn |
 |---------------------|------------------|-------------------|
 | `ON_SIGNING` | Hợp đồng `Signed` | Chưa thu đủ → đơn `Pending Payment` |
-| `BEFORE_DELIVERY` | Đơn `Ready to Fulfill` | Chưa `Paid` → chặn bàn giao vận chuyển ([09](../warehouse/09-shipping/README.md) BR-04) |
+| `BEFORE_DELIVERY` | Đơn `Ready to Fulfill` | Chưa `Paid` → chặn bàn giao vận chuyển ([09](../warehouse/09-shipping/README.md) BR-04); trừ đợt giao Sale **cho phép giao trước khi trả** — tiền vẫn là nợ ([15](../ecommerce/15-payment/README.md) §4.14, *✅ 2026-12-05*) |
 | `AFTER_DELIVERY` | Đơn `Delivered` (+ N ngày là hạn trả) | Công nợ phải thu có kỳ hạn |
 
 **Hợp đồng mua bán (Sales Contract):**
