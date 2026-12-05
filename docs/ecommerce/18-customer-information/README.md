@@ -401,7 +401,7 @@ stateDiagram-v2
   - **Sửa chữ địa chỉ chi tiết sau khi đã chọn gợi ý → toạ độ bị xoá** (địa chỉ không còn là địa chỉ đã chọn trên bản đồ).
   - Dịch vụ gợi ý không có kết quả, lỗi hoặc chưa cấu hình → ô hoạt động như ô nhập thường, **không báo lỗi** (chỉ dòng trạng thái).
   - Vĩ độ và kinh độ luôn đi cùng nhau: cả hai có, hoặc cả hai trống.
-  - *(✅ Chủ dự án chốt 2026-12-04 — [open-questions D143](../../open-questions/README.md))* Nguồn toạ độ (`geo_source`) có thêm giá trị **`PIN`** — toạ độ do người dùng **kéo ghim** trên bản đồ — dùng chung cho điểm đi tính phí vận chuyển của kho ([06](../../warehouse/06-warehouse-map-slotting/README.md) BR-24), địa chỉ của khách và các cột nguồn toạ độ khác (bên cạnh `GOONG`).
+  - *(✅ Chủ dự án chốt 2026-12-04 — [open-questions D143](../../open-questions/README.md))* Nguồn toạ độ (`geo_source`) có thêm giá trị **`PIN`** — toạ độ do người dùng **kéo ghim** trên bản đồ — dùng chung cho địa chỉ kho ([06](../../warehouse/06-warehouse-map-slotting/README.md) BR-24; *✅ 2026-12-05 — [D146](../../open-questions/README.md)*), địa chỉ của khách và các cột nguồn toạ độ khác (bên cạnh `GOONG`).
 
   > ⚠️ Giả định: **không bổ sung toạ độ** cho địa chỉ đã có trước ngày áp dụng; chỉ địa chỉ tạo mới hoặc sửa sau đó mới có toạ độ. Xem [open-questions G16](../../open-questions/README.md).
 
