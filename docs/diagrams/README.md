@@ -9,7 +9,7 @@ Tất cả sơ đồ vẽ bằng **Mermaid**. Trên GitHub/GitLab và hầu hế
 > **Đã chốt 2026-11-05:** khách sỉ **đặt theo số thùng** (báo giá, đơn, hợp đồng, Đơn sản xuất ghi **số thùng**, kèm số cái); **giá vẫn theo cái**, MOQ và bậc giá theo số thùng ([01](../warehouse/01-product-creation/README.md) BR-11, [14](../ecommerce/14-cart-and-order/README.md) BR-08). **Mọi thùng đúng số cái chuẩn** của SKU: kho đếm số thùng, **thùng lệch số chuẩn không nhận** ([03](../warehouse/03-receipt/README.md) BR-13); không còn thùng lẻ. Giữ hàng / phân bổ một dòng = **chọn đủ N thùng** theo **FIFO** (ngày nhập); thiếu thùng thì phần thiếu (tính theo thùng) đi Đơn sản xuất ([07](../warehouse/07-picking/README.md) BR-03).
 >
 > **Đã chốt 2026-11-05 (bổ sung):**
-> - **Vai trò:** **Nhân viên Sale** chọn kho xuất, treo / gỡ treo đơn, cho phép giao một phần, nhắc khách duyệt mẫu in (thẻ do hệ thống tự đăng) và báo tiến độ cho khách. *(✅ Cập nhật 2026-11-07:)* **Điều phối sản xuất** lập và theo dõi Đơn sản xuất (ghi nhận `Accepted`, tiến độ, mẫu in, đóng thiếu / huỷ, Đơn sản xuất bù). **Quản lý kinh doanh (Sales Manager)** duyệt và gửi Đơn sản xuất *(✅ Chốt lại 2026-11-20: Điều phối sản xuất gửi, không duyệt; Sales Manager được báo khi Đơn sản xuất được gửi)*. **Quản lý kho** của kho xuất release đơn, tạo task và giao người, quyết định khu chờ xuất, chuyển task sang khu xuất hàng (`DISPATCH`), ghi nhận kết quả giao. Không còn role Điều phối đơn hàng hay Inventory Planner.
+> - **Vai trò:** **Nhân viên Sale** chọn kho xuất *(✅ 2026-12-06: khi hệ thống không tự chọn được kho của báo giá; đổi khi còn đổi được)*, treo / gỡ treo đơn, cho phép giao một phần, nhắc khách duyệt mẫu in (thẻ do hệ thống tự đăng) và báo tiến độ cho khách. *(✅ Cập nhật 2026-11-07:)* **Điều phối sản xuất** lập và theo dõi Đơn sản xuất (ghi nhận `Accepted`, tiến độ, mẫu in, đóng thiếu / huỷ, Đơn sản xuất bù). **Quản lý kinh doanh (Sales Manager)** duyệt và gửi Đơn sản xuất *(✅ Chốt lại 2026-11-20: Điều phối sản xuất gửi, không duyệt; Sales Manager được báo khi Đơn sản xuất được gửi)*. **Quản lý kho** của kho xuất release đơn, tạo task và giao người, quyết định khu chờ xuất, chuyển task sang khu xuất hàng (`DISPATCH`), ghi nhận kết quả giao. Không còn role Điều phối đơn hàng hay Inventory Planner.
 > - **Đơn sản xuất** (tên cũ "Yêu cầu sản xuất") là **một chứng từ chung** cho xưởng của công ty và đối tác ngoài, gửi qua **kênh kết nối** của đơn vị sản xuất; Đơn sản xuất bật cờ **cần duyệt mẫu in** phải được khách duyệt mẫu trước khi in hàng loạt ([17](../ecommerce/17-order-management/README.md) §4.3).
 > - **Mỗi đơn bán có đúng một kho xuất**; mọi Đơn sản xuất của đơn có kho nhận = kho xuất; không tách giao từ hai kho, **không có chuyển kho** (module chuyển kho giữa các kho đã bỏ) ([17](../ecommerce/17-order-management/README.md) BR-22, [20](../warehouse/20-inventory-control/README.md) BR-17).
 > - Ly / bao bì **không có hạn dùng**: không FEFO, không cảnh báo cận hạn; **lô bắt buộc** — hệ thống tự gán lô = mã Đơn sản xuất khi nhập kho, hàng hoàn giữ lô gốc.
@@ -47,7 +47,7 @@ Chi tiết: [17 · Order Management §4.3](../ecommerce/17-order-management/READ
 
 ```mermaid
 flowchart TD
-    START_ORDER(["Đơn Confirmed, Sale đã chọn kho xuất<br/>kiểm tồn SKU riêng tại kho xuất, tính cho đợt giao sớm nhất trước<br/>một đợt giao còn thiếu thùng — cảnh báo PO_NEEDED nếu sắp tới hạn"]) --> PO_DRAFT["Điều phối sản xuất lập Đơn sản xuất cho phần thiếu của một đợt giao — Draft<br/>ngày cần hàng = ngày bắt đầu cửa sổ giao của đợt<br/>đơn vị sản xuất chọn từ danh mục, kho nhận = kho xuất của đơn<br/>dòng: SKU riêng, số thùng thiếu, số cái / thùng, bộ file thiết kế đã chốt<br/>cờ cần duyệt mẫu in: mặc định bật khi SKU sản xuất lần đầu"]
+    START_ORDER(["Đơn Confirmed, đã có kho xuất (kho của báo giá, hoặc Sale chọn)<br/>kiểm tồn SKU riêng tại kho xuất, tính cho đợt giao sớm nhất trước<br/>một đợt giao còn thiếu thùng — cảnh báo PO_NEEDED nếu sắp tới hạn"]) --> PO_DRAFT["Điều phối sản xuất lập Đơn sản xuất cho phần thiếu của một đợt giao — Draft<br/>ngày cần hàng = ngày bắt đầu cửa sổ giao của đợt<br/>đơn vị sản xuất chọn từ danh mục, kho nhận = kho xuất của đơn<br/>dòng: SKU riêng, số thùng thiếu, số cái / thùng, bộ file thiết kế đã chốt<br/>cờ cần duyệt mẫu in: mặc định bật khi SKU sản xuất lần đầu"]
     PO_DRAFT --> CAP{"Thể tích Đơn sản xuất lớn hơn còn trống dự kiến<br/>hoặc còn trống nếu duyệt hết của kho nhận?"}
     CAP -->|"Có — cảnh báo Điều phối sản xuất, không chặn"| PO_SEND
     CAP -->|Không| PO_SEND["Điều phối sản xuất thoả thuận với đơn vị sản xuất rồi gửi — không qua duyệt<br/>bảng sức chứa tính lại lúc gửi, vượt thì cảnh báo, không chặn"]
@@ -230,7 +230,7 @@ Chi tiết: [17 · Order Management §4.2–4.6](../ecommerce/17-order-managemen
 
 ### 2.1. Flowchart tổng thể
 
-> **Đã chốt 2026-11-05:** **mỗi đơn có đúng một kho xuất** — Sale chọn khi đơn `Confirmed`, hệ thống gợi ý (ưu tiên kho đang có đủ hàng của các SKU trong đơn, rồi tới kho còn chỗ — ✅ C3) và hiện còn trống dự kiến của các kho. Chỉ giữ hàng có sẵn **tại kho xuất**; hàng dư ở kho khác không dùng cho đơn đó; mọi Đơn sản xuất của đơn có kho nhận = kho xuất; **không bao giờ tách giao từ hai kho**, đơn vẫn giao nhiều đợt (theo **lịch giao** của hợp đồng, hoặc giao một phần) từ cùng kho xuất ([17](../ecommerce/17-order-management/README.md) §4.2, §4.5, BR-22, BR-29, [20](../warehouse/20-inventory-control/README.md) BR-17). ✅ Đã chốt 2026-11-05: kho xuất chỉ đổi được khi đơn chưa có hàng giữ và chưa có Đơn sản xuất từ `Sent` trở đi. Xem [open-questions](../open-questions/README.md).
+> **Đã chốt 2026-11-05:** **mỗi đơn có đúng một kho xuất** — Sale chọn khi đơn `Confirmed` *(✅ 2026-12-06: nay hệ thống tự chọn kho dự kiến xuất của báo giá, Sale chọn khi không được)*, hệ thống gợi ý (ưu tiên kho đang có đủ hàng của các SKU trong đơn, rồi tới kho còn chỗ — ✅ C3) và hiện còn trống dự kiến của các kho. Chỉ giữ hàng có sẵn **tại kho xuất**; hàng dư ở kho khác không dùng cho đơn đó; mọi Đơn sản xuất của đơn có kho nhận = kho xuất; **không bao giờ tách giao từ hai kho**, đơn vẫn giao nhiều đợt (theo **lịch giao** của hợp đồng, hoặc giao một phần) từ cùng kho xuất ([17](../ecommerce/17-order-management/README.md) §4.2, §4.5, BR-22, BR-29, [20](../warehouse/20-inventory-control/README.md) BR-17). ✅ Đã chốt 2026-11-05: kho xuất chỉ đổi được khi đơn chưa có hàng giữ và chưa có Đơn sản xuất từ `Sent` trở đi. Xem [open-questions](../open-questions/README.md).
 
 > **Đã chốt 2026-11-05:** dòng đơn ghi **số thùng N**; mọi thùng đúng số cái chuẩn nên giữ hàng / phân bổ = **chọn đủ N thùng LPN** của SKU tại kho xuất, theo **FIFO** (ngày nhập). Chỉ có sẵn k < N thùng thì giữ k thùng, **N − k thùng còn lại là thiếu** — Điều phối sản xuất lập Đơn sản xuất cho phần thiếu (tính theo thùng) hoặc Sale giảm số thùng với khách ([07](../warehouse/07-picking/README.md) BR-03, [17](../ecommerce/17-order-management/README.md) §4.2, BR-21, [open-questions C32](../open-questions/README.md)).
 
@@ -238,7 +238,7 @@ Chi tiết: [17 · Order Management §4.2–4.6](../ecommerce/17-order-managemen
 
 ```mermaid
 flowchart TD
-    CONF(["Đơn: Confirmed<br/>hợp đồng Signed, đủ đợt ON_SIGNING"]) --> WH_SELECT["Sale chọn kho xuất — một kho cho cả đơn<br/>hệ thống gợi ý: ưu tiên kho đủ hàng, rồi kho còn chỗ<br/>hiện tồn khả dụng và còn trống dự kiến từng kho<br/>(✅ 2026-11-29: Sale chỉ thấy số thùng và cảnh báo thiếu chỗ, không thấy m³)"]
+    CONF(["Đơn: Confirmed<br/>hợp đồng Signed, đủ đợt ON_SIGNING"]) --> WH_SELECT["Hệ thống chọn kho dự kiến xuất của báo giá gốc — một kho cho cả đơn (✅ 2026-12-06)<br/>không được (báo giá không có kho, kho ngừng hoạt động): Sale chọn<br/>hệ thống gợi ý: ưu tiên kho đủ hàng, rồi kho còn chỗ<br/>hiện tồn khả dụng và còn trống dự kiến từng kho<br/>(✅ 2026-11-29: Sale chỉ thấy số thùng và cảnh báo thiếu chỗ, không thấy m³)"]
     WH_SELECT --> CHECK["Hệ thống kiểm tồn SKU riêng khả dụng tại kho xuất, theo số thùng<br/>hàng dư từ đơn trước, hàng trả đã gỡ cách ly<br/>giữ đủ N thùng của dòng, hoặc số thùng có sẵn<br/>thùng đã giữ tính cho đợt giao sớm nhất trước"]
     CHECK --> ENOUGH{"Đủ hàng tại kho xuất<br/>cho đợt giao kế tiếp?"}
 
@@ -331,7 +331,7 @@ sequenceDiagram
     participant CARRIER as Bên vận chuyển (ngoài hệ thống)
     actor CUST as Khách hàng sỉ
 
-    SALE->>OM: Đơn Confirmed — chọn kho xuất (hệ thống gợi ý)
+    OM->>OM: Đơn Confirmed — chọn kho dự kiến xuất của báo giá làm kho xuất (không được thì Sale chọn, hệ thống gợi ý)
     OM->>INVSYS: Kiểm tồn SKU riêng tại kho xuất theo số thùng, giữ đủ N thùng mỗi dòng (hoặc số thùng có sẵn)
     alt Thiếu thùng
         PC->>PO: Lập Đơn sản xuất cho phần thiếu của một đợt giao (kho nhận = kho xuất) và gửi, không qua duyệt (luồng §1)
@@ -582,7 +582,7 @@ flowchart TD
     CREDIT -->|Không| ONSIGN{"Đợt ON_SIGNING đã thu đủ<br/>hoặc không có?"}
     ONSIGN -->|Chưa| PP["Đơn: Pending Payment<br/>khách chuyển khoản, Kế toán lập phiếu thu cho đợt"]
     PP -->|"Thu đủ"| CONFIRMED
-    ONSIGN -->|Rồi| CONFIRMED(["Đơn: Confirmed → Sale chọn kho xuất, kiểm tồn và Fulfillment — §2"])
+    ONSIGN -->|Rồi| CONFIRMED(["Đơn: Confirmed → kho xuất theo báo giá (không được thì Sale chọn), kiểm tồn và Fulfillment — §2"])
     CONFIRMED -.-> SCHED["Giao theo lịch giao — §2, 17 §4.5<br/>xuất kho theo đợt, ngày bắt đầu cửa sổ giao không ảnh hưởng bàn giao<br/>dời cửa sổ giao: mã lý do và bằng chứng khách đồng ý"]
     CONFIRMED -.-> AFTER["Đợt BEFORE_DELIVERY chặn bàn giao tới khi Paid — gắn đợt giao thì chỉ chặn đợt đó<br/>sau giao: đợt AFTER_DELIVERY là công nợ phải thu<br/>phí khuôn / bản in nằm trong các đợt như hàng hoá<br/>mọi đợt Paid và đơn hoàn tất → hợp đồng Completed"]
     CONFIRMED -.-> EINV["Song song: mỗi lần giao thành công — shipment Delivered<br/>hoá đơn nháp → Kế toán phát hành qua nhà cung cấp hoá đơn điện tử (21)<br/>hoá đơn theo lần giao, không theo đợt thanh toán — §3.5"]
@@ -643,7 +643,7 @@ stateDiagram-v2
     OnHold --> PendingPayment: Kế toán duyệt, còn đợt ON_SIGNING
     OnHold --> Confirmed: Kế toán duyệt / gỡ treo
     PendingPayment --> Confirmed: Thu đủ đợt ON_SIGNING
-    Confirmed --> ReadyToFulfill: Chọn kho xuất, đủ hàng
+    Confirmed --> ReadyToFulfill: Có kho xuất, đủ hàng
     Confirmed --> AwaitingStock: Thiếu, Đơn sản xuất đã gửi
     AwaitingStock --> ReadyToFulfill: Nhận đủ hàng
     AwaitingStock --> PartiallyFulfilled: Giao trước phần có sẵn
