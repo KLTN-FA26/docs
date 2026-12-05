@@ -393,7 +393,7 @@ stateDiagram-v2
 
 **Gợi ý địa chỉ** *(✅ Đã chốt 2026-12-01 — đổi số từ BR-13 khi đưa `main` vào `develop`, 2026-12-02)*
 
-- **BR-29:** **Gợi ý địa chỉ & toạ độ** *(✅ Đã chốt 2026-12-01)* — áp cho mọi ô nhập địa chỉ: sổ địa chỉ trên cổng khách (cổng khách có ô nhập địa chỉ); hãng vận chuyển chỉ là danh mục khai báo tay nên không còn ô địa chỉ điểm lấy hàng ([09](../../warehouse/09-shipping/README.md)). Màn nhân viên **không có ô nhập địa chỉ của khách**: nhân viên xem sổ địa chỉ, và đổi địa chỉ giao của đơn chọn một mục có sẵn trong sổ, mang theo toạ độ của mục đó ([17](../17-order-management/README.md) BR-32). Ở các ô nhập địa chỉ:
+- **BR-29:** **Gợi ý địa chỉ & toạ độ** *(✅ Đã chốt 2026-12-01)* — áp cho mọi ô nhập địa chỉ: sổ địa chỉ trên cổng khách (cổng khách có ô nhập địa chỉ); bên vận chuyển ở ngoài hệ thống (và hệ thống không có danh mục hãng — ✅ 04/12/2026) nên không có ô địa chỉ điểm lấy hàng ([09](../../warehouse/09-shipping/README.md)). Màn nhân viên **không có ô nhập địa chỉ của khách**: nhân viên xem sổ địa chỉ, và đổi địa chỉ giao của đơn chọn một mục có sẵn trong sổ, mang theo toạ độ của mục đó ([17](../17-order-management/README.md) BR-32). Ở các ô nhập địa chỉ:
   - Gõ địa chỉ chi tiết **từ 3 ký tự** → hệ thống gợi ý địa chỉ từ dịch vụ bản đồ **Goong**; chỉ tìm khi người dùng ngừng gõ một nhịp ngắn (debounce), không tìm theo từng phím.
   - **Chọn một gợi ý** → điền địa chỉ chi tiết và lưu **toạ độ** (vĩ độ / kinh độ, nguồn `GOONG`). Phường / xã, tỉnh / thành chỉ điền sẵn khi tên Goong trả về khớp **đúng một** mục của danh mục đơn vị hành chính; không khớp thì người dùng chọn như hiện nay.
   - **Toạ độ chỉ đến từ gợi ý người dùng đã chọn.** Hệ thống **không tự tra toạ độ** từ chữ người dùng gõ: tra mù một địa chỉ mơ hồ có thể ra sai chỗ mà không báo (ví dụ "Lô CN3 KCN Quang Minh" ra một nơi ở Hưng Yên thay vì Mê Linh, Hà Nội).
@@ -401,6 +401,7 @@ stateDiagram-v2
   - **Sửa chữ địa chỉ chi tiết sau khi đã chọn gợi ý → toạ độ bị xoá** (địa chỉ không còn là địa chỉ đã chọn trên bản đồ).
   - Dịch vụ gợi ý không có kết quả, lỗi hoặc chưa cấu hình → ô hoạt động như ô nhập thường, **không báo lỗi** (chỉ dòng trạng thái).
   - Vĩ độ và kinh độ luôn đi cùng nhau: cả hai có, hoặc cả hai trống.
+  - *(✅ Chủ dự án chốt 2026-12-04 — [open-questions D143](../../open-questions/README.md))* Nguồn toạ độ (`geo_source`) có thêm giá trị **`PIN`** — toạ độ do người dùng **kéo ghim** trên bản đồ — dùng chung cho điểm đi tính phí vận chuyển của kho ([06](../../warehouse/06-warehouse-map-slotting/README.md) BR-24), địa chỉ của khách và các cột nguồn toạ độ khác (bên cạnh `GOONG`).
 
   > ⚠️ Giả định: **không bổ sung toạ độ** cho địa chỉ đã có trước ngày áp dụng; chỉ địa chỉ tạo mới hoặc sửa sau đó mới có toạ độ. Xem [open-questions G16](../../open-questions/README.md).
 
