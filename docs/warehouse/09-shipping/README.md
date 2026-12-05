@@ -134,7 +134,7 @@ Doanh nghiệp **không có đội xe riêng**: mọi lần giao đều do đơn
 
 ### 4.0. Ước tính tải (trước khi kiểm thùng)
 
-1. ~~Sale / Quản lý kho~~ **Quản lý kho của kho xuất** *(✅ Chốt lại 2026-11-29)* **ước tính tải** cho **một đơn** hoặc **một đợt giao** của đơn, từ `Confirmed` tới khi kiểm thùng xong; đơn phải đã có **kho xuất** (Sale chọn khi `Confirmed` — [17](../../ecommerce/17-order-management/README.md)). Quản lý kho của kho khác không ước tính được đơn đó; Sale không ước tính (BR-30).
+1. ~~Sale / Quản lý kho~~ **Quản lý kho của kho xuất** *(✅ Chốt lại 2026-11-29)* **ước tính tải** cho **một đơn** hoặc **một đợt giao** của đơn, từ `Confirmed` tới khi kiểm thùng xong; đơn phải đã có **kho xuất** (kho của báo giá, hệ thống chọn khi `Confirmed`; không được thì Sale chọn — [17](../../ecommerce/17-order-management/README.md) BR-22). Quản lý kho của kho khác không ước tính được đơn đó; Sale không ước tính (BR-30).
 2. Hệ thống quy từng dòng thành **thùng**:
    - dòng **đã phân bổ**: dùng đúng các thùng LPN đã phân bổ ([07](../07-picking/README.md) BR-03);
    - dòng **chưa phân bổ**: lấy đúng **số thùng** của dòng (dòng đơn ghi số lượng theo số thùng — [01](../01-product-creation/README.md) BR-11);
@@ -148,7 +148,7 @@ Doanh nghiệp **không có đội xe riêng**: mọi lần giao đều do đơn
 6. **Ước tính thử từ file Excel** *(Quyết định 02/11/2026, LP2-9)*: màn hình "Ước tính thử" đọc danh sách kiện từ **file Excel theo mẫu** (đọc ngay trên trình duyệt), gồm cả **cột khối lượng** của kiện (cùng kích thước) để tính tải trọng; chọn loại xe và **một trong 6 chế độ chọn xe** ở §4.2, rồi chạy thử xếp xe để xem số xe dự kiến và sơ đồ 3D (ghi rõ "Chạy thử — không lưu").
    - **Không lưu gì**: không tạo ước tính, không gắn với đơn nào, không tạo kế hoạch chuyến xe.
    - Dùng quyền tạo ước tính tải hiện có; cùng giới hạn tối đa 3.000 thùng. *(✅ Chốt lại 2026-11-29)* Chỉ Quản lý kho dùng; Sale không còn màn này.
-7. **Ước tính ngân sách vận chuyển trên báo giá** *(✅ 2026-11-29; chốt lại 2026-12-01 — thay "ô ước lượng vận chuyển"; giữ lại 02/12/2026)* — Sale bấm trên báo giá ([14](../../ecommerce/14-cart-and-order/README.md) BR-34): hệ thống chạy **cùng lõi xếp xe** với số thùng **từng đợt** của báo giá và quy cách thùng của SKU, trước khi có đơn và kho xuất (kho dự kiến xuất của báo giá chỉ để tính tuyến), rồi lấy giá một xe từ **bảng giá thuê xe** (không hỏi hãng nào). Đây **không phải** ước tính tải: không lưu ở module này, không gắn đơn, không tạo kế hoạch xe, không cần quyền ước tính tải hay danh mục loại xe.
+7. **Ước tính ngân sách vận chuyển trên báo giá** *(✅ 2026-11-29; chốt lại 2026-12-01 — thay "ô ước lượng vận chuyển"; giữ lại 02/12/2026)* — Sale bấm trên báo giá ([14](../../ecommerce/14-cart-and-order/README.md) BR-34): hệ thống chạy **cùng lõi xếp xe** với số thùng **từng đợt** của báo giá và quy cách thùng của SKU, trước khi có đơn và kho xuất (kho dự kiến xuất của báo giá là điểm đi; *từ 2026-12-06 thành kho xuất khi đơn `Confirmed` — [17](../../ecommerce/17-order-management/README.md) BR-22*), rồi lấy giá một xe từ **bảng giá thuê xe** (không hỏi hãng nào). Đây **không phải** ước tính tải: không lưu ở module này, không gắn đơn, không tạo kế hoạch xe, không cần quyền ước tính tải hay danh mục loại xe.
 
 ### 4.1. Mã chuyến nội bộ
 

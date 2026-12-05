@@ -420,7 +420,7 @@ Giữ hàng có hai tầng, đều **chỉ trên tồn của kho xuất** của 
   | `PUT_BACK` | Cất lại thùng đã trừ tồn của đơn bị huỷ |
 
   Dòng sổ không sửa, không xoá.
-- **BR-17 — Một kho xuất cho mỗi đơn.** Giữ theo SKU và phân bổ cho một đơn chỉ lấy tồn của **kho xuất** của đơn (Sale chọn khi `Confirmed` — [17](../../ecommerce/17-order-management/README.md)). Thùng dư của cùng SKU ở kho khác không dùng cho đơn đó; phần thiếu đi Đơn sản xuất với kho nhận = kho xuất. Không có chuyển hàng giữa các kho; dời / đóng kho xử lý bằng điều chỉnh có duyệt (§4.5) *(Đã chốt 2026-11-05)*.
+- **BR-17 — Một kho xuất cho mỗi đơn.** Giữ theo SKU và phân bổ cho một đơn chỉ lấy tồn của **kho xuất** của đơn (kho của báo giá, hệ thống chọn khi `Confirmed`; không được thì Sale chọn — [17](../../ecommerce/17-order-management/README.md) BR-22). Thùng dư của cùng SKU ở kho khác không dùng cho đơn đó; phần thiếu đi Đơn sản xuất với kho nhận = kho xuất. Không có chuyển hàng giữa các kho; dời / đóng kho xử lý bằng điều chỉnh có duyệt (§4.5) *(Đã chốt 2026-11-05)*.
 - **BR-18 — Thùng LPN.**
   - Thùng không tự mang số lượng: hàng trong thùng là tồn ở vị trí của thùng; số cái trong thùng bằng **số cái chuẩn / thùng** của SKU, cố định từ lúc nhận.
   - Chênh lệch của thùng là một điều chỉnh cho cả thùng.
@@ -470,5 +470,5 @@ Giữ hàng có hai tầng, đều **chỉ trên tồn của kho xuất** của 
 | [09 · Shipping](../09-shipping/README.md) | Hàng hoàn (RTO) do Quản lý kho ghi nhận, nhập lại qua 03 vào `Quarantine` |
 | [11 · Intra-warehouse Transfer](../11-intra-warehouse-transfer/README.md) | Di chuyển nguyên thùng ghi sổ `MOVE`; thùng đang kiểm kê không di chuyển được (BR-10); sửa lệch vị trí phát hiện khi kiểm kê |
 | [13 · Catalog](../../ecommerce/13-catalog/README.md) · [14 · Quote, Order & Contract](../../ecommerce/14-cart-and-order/README.md) | ATP (BR-01) cấp **theo số thùng**; 13 dùng làm chỉ báo còn hàng trên sàn (ngưỡng "sắp hết" do 13 quy định), 14 dùng làm tồn khả dụng khi lập báo giá / đơn |
-| [17 · Order Management](../../ecommerce/17-order-management/README.md) | Sale chọn kho xuất (giữ hàng chỉ trên tồn kho xuất — BR-17); Quản lý kho release → phân bổ đủ số thùng của dòng; Đơn sản xuất là nguồn gốc lô; ghi giảm `DAMAGED` thùng của Đơn sản xuất → báo Điều phối sản xuất lập **Đơn sản xuất bù** (§4.13 của 17); yêu cầu trả của khách → hàng hoàn qua 03; short pick → đơn treo xử lý |
+| [17 · Order Management](../../ecommerce/17-order-management/README.md) | Kho xuất theo báo giá, không được thì Sale chọn (*2026-12-06*) (giữ hàng chỉ trên tồn kho xuất — BR-17); Quản lý kho release → phân bổ đủ số thùng của dòng; Đơn sản xuất là nguồn gốc lô; ghi giảm `DAMAGED` thùng của Đơn sản xuất → báo Điều phối sản xuất lập **Đơn sản xuất bù** (§4.13 của 17); yêu cầu trả của khách → hàng hoàn qua 03; short pick → đơn treo xử lý |
 | [00 · System Overview §6](../../00-system-overview/README.md) | Nguyên tắc chứng từ nguồn và công thức ATP |
