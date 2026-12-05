@@ -308,7 +308,7 @@ Cùng một dữ liệu — trạng thái đợt giao do hệ thống tính ([17
 36. **Đối chiếu** — sổ tự kiểm và hiện phép tính: (1) cuối kỳ − đầu kỳ = vào − ra; (2) số dư cuối kỳ = số dư sau giao dịch cuối của kỳ do SePay gửi (khi SePay có gửi); (3) tiền vào = đã khớp + chưa khớp + bỏ qua; (4) **phiếu thu lập tay chưa có chuyển khoản** trong kỳ (danh sách riêng). Lệch thì hiện số chênh và các dòng gây lệch.
 37. **Xuất Excel** sổ của kỳ (số dư đầu / cuối, từng giao dịch, số dư chạy, trạng thái khớp); mỗi lần xuất ghi nhật ký. Kế toán và System Admin xem, xuất, nhập số dư đầu ngày.
 
-> ⚠️ Giả định: cách khớp tiền ra với hoàn tiền (bước 35), cách tính số dư đầu kỳ từ số dư đầu ngày (bước 33), sổ chỉ cho tài khoản nhận cấu hình sẵn và chỉ Kế toán / System Admin dùng là đề xuất của nhóm khi triển khai, chờ chủ dự án xem lại. Xem [open-questions D145](../../open-questions/README.md).
+> ✅ Đã chốt 2026-12-05 (anh Tú): cách khớp tiền ra với hoàn tiền (bước 35), cách tính số dư đầu kỳ từ số dư đầu ngày (bước 33), sổ chỉ cho tài khoản nhận cấu hình sẵn và chỉ Kế toán / System Admin dùng — theo đề xuất của nhóm khi triển khai. Xem [open-questions D145](../../open-questions/README.md).
 
 ---
 
