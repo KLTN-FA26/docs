@@ -97,10 +97,11 @@ Putaway là **chặng cuối** của luồng nhập kho **2 bước**: WH/Input 
 
    2. **Trong cùng nhóm:**
       - nhóm 1, 3, 4 — bin **còn nhận ít thể tích hơn** (thể tích còn nhận, bước 3) đứng trước (*best-fit*): lấp đầy bin đang dở rồi mới sang bin khác;
-      - nhóm 2 — **bin nhỏ nhất vẫn chứa được cả phần còn lại của lô** đứng trước. *Phần còn lại của lô* = các thùng cùng lô, cùng kho đang có nhiệm vụ cất `Pending` (kể cả thùng đang cất); *chứa được* = thể tích trống ≥ tổng thể tích các thùng đó và tải trọng còn lại ≥ tổng khối lượng của chúng. Các bin trống không chứa đủ xếp sau, **bin lớn hơn trước** (chứa được nhiều thùng của lô nhất).
-   3. theo **mã vị trí**.
+      - nhóm 2 — **bin nhỏ nhất vẫn chứa được cả phần còn lại của lô** đứng trước. *Phần còn lại của lô* = các thùng cùng lô, cùng kho đang có nhiệm vụ cất `Pending` (kể cả thùng đang cất); *chứa được* = **xếp thử đặt được hết các thùng đó** vào bin (cùng luật xếp thử như khi kiểm còn chỗ ở bước 3) và tải trọng còn lại ≥ tổng khối lượng của chúng *(✅ Đã chốt 2026-12-05 — thay "thể tích trống ≥ tổng thể tích": tổng thể tích nói bin 1 m³ chứa đủ 10 thùng 0,1 m³ trong khi chỉ xếp được 6, lô vẫn bị chia)*. Các bin trống không chứa đủ xếp sau, **bin lớn hơn trước** (chứa được nhiều thùng của lô nhất).
+   3. **Gần chỗ thùng đang đứng hơn** — quãng đường đi trên Kho Map (vòng qua kệ, tường) từ khu nguồn của thùng (`RECEIVING` / `QUARANTINE`; dời thùng: vị trí đang đứng gần nhất) tới điểm đứng của bin; bin không định vị được trên Kho Map xếp sau. Chỉ phân định các bin **ngang hạng** ở hai bước trên, không đổi thứ tự nhóm *(✅ Đã chốt 2026-12-05)*.
+   4. theo **mã vị trí**.
 
-   Bin **chưa tính được thể tích** (dữ liệu cũ: tầng thiếu chiều cao lọt) xếp **sau mọi bin đã có thể tích**; giữa các bin này vẫn theo nhóm rồi mã vị trí.
+   Bin **chưa tính được thể tích** (dữ liệu cũ: tầng thiếu chiều cao lọt) xếp **sau mọi bin đã có thể tích**; giữa các bin này vẫn theo nhóm, rồi quãng đường, rồi mã vị trí.
 
    **Xem 3D** *(✅ Đã chốt 2026-12-04)*: mỗi bin gợi ý có nút "Xem 3D" — hiện cách xếp thử ở trên dạng 3D, chỉ để xem: thùng đang có, chỗ lượt cất khác đang giữ (trong suốt) và **thùng sắp cất** (tô màu riêng), kèm kết luận **Lọt / Không lọt** và lý do — thùng to hơn bin, xếp thử không đặt được, vượt hệ số sử dụng của kho hoặc quá tải trọng — cùng mức lấp tối đa và khe hở của kho *(✅ 2026-12-04)*. Cách xếp chỉ chứng minh có một cách đặt vừa, **không lưu** và không bắt NV kho xếp theo.
 
@@ -254,7 +255,7 @@ Giữ chỗ hết hạn (30 phút không thao tác — §4.5 bước 16) **khôn
 | Chủ đề | Cách thiết kế trong hệ thống | Ghi chú so với Odoo/MISA |
 |--------|------------------------------|---------------------------|
 | Nhập kho nhiều bước | 2 bước: khu nhận hàng → bin; không có chặng kiểm tra chất lượng tại kho | Khớp mô hình nhận hàng 2 bước (Input → Stock) của Odoo; MISA cũng hỗ trợ quy trình nhập/xuất nhiều bước |
-| Gợi ý vị trí | Lọc ràng buộc cứng, rồi xếp hạng: cùng lô → bin trống (nhỏ nhất chứa được cả phần còn lại của lô) → cùng SKU lô khác → SKU khác; trong nhóm lấp đầy bin đang dở trước (best-fit) | Tương tự tinh thần Odoo Putaway Rules/Storage Categories; thứ tự xếp hạng là thiết kế riêng |
+| Gợi ý vị trí | Lọc ràng buộc cứng, rồi xếp hạng: cùng lô → bin trống (nhỏ nhất chứa được cả phần còn lại của lô) → cùng SKU lô khác → SKU khác; trong nhóm lấp đầy bin đang dở trước (best-fit); ngang hạng thì bin gần khu nguồn hơn | Tương tự tinh thần Odoo Putaway Rules/Storage Categories; thứ tự xếp hạng là thiết kế riêng |
 | Capacity | Thể tích (m³, tự tính từ kích thước bin × chiều cao lọt của tầng) và tải trọng tối đa (kg) của bin, so với tổng thể tích / khối lượng thùng | Odoo có storage category/capacity |
 | Cất khác gợi ý | Cho phép nếu không vi phạm ràng buộc cứng | Phù hợp thực tế vận hành barcode/WMS: người làm kho xác nhận theo thực địa |
 | Theo thùng | Mỗi thùng LPN là một nhiệm vụ, cất nguyên thùng; không có hàng ngoài thùng | Tương tự package / LPN putaway của các WMS phổ biến |
