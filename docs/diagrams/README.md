@@ -275,7 +275,7 @@ flowchart TD
     PICKED --> CHECK_START["NV kho bắt đầu phiên kiểm thùng tại khu xuất hàng DISPATCH<br/>máy chủ phát nhãn; Thử quét chỉ để thử, không ghi gì<br/>thùng hư hỏng: loại → Removed, cất lại vào QUARANTINE"]
 
     CHECK_START --> LABEL["Kích thước, khối lượng theo quy cách thùng của SKU<br/>web in bộ mẫu in (nhãn 100×150 + bảng In toàn bộ, một PDF; ghi người / lúc), dán lên từng thùng<br/>nhãn không khoá đơn — huỷ / đổi địa chỉ được tới khi xe đầu tiên chở hàng của đơn bàn giao"]
-    LABEL --> COMPLETE{"Đã kiểm thùng (bộ mẫu in đã in):<br/>đủ thùng?"}
+    LABEL --> COMPLETE{"Đã kiểm thùng (bộ mẫu in đã in, chưa cũ):<br/>đủ thùng?"}
     COMPLETE -->|Đủ| PACKED["Phiên kiểm thùng: Completed<br/>Đơn: Packed — đã kiểm đủ thùng và dán nhãn<br/>Shipment: Ready to Dispatch"]
     COMPLETE -->|"Thiếu, đơn được giao một phần"| PART["Đơn: Partially Fulfilled<br/>Shipment: Ready to Dispatch<br/>phần còn lại lấy bổ sung sau, cùng kho xuất"]
     PART -.->|"phần còn lại về kho xuất"| RECV
