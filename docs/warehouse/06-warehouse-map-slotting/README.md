@@ -35,7 +35,7 @@ Mục tiêu: định vị nhanh, mã vị trí không trùng và không đổi, 
 
 | Thành phần | Thuộc về | Vai trò |
 |------------|----------|---------|
-| **Kho (Warehouse)** | — | Khung bản đồ (đơn vị đo, chiều rộng × chiều dài), tên, địa chỉ kho, địa chỉ hoàn hàng, **tiền tố mã (prefix)**, **hệ số sử dụng** (§4.6) |
+| **Kho (Warehouse)** | — | Khung bản đồ (đơn vị đo, chiều rộng × chiều dài), tên, địa chỉ kho, địa chỉ hoàn hàng, **tiền tố mã (prefix)**, **hệ số sử dụng** (§4.6), **điểm đi tính phí vận chuyển** (toạ độ, đặt một lần — BR-24) |
 | **Zone** | Kho | **Nhóm kệ tùy chọn** (tên, màu hiển thị) để hiển thị và chọn nhãn in. Không mang quy tắc lưu trữ; khu vực không thuộc zone |
 | **Kệ (Shelf)** | Kho, Zone (tùy chọn) | Khối kệ trên mặt bằng (toạ độ, kích thước, góc xoay 0/90/180/270); **mặt lấy hàng** (bắc / đông / nam / tây) |
 | **Tầng kệ (Shelf Level)** | Kệ | Tầng thứ n (1–99) của kệ; **chiều cao lọt (bắt buộc)**; cao độ, tải trọng tối đa (tùy chọn) |
@@ -103,6 +103,7 @@ Mục tiêu: định vị nhanh, mã vị trí không trùng và không đổi, 
 ### 4.1. Thiết lập & duy trì bản đồ kho
 
 1. **Khai báo kho** — tên, prefix, địa chỉ, địa chỉ hoàn hàng, đơn vị bản đồ, kích thước khung, **hệ số sử dụng** (mặc định 100% — §4.6). Khung chỉ thu nhỏ được tới phạm vi bố cục hiện có.
+1a. **Đặt điểm đi tính phí vận chuyển** *(✅ Chủ dự án chốt 2026-12-04 — [open-questions D143](../../open-questions/README.md))* — sau khi kho được tạo, người thiết lập đặt **điểm đi** của kho (toạ độ dùng tính **km đường bộ** tới địa chỉ giao khi ước tính phí vận chuyển — [14](../../ecommerce/14-cart-and-order/README.md) BR-34): chọn **gợi ý địa chỉ Goong** rồi chỉnh **ghim trên bản đồ**. Điểm đi **chỉ đặt một lần**, sau đó khoá (BR-24). Địa chỉ dạng chữ của kho vẫn sửa được.
 2. **(Tùy chọn) Khai báo Zone** — tên, màu.
 3. **Vẽ ranh giới** — tường (luôn không đi qua được, không có trạng thái) và cửa (có / không đi qua được; `Open` / `Closed`).
 4. **Đặt khu vực** — mã, loại, tên, vị trí, kích thước, góc xoay, vật cản. Khu **chứa hàng** thêm tải trọng, cho phép lấy / cất; khu **không có thể tích** (BR-19, ✅ 2026-11-13). Hệ thống sinh **mã vị trí** của khu (BR-10).
@@ -275,6 +276,7 @@ stateDiagram-v2
 | Thực thể | Trường chính |
 |----------|--------------|
 | `Warehouse` | `id`, `name`, `prefix`, `address`, `return_address?`, `map_unit`, `map_width`, `map_height`, `utilization_factor` (hệ số sử dụng, mặc định 100%), `status`, `version` |
+| Điểm đi tính phí vận chuyển của kho *(✅ 2026-12-04)* | `warehouse_id`, vĩ độ, kinh độ, `geo_source` (`GOONG` / `PIN`); lịch sử `freight_origin_change` (ghi cả lần đặt đầu tiên) — BR-24 |
 | `Zone` | `id`, `warehouse_id`, `name`, `color?` |
 | `Shelf` | `id`, `warehouse_id`, `zone_id?`, `code`, `name`, `description?`, `x`, `y`, `width`, `length`, `rotation`, `is_obstacle`, `pick_north`, `pick_east`, `pick_south`, `pick_west`, `status` |
 | `ShelfLevel` | `id`, `shelf_id`, `level_index`, `elevation?`, `usable_height` (bắt buộc), `max_weight?` |
@@ -332,12 +334,14 @@ Trường có dấu `?` là tùy chọn; để trống thì hệ thống **khôn
   - **thể tích tự tính mới < tổng thể tích các thùng đang nằm** ở vị trí đó.
 
   Hệ thống liệt kê vị trí và thùng vướng; muốn sửa thì dời thùng đi trước ([11](../11-intra-warehouse-transfer/README.md)). Khu vực không có thể tích, nên sửa kích thước khu không bị BR-23 chặn (✅ 2026-11-13 — [open-questions C44](../../open-questions/README.md)).
+- **BR-24:** **Điểm đi tính phí vận chuyển đặt một lần rồi khoá** *(✅ Chủ dự án chốt 2026-12-04 — [open-questions D143](../../open-questions/README.md))*. Kho mới được tạo trước, rồi đặt điểm đi bằng gợi ý địa chỉ Goong và ghim trên bản đồ (§4.1 bước 1a). Lần đặt đầu tiên được ghi vào lịch sử thay đổi điểm đi (`freight_origin_change`). Đặt lại lần hai bị từ chối với mã `FREIGHT_ORIGIN_LOCKED` (HTTP 409, `PUT /api/v1/freight-settings/origins/{warehouseId}`); cơ sở dữ liệu cũng chặn sửa toạ độ đã đặt. Toạ độ do người dùng kéo ghim lưu nguồn **`PIN`** ([18](../../ecommerce/18-customer-information/README.md) BR-29). **Địa chỉ dạng chữ** của kho vẫn sửa được. Hai kho demo / VPS có sẵn được **bỏ điểm đi gần đúng** dùng để chạy thử, để chủ dự án ghim lại một lần.
 
 ### Edge case
 
 | Tình huống | Hướng xử lý |
 |------------|-------------|
 | Không có bin nào thoả ràng buộc cứng | Gợi ý rỗng; Quản lý kho mở thêm bin cho phép cất; kho đầy thì cất vào khu `OVERFLOW` ([05](../05-putaway/README.md) BR-13) |
+| Đặt lại điểm đi tính phí vận chuyển của kho đã có điểm đi *(✅ 2026-12-04)* | Từ chối `FREIGHT_ORIGIN_LOCKED`; điểm đi giữ nguyên; địa chỉ dạng chữ của kho vẫn sửa được (BR-24) |
 | Thùng không vừa bin nào theo kích thước (kể cả khi xoay ngang được) | Gợi ý rỗng; cất vào khu `OVERFLOW` ([05](../05-putaway/README.md) BR-13); Quản lý kho mở bin lớn hơn nếu cần rồi dời thùng lên bin ([11](../11-intra-warehouse-transfer/README.md)) |
 | Hai lần cất song song vào cùng một bin | Lúc xác nhận khoá theo bin, kiểm lại thể tích / tải trọng; lần sau bị từ chối nếu hết chỗ |
 | Ngưng kho rồi bật lại | Vị trí trở về trạng thái riêng trước đó (không ghi lan) |
@@ -370,11 +374,12 @@ Trường có dấu `?` là tùy chọn; để trống thì hệ thống **khôn
 | Module | Quan hệ |
 |--------|---------|
 | [05 · Putaway](../05-putaway/README.md) | Nhận danh sách bin gợi ý (đã trừ giữ chỗ của lượt cất); điểm đứng của bin và lộ trình lượt cất vẽ trên bản đồ; kiểm lại ràng buộc (kể cả thùng vừa bin) tại bin được quét; khu `RECEIVING` là vị trí nguồn; thùng không vừa bin nào hoặc kho đầy cất vào khu `OVERFLOW` |
-| [07 · Picking](../07-picking/README.md) | Phân bổ chỉ từ vị trí cho phép lấy hàng và dùng được; quét mã vị trí và LPN khi lấy; thùng đã lấy đưa vào `STAGING` (giữ cho đơn) hoặc thẳng sang khu xuất hàng `DISPATCH` (mặc định) |
+| [07 · Picking](../07-picking/README.md) | Phân bổ chỉ từ vị trí cho phép lấy hàng và dùng được; xác nhận lấy hàng bằng quét LPN (vị trí chỉ là chỉ dẫn; mã vị trí chỉ quét khi báo thiếu); thùng đã lấy đưa vào `STAGING` (giữ cho đơn) hoặc thẳng sang khu xuất hàng `DISPATCH` (mặc định) |
 | [03 · Receipt](../03-receipt/README.md) / [08 · Outbound Check & Labeling](../08-packing/README.md) | Thùng thành phẩm nhập ở `RECEIVING`, hàng lỗi / hoàn về ở `QUARANTINE`; kiểm thùng & dán nhãn giao **tại khu xuất hàng `DISPATCH`** |
 | [17 · Order Management](../../ecommerce/17-order-management/README.md) | Quản lý kho quyết định dùng khu chờ xuất `STAGING` cho đơn; Điều phối sản xuất (lập Đơn sản xuất) xem **Bảng sức chứa kho** (kèm %) (cảnh báo, không chặn); Sale chọn kho xuất chỉ nhận cảnh báo trong hộp chọn kho, không xem bảng (*✅ Chốt lại 2026-11-29*); Đơn sản xuất đang mở tạo nên cột Sắp về |
 | [09 · Shipping](../09-shipping/README.md) | Địa chỉ kho in trên nhãn giao hàng và biên bản; thùng đã dán nhãn gom theo shipment, chờ xe ở khu xuất hàng `DISPATCH` |
 | [11 · Intra-warehouse Transfer](../11-intra-warehouse-transfer/README.md) | Di chuyển nguyên thùng giữa vị trí dùng mã vị trí và mã LPN (kể cả dời thùng từ `OVERFLOW` lên bin); tự động đưa thùng ra bin lấy hàng và re-slotting là phạm vi sau |
 | [20 · Inventory Control](../20-inventory-control/README.md) | Tồn theo vị trí (Đang chiếm); thùng đã giữ cho đơn (Sắp xuất); kiểm kê theo vị trí; trạng thái vị trí |
 | [01 · Product Creation](../01-product-creation/README.md) | Kích thước thùng (D × R × C) và cờ cho phép xoay để kiểm thùng vừa bin; thể tích thùng và khối lượng thùng đầy theo quy cách thùng |
+| [14 · Quote, Order & Contract](../../ecommerce/14-cart-and-order/README.md) | *(✅ 2026-12-04)* Điểm đi tính phí vận chuyển của kho là điểm đầu khi tra km đường bộ để ước tính phí vận chuyển trên báo giá (BR-24; 14 BR-34) |
 | [00 · System Overview](../../00-system-overview/README.md) | Lớp hỗ trợ xuyên suốt luồng lưu kho |

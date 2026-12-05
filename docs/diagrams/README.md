@@ -256,7 +256,7 @@ flowchart TD
     HAS_TASK -->|Chưa| TASK["Quản lý kho tạo task, giao người<br/>chọn đích lấy hàng: DISPATCH / STAGING<br/>mỗi thùng đã phân bổ một dòng lấy hàng<br/>đơn Ready to Fulfill → Picking, đơn Awaiting Stock giữ nguyên"]
     HAS_TASK -->|Có| TOPUP["Quản lý kho phân bổ bổ sung đủ số thùng còn thiếu, FIFO<br/>thêm dòng vào cùng task, giữ đích của task — task và đơn → Picking"]
     TOPUP --> PICK
-    TASK --> PICK["Picker quét vị trí + quét LPN của thùng<br/>đúng thùng của dòng, không nhập số lượng"]
+    TASK --> PICK["Picker quét LPN của thùng (không quét vị trí)<br/>đúng thùng của dòng, không nhập số lượng"]
 
     PICK --> SHORT{"Lấy được thùng<br/>của dòng?"}
     SHORT -->|"Không thấy / hư hỏng"| SHORT_HOLD["Báo thiếu: dòng Short, đơn On Hold INVENTORY<br/>tự mở kiểm kê mù thùng đó"]
@@ -297,7 +297,7 @@ flowchart TD
 
     SHIPPED --> MANUAL["Bên vận chuyển báo lại ngoài hệ thống, Quản lý kho ghi tay<br/>đã lấy hàng / đang giao: ghi mốc hành trình theo chuyến, không đổi trạng thái"]
     MANUAL --> RESULT{"Kết quả giao"}
-    RESULT -->|"Thành công, POD nếu có"| DELIVERED["Đơn: Delivered<br/>đợt AFTER_DELIVERY đến hạn — công nợ phải thu"]
+    RESULT -->|"Thành công, kèm POD bắt buộc (1–5 file)"| DELIVERED["Đơn: Delivered<br/>đợt AFTER_DELIVERY đến hạn — công nợ phải thu"]
     RESULT -->|"Thất bại, có lý do"| FAILED["Đơn: Delivery Failed"]
     FAILED -->|"Bên vận chuyển giao lại thành công, Quản lý kho ghi"| DELIVERED
     DELIVERED -.->|"Bên vận chuyển báo sai: Quản lý kho sửa tay, có lý do"| FAILED
@@ -352,7 +352,7 @@ sequenceDiagram
     else Đơn đã có task Staged
         WM->>PICKER: Phân bổ bổ sung, thêm dòng vào cùng task → task và đơn Picking
     end
-    PICKER->>INVSYS: Quét vị trí + quét LPN của thùng (mỗi dòng một thùng)
+    PICKER->>INVSYS: Quét LPN của thùng (mỗi dòng một thùng, không quét vị trí)
     opt Không lấy được thùng
         PICKER-->>OM: Báo thiếu → đơn On Hold INVENTORY
         INVSYS->>INVSYS: Tự mở kiểm kê mù thùng đó
@@ -393,7 +393,7 @@ sequenceDiagram
     end
     alt Giao thành công
         CARRIER-->>WM: Báo đã giao (ngoài hệ thống)
-        WM->>SHIP: Ghi tay giao thành công (ngày giao, POD nếu có)
+        WM->>SHIP: Ghi tay giao thành công (ngày giao, POD bắt buộc 1–5 file)
         SHIP->>OM: Delivered
         OM->>PAY: Đợt AFTER_DELIVERY đến hạn (công nợ phải thu)
         CUST->>ACC: Chuyển khoản theo kỳ hạn
