@@ -452,6 +452,8 @@ flowchart LR
 | **Hợp đồng quá hạn ký** — hạn mặc định 7 ngày từ khi gửi, Sale gia hạn khi `Sent`; quét đêm báo một lần, không tự huỷ ([14](../ecommerce/14-cart-and-order/README.md) BR-29) *(✅ Chốt lại 2026-11-28 — thay nhắc "đã gửi quá 3 ngày chưa ký")* | `WARN` | Sale phụ trách khách (quy tắc chung) | Không |
 | **Hợp đồng đã ký quá 3 ngày chưa thu đủ đợt khi ký** ([15](../ecommerce/15-payment/README.md)) | `WARN` | Sale phụ trách khách (quy tắc chung) | Không |
 | **Đợt thanh toán vừa quá hạn** (job đêm — [15](../ecommerce/15-payment/README.md) §4.1) *(✅ Chốt lại 2026-11-28)* | `WARN` | Sale phụ trách khách (quy tắc chung) | Không |
+| **Nhắc thanh toán** — có đợt thanh toán mới, còn 3 ngày, hôm nay đến hạn, trễ 1 ngày, trễ 7 ngày; hàng đã kiểm thùng mà đợt `BEFORE_DELIVERY` còn nợ ([15](../ecommerce/15-payment/README.md) §4.11) *(✅ 2026-12-05)* | `WARN` | Khách (trừ đơn treo vì tín dụng); trễ 1 / 7 ngày: thêm Sale phụ trách khách (quy tắc chung) | Có (cho khách) |
+| **Giao dịch ngân hàng vào hàng chờ** ([15](../ecommerce/15-payment/README.md) §4.2 bước 6, §4.11) *(✅ 2026-12-05)* | `WARN` | Người xử lý được hàng chờ giao dịch (Kế toán) | Không |
 | Khách gửi **yêu cầu huỷ đơn** ([17](../ecommerce/17-order-management/README.md) §4.8) *(✅ 2026-11-28)* | `INFO` | Sale phụ trách khách (quy tắc chung) | Không |
 | Khách gửi **yêu cầu trả hàng** ([17](../ecommerce/17-order-management/README.md) §4.10) *(✅ 2026-11-28)* | `INFO` | Sale phụ trách khách (quy tắc chung) | Không |
 | Khách gửi **đề nghị cấp hạn mức** — chờ Sale ghi ý kiến ([15](../ecommerce/15-payment/README.md) §4.3 bước 11a) *(✅ Chốt lại 2026-11-28)* | `INFO` | Sale phụ trách khách (quy tắc chung) | Không |
@@ -482,7 +484,7 @@ Email ngoài hộp thông báo: **email mời** người liên hệ của khách
 
 > ⚠️ Giả định: thông báo **"đã bàn giao vận chuyển"** cho khách chỉ gửi vào **hộp thông báo**, không gửi email. Xem [open-questions E23](../open-questions/README.md).
 
-> ⚠️ Giả định: các **thông báo khác cho khách** (đơn đã tạo, hợp đồng chờ ký, đợt thanh toán đến hạn, đã giao), và **email cho khách** (kể cả thông báo đã bàn giao) thuộc phạm vi giai đoạn sau — hiện hệ thống chỉ ghi nhật ký, không gửi. *(Cập nhật 2026-11-28: thông báo **yêu cầu huỷ mới** cho nhân viên đã có trong bảng trên, gửi Sale phụ trách khách theo quy tắc chung.)* Xem [open-questions A10](../open-questions/README.md).
+> ⚠️ Giả định: các **thông báo khác cho khách** (đơn đã tạo, hợp đồng chờ ký, đợt thanh toán đến hạn, đã giao), và **email cho khách** (kể cả thông báo đã bàn giao) thuộc phạm vi giai đoạn sau — hiện hệ thống chỉ ghi nhật ký, không gửi. *(Cập nhật 2026-11-28: thông báo **yêu cầu huỷ mới** cho nhân viên đã có trong bảng trên, gửi Sale phụ trách khách theo quy tắc chung.)* *(Cập nhật 2026-12-05: thông báo **đợt thanh toán đến hạn** và **nhắc thanh toán** đã gửi cho khách, trong hộp thông báo và qua email — bảng trên, [15](../ecommerce/15-payment/README.md) §4.11; khách cũng xem **chuyển khoản của mình** đã khớp với đợt — [15](../ecommerce/15-payment/README.md) §4.12.)* Xem [open-questions A10](../open-questions/README.md).
 
 ---
 
