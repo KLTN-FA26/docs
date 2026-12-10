@@ -75,7 +75,7 @@ Quản lý **hồ sơ khách sỉ (customer profile)** và dữ liệu đi kèm:
 | Bảng giá riêng (giá nội bộ) | Bậc giá theo số thùng + đơn giá / cái cho từng SKU riêng của khách; chỉ nhân viên xem, không hiện trên sàn | Quản lý kinh doanh ([13](../13-catalog/README.md)) |
 | Sổ địa chỉ | Địa chỉ **giao hàng** và **xuất hoá đơn** (nhiều địa chỉ mỗi loại), mỗi loại một địa chỉ mặc định. Địa chỉ Việt Nam hai cấp (phường / xã, tỉnh / thành); bắt buộc tên người nhận, điện thoại, địa chỉ chi tiết. **Toạ độ** (vĩ độ / kinh độ) không bắt buộc, chỉ có khi người dùng chọn một gợi ý địa chỉ (BR-29) | Khách / Sale |
 | Nhóm khách | Mã nhóm (cố định), tên, mô tả | Quản lý kinh doanh |
-| Dữ liệu phái sinh | Lịch sử báo giá, đơn & hợp đồng, **dư nợ & quá hạn**, bản thiết kế khách tự làm (kể cả bản đã duyệt) và SKU theo mẫu của khách, lịch sử chat | 12, 14, 15, 16, 17 |
+| Dữ liệu phái sinh | Lịch sử báo giá, đơn & hợp đồng, **dư nợ & quá hạn**, *(✅ 10/12/2026 — TT-1)* **khoản trừ còn lại** của khách ([15](../15-payment/README.md) BR-36), bản thiết kế khách tự làm (kể cả bản đã duyệt) và SKU theo mẫu của khách, lịch sử chat | 12, 14, 15, 16, 17 |
 
 > ✅ Đã chốt 2026-11-05: thông tin pháp lý (địa chỉ đăng ký kinh doanh, người đại diện, chức vụ) lưu trên hồ sơ khách, có thể bổ sung sau khi tạo nhưng **bắt buộc trước khi lập hợp đồng**; tài khoản ngân hàng của khách chỉ dùng để hoàn tiền. Xem [open-questions](../../open-questions/README.md).
 
@@ -172,6 +172,9 @@ Quản lý **hồ sơ khách sỉ (customer profile)** và dữ liệu đi kèm:
 
     > ⚠️ Giả định: sau khi bỏ hàng trơn (chốt 2026-11-04), nhóm khách **không còn dùng để định giá**; vẫn giữ làm phân loại khách (lọc, tra cứu). Cần xác nhận giữ hay bỏ hẳn nhóm khách. Xem [open-questions D14](../../open-questions/README.md).
 14. **Dư nợ & vị thế tín dụng** — cập nhật từ [Payment](../15-payment/README.md). Khách tự xem trên cổng: hạn mức, dư nợ, hạn mức còn lại, các đợt quá hạn.
+    - *(✅ Đã chốt 10/12/2026 — [open-questions §O](../../open-questions/README.md) TT-1)* Hồ sơ khách hiện **khoản trừ còn lại** — tổng số còn lại của các **khoản trừ của khách** (customer credit) đang `Open`, kèm danh sách từng khoản (nguồn, ngày tạo, số đã dùng, số còn lại, trạng thái) — **chỉ xem**. Khoản trừ sinh, dùng (phiếu thu loại "đối trừ") và chuyển thành phải hoàn đều ở [15](../15-payment/README.md) BR-36; trên hồ sơ khách không tạo, sửa hay dùng khoản trừ.
+
+    > ⚠️ Giả định: khoản trừ **không** tự giảm dư nợ hay hạn mức; báo cáo công nợ hiện thêm cột "khoản trừ còn lại" ([open-questions TT-12](../../open-questions/README.md)); khoản trừ không hết hạn, dùng cho mọi đơn của cùng khách — cùng mã số thuế ([open-questions TT-15](../../open-questions/README.md)).
 
 ### 4.5. Sale phụ trách khách (Sales owner) *(✅ Đã chốt 2026-11-28)*
 
@@ -475,7 +478,7 @@ stateDiagram-v2
 | Module | Quan hệ |
 |--------|---------|
 | [14 · Quote, Order & Contract](../14-cart-and-order/README.md) | Cung cấp thông tin pháp lý cho hợp đồng, sổ địa chỉ, người nhận, lịch thanh toán mặc định, hạn mức. **Sale phụ trách khách** quyết định ai được lập / gửi báo giá, hợp đồng (chế độ chặt — 14 BR-25) và được chụp lên chứng từ lúc lập (14 BR-26) |
-| [15 · Payment](../15-payment/README.md) | Kế toán duyệt hạn mức & kỳ hạn (kể cả qua đề nghị cấp hạn mức — 15 BR-21); dư nợ, quá hạn, vị thế tín dụng; hạn đợt trả sau giao. Thông báo cho "Sale phụ trách" của 15 đi theo quy tắc BR-20 |
+| [15 · Payment](../15-payment/README.md) | Kế toán duyệt hạn mức & kỳ hạn (kể cả qua đề nghị cấp hạn mức — 15 BR-21); dư nợ, quá hạn, vị thế tín dụng; hạn đợt trả sau giao; *(✅ 10/12/2026 — TT-1)* **khoản trừ còn lại** của khách hiện trên hồ sơ, chỉ xem (15 BR-36). Thông báo cho "Sale phụ trách" của 15 đi theo quy tắc BR-20 |
 | [16 · Sales Chat](../16-sales-chat/README.md) | Hồ sơ & lịch sử tương tác hiển thị cho Sale. Hội thoại định tuyến tới **người phụ trách / người thay**, không có thì vào hàng chờ; nhận hội thoại của khách chưa có người phụ trách làm Sale đó thành người phụ trách; đổi người phụ trách hoặc khoá tài khoản Sale thì hội thoại đi theo (BR-16, BR-18). Sale chỉ đọc hội thoại của khách mình phụ trách / đang lo thay, hội thoại mình đang được giao, hoặc của khách chưa có người phụ trách (16 BR-16, *✅ 2026-11-29*) |
 | [17 · Order Management](../17-order-management/README.md) | Lịch sử đơn gắn hồ sơ. Việc vận hành do người khác người phụ trách làm thì ghi "làm hộ" và báo người phụ trách (17 BR-32) |
 | [21 · E-invoice](../21-e-invoice/README.md) | Thông tin bên mua trên hoá đơn: tên công ty, mã số thuế, địa chỉ xuất hoá đơn / đăng ký kinh doanh, email nhận hoá đơn (BR-12) |

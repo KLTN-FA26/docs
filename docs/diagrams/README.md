@@ -33,12 +33,14 @@ Tất cả sơ đồ vẽ bằng **Mermaid**. Trên GitHub/GitLab và hầu hế
 > **✅ Đã chốt 10/12/2026 (đội xe riêng & giao thất bại — [open-questions §M](../open-questions/README.md) XR-0 … XR-6, GT-1 … GT-14):** chỉ **xe và tài xế của công ty**. Chuyến `Planned` (hệ thống sinh **mã chuyến**) → **`Assigned`** (Dispatch Staff / Quản lý kho **phân xe & tài xế**, thay đặt xe) → `Dispatched` (bàn giao, tài xế ký nhận) → **`Completed`** (xe về kho). **Tài xế** (role `DRIVER`, app di động) bấm mốc `DEPARTED` / `ARRIVED` / `RETURNED` và ghi kết quả giao từng shipment (POD, từng thùng, bảo lưu, ảnh); Quản lý kho xem lại, sửa khi sai; mất / hư ghi **sự cố vận chuyển**. Giao thất bại: xe **chờ giao lại tại chỗ** hoặc **chở về kho xuất** — Quản lý kho quyết với tài xế qua điện thoại, ngoài app; **không treo đơn** (bỏ `On Hold` `DELIVERY_FAILED`), mở **ca giao thất bại** ngay, Sale ghi **nhóm lỗi** (do khách / do bên bán) và quyết định (§3.6). Thiếu do bên bán: thẻ **"Giao thiếu N thùng"** — bớt / giao bù kèm đợt sau (§3.7); bỏ tất toán ngay cho `LOST` / `DAMAGED`.
 >
 > **✅ Đã chốt 10/12/2026 (khiếu nại sau nhận & trả hàng, đợt 3 — [open-questions §N](../open-questions/README.md) KN-1 … KN-11):** lỗi bên trong thùng sau khi nhận đi **hồ sơ khiếu nại** (khách gửi kèm ảnh / video, hoặc Sale gửi thay — "làm hộ") thay "yêu cầu trả hàng"; **đơn không đổi trạng thái** — bỏ `Return Requested` (§3.2). Sale xem xét / yêu cầu bổ sung → **đề xuất** in bù / bớt trên thẻ "Khiếu nại" → khách đồng ý → **mã RMA** → khách tự gửi thùng lỗi về kho xuất → phiếu Hàng hoàn, **Quản lý kho kiểm từng thùng** (§1.3) → Sale giải quyết cho thùng lỗi đã xác nhận: **in bù / giao bù** hoặc **bớt** (§3.8).
+>
+> **✅ Đã chốt 10/12/2026 (tiền & hoá đơn, đợt 4 — [open-questions §O](../open-questions/README.md) TT-1 … TT-10):** **bỏ trạng thái đơn `Refunded` / `Partially Refunded`** — đơn `Returned` → `Closed` khi không còn tiền phải hoàn (§3.2; ⚠️ TT-14); **bớt** ghi "giảm do bớt", giảm đợt chưa thu trước, còn dư thì thành số tiền phải trả khách — **khách chọn hoàn hoặc khoản trừ**, Kế toán dùng khoản trừ bằng **phiếu thu đối trừ** (§3.9); đợt gắn đợt giao có ngoại lệ tách **đợt con "phần còn lại"** (§3.7); khiếu nại: bớt → **điều chỉnh giảm** mỗi hồ sơ một nháp, in bù → điều chỉnh giảm **+ hoá đơn mới** cho shipment giao bù, tiền đối trừ 0; cước gửi trả "người nhận trả cước" do bên bán chịu (§3.8); phí giao thất bại / giao lại là **phí dịch vụ có thuế GTGT**, giữ hàng chờ khách chưa lập hoá đơn tới khi giao lại; sửa tay tăng số thùng nhận → **điều chỉnh tăng** (§3.5, §3.6).
 
 Mục lục:
 
 1. [Luồng nhập kho thành phẩm: Đơn sản xuất (gửi, duyệt mẫu in) → Nhập kho theo thùng LPN → Putaway](#1-luồng-nhập-kho-thành-phẩm) — kèm nhập hàng hoàn vào khu `QUARANTINE` (§1.3)
 2. [Luồng Fulfillment: Order → chọn kho xuất, kiểm tồn (Đơn sản xuất) → Picking nguyên thùng → (Khu chờ xuất) → Kiểm thùng & Dán nhãn giao hàng → Shipping](#2-luồng-fulfillment) — kèm vòng đời Đơn sản xuất (§2.3), phiên kiểm thùng & thùng giao (§2.4) kế hoạch chuyến xe (§2.5), chuyến bàn giao & shipment (§2.6)
-3. [Phụ lục: Luồng bán sỉ theo hợp đồng, vòng đời đơn hàng, hợp đồng & đợt thanh toán, di chuyển nguyên thùng trong một kho, hoá đơn điện tử (§3.5), ca giao thất bại (§3.6), giao thiếu — thẻ "Giao thiếu N thùng" (§3.7), khiếu nại sau nhận & trả hàng (§3.8)](#3-phụ-lục)
+3. [Phụ lục: Luồng bán sỉ theo hợp đồng, vòng đời đơn hàng, hợp đồng & đợt thanh toán, di chuyển nguyên thùng trong một kho, hoá đơn điện tử (§3.5), ca giao thất bại (§3.6), giao thiếu — thẻ "Giao thiếu N thùng" (§3.7), khiếu nại sau nhận & trả hàng (§3.8), tiền phải trả khách — hoàn hoặc khoản trừ (§3.9)](#3-phụ-lục)
 4. [Ghi chú về sơ đồ](#4-ghi-chú-về-sơ-đồ)
 
 ---
@@ -302,19 +304,19 @@ flowchart TD
     ARRIVE --> RESULT{"Tài xế ghi kết quả từng shipment trên app<br/>Quản lý kho xem lại, sửa khi sai"}
     RESULT -->|"Nhận đủ — POD bắt buộc 1–5 ảnh / PDF, bảo lưu nếu có"| DELIVERED["Shipment: Delivered — mọi thùng của đơn đã nhận thì Đơn: Delivered<br/>đợt AFTER_DELIVERY đến hạn — công nợ phải thu"]
     RESULT -->|"Nhận một phần — 10/12/2026"| EXC["Shipment: Delivered with Exceptions — từng thùng nhận / từ chối / thiếu, POD, ảnh<br/>từ chối trong tiêu chí: WET, TORN, CRUSHED, WRONG_ITEM — thiếu hoặc hư: sự cố vận chuyển<br/>đã giao và hoá đơn theo số thùng nhận — thùng từ chối theo xe về, phiếu Hàng hoàn §1.3"]
-    EXC --> SHORTCARD(["Thẻ Giao thiếu N thùng — §3.7<br/>đến ngưỡng thiếu nhỏ: bớt — trên ngưỡng: khách chọn giao bù kèm đợt sau / bớt"])
+    EXC --> SHORTCARD(["Thẻ Giao thiếu N thùng — §3.7<br/>đến ngưỡng thiếu nhỏ: bớt — trên ngưỡng: khách chọn giao bù kèm đợt sau / bớt<br/>đợt gắn đợt giao tách đợt gốc + đợt con phần còn lại — tiền: §3.9"])
     RESULT -->|"Thất bại — lý do + 1–5 ảnh"| FAILED["Shipment: Delivery Failed — đơn không treo, giữ Shipped / Partially Fulfilled<br/>ca giao thất bại mở ngay, đợt giao mang cờ Giao thất bại — chờ xử lý<br/>cờ chặn release các đợt sau của đơn"]
     FAILED --> WAIT{"Quản lý kho quyết với tài xế<br/>qua điện thoại, ngoài app"}
     WAIT -->|"Chờ tại chỗ 1–2 ngày, giao lại được, chuyến chưa Completed<br/>lần giao mới trên cùng shipment — thành công thì ca tự đóng"| ARRIVE
     WAIT -->|"Chở về kho xuất"| RTO["Phiếu nhập Hàng hoàn vào QUARANTINE — §1.3<br/>shipment: Returned"]
     RTO --> CASE_DEC{"Ca giao thất bại — §3.6<br/>Sale ghi nhóm lỗi do khách / do bên bán và quyết định<br/>hạn khách trả lời N ngày từ ngày giao thất bại, không reset"}
-    CASE_DEC -->|"Giao lại riêng / kèm đợt sau / tới địa chỉ mới — lịch hẹn mới<br/>lỗi do khách: phí Sale nhập, đến hạn khi quyết"| RELEASE
-    CASE_DEC -->|"Lỗi do khách: giữ hàng chờ khách nhận"| HOLDCUST(["Hàng giữ ở kho cho đơn, đợt gắn đợt giao vẫn đến hạn<br/>ca Chờ khách hẹn lại — khách hẹn lại thì Sale chọn cách giao lại"])
-    CASE_DEC -->|"Lỗi do khách: chấm dứt, có căn cứ"| TERMINATE(["Đóng phần chưa giao theo điều khoản huỷ, phí huỷ<br/>hàng thành tồn tự do của SKU khách"])
+    CASE_DEC -->|"Giao lại riêng / kèm đợt sau / tới địa chỉ mới — lịch hẹn mới<br/>lỗi do khách: phí giao lại Sale nhập, phí dịch vụ có thuế GTGT, đến hạn khi quyết"| RELEASE
+    CASE_DEC -->|"Lỗi do khách: giữ hàng chờ khách nhận"| HOLDCUST(["Hàng giữ ở kho cho đơn, đợt gắn đợt giao vẫn đến hạn — tiền ứng trước<br/>chưa lập hoá đơn tới khi shipment giao lại Delivered<br/>ca Chờ khách hẹn lại — khách hẹn lại thì Sale chọn cách giao lại"])
+    CASE_DEC -->|"Lỗi do khách: chấm dứt, có căn cứ"| TERMINATE(["Đóng phần chưa giao theo điều khoản huỷ, phí huỷ<br/>tiền đã thu còn thừa: khách chọn hoàn / khoản trừ — §3.9<br/>hàng thành tồn tự do của SKU khách"])
     DELIVERED -.->|"Tài xế ghi sai: Quản lý kho sửa, lý do + 1–5 file"| FAILED
     SHIPPED -.->|"Mọi shipment trên chuyến đã có kết quả"| BACK(["Tài xế bấm về kho RETURNED — chuyến Completed<br/>xe và tài xế rảnh lại"])
     DELIVERED -.->|"Lỗi bên trong thùng, trong thời hạn khiếu nại — 10/12/2026"| CLAIM(["Hồ sơ khiếu nại — §3.8<br/>đơn không đổi trạng thái"])
-    DELIVERED --> AUTO["Mỗi đêm: hết thời hạn khiếu nại của lần giao cuối, mọi đợt Paid,<br/>không còn hồ sơ khiếu nại chưa đóng, mọi lần giao có hoá đơn phát hành — Đơn: Completed"]
+    DELIVERED --> AUTO["Mỗi đêm: hết thời hạn khiếu nại của lần giao cuối, mọi đợt Paid,<br/>không còn hồ sơ khiếu nại chưa đóng, mọi lần giao có hoá đơn phát hành,<br/>không còn tiền phải hoàn — Đơn: Completed"]
     AUTO --> CLOSED(["Sau 30 ngày: Closed"])
 ```
 
@@ -403,17 +405,20 @@ sequenceDiagram
         OM->>PAY: Đợt AFTER_DELIVERY đến hạn (công nợ phải thu)
         CUST->>ACC: Chuyển khoản theo kỳ hạn
         ACC->>PAY: Ghi nhận theo sao kê → đợt Paid
-        OM->>OM: Hết thời hạn khiếu nại, mọi đợt Paid, không còn hồ sơ khiếu nại chưa đóng (§3.8), mọi lần giao có hoá đơn phát hành → Completed, sau 30 ngày → Closed
+        OM->>OM: Hết thời hạn khiếu nại, mọi đợt Paid, không còn hồ sơ khiếu nại chưa đóng (§3.8), mọi lần giao có hoá đơn phát hành, không còn tiền phải hoàn → Completed, sau 30 ngày → Closed
     else Nhận một phần — thùng từ chối trong tiêu chí / thiếu thùng (10/12/2026)
         DRV->>SHIP: Ghi Delivered with Exceptions — từng thùng nhận / từ chối (WET, TORN, CRUSHED, WRONG_ITEM, kèm ảnh) / thiếu, bảo lưu, POD
         DRV->>SHIP: Ghi sự cố vận chuyển cho thùng MISSING / hư
-        SHIP->>OM: Đã giao theo số thùng nhận — đợt AFTER_DELIVERY: phần đã nhận đến hạn theo ngày giao
+        SHIP->>OM: Đã giao theo số thùng nhận — đợt gắn đợt giao tách: đợt gốc (thùng nhận) đến hạn theo ngày giao, đợt con phần còn lại chưa có hạn
         alt Số thùng thiếu không quá ngưỡng thiếu nhỏ
             OM->>OM: Thẻ Giao thiếu N thùng chọn sẵn bớt — Sale bấm Thực hiện, không hỏi khách
         else Trên ngưỡng
             SALE->>CUST: Gửi thẻ Giao thiếu N thùng trong chat
             CUST->>SALE: Chọn giao bù kèm đợt sau / bớt — quá hạn N ngày thì mặc định bớt
             SALE->>OM: Thực hiện — giao bù: shipment giao bù của đợt cũ release cùng đợt sau, hoặc bớt: giảm số thùng của dòng và đợt (§3.7)
+        end
+        opt Bớt
+            OM->>PAY: Giảm do bớt — giảm đợt con phần còn lại rồi các đợt chưa thu từ cuối lên, còn dư thì khách chọn hoàn / khoản trừ (§3.9)
         end
         DRV->>WM: Thùng bị từ chối theo xe về kho xuất
         WM->>INVSYS: Phiếu nhập Hàng hoàn vào QUARANTINE (§1.3), gỡ cách ly / ghi giảm có duyệt
@@ -433,9 +438,9 @@ sequenceDiagram
             alt Giao lại riêng / kèm đợt sau / tới địa chỉ mới
                 WM->>SHIP: Shipment mới — release, lấy hàng, kiểm thùng, kế hoạch xếp xe, phân xe, bàn giao, lịch hẹn mới
             else Giữ hàng chờ khách nhận (lỗi do khách)
-                OM->>PAY: Đợt gắn đợt giao vẫn đến hạn từ ngày Sale quyết — ca Chờ khách hẹn lại
+                OM->>PAY: Đợt gắn đợt giao vẫn đến hạn từ ngày Sale quyết, tiền thu là tiền ứng trước, chưa lập hoá đơn tới khi giao lại — ca Chờ khách hẹn lại
             else Chấm dứt (lỗi do khách, có căn cứ)
-                OM->>PAY: Đóng phần chưa giao theo điều khoản huỷ, phí huỷ — hàng thành tồn tự do của SKU khách
+                OM->>PAY: Đóng phần chưa giao theo điều khoản huỷ, phí huỷ, tiền thừa: khách chọn hoàn / khoản trừ (§3.9) — hàng thành tồn tự do của SKU khách
             end
         end
     end
@@ -693,7 +698,6 @@ stateDiagram-v2
     state "Ready to Fulfill" as ReadyToFulfill
     state "Partially Fulfilled" as PartiallyFulfilled
     state "On Hold" as OnHold
-    state "Partially Refunded" as PartiallyRefunded
 
     [*] --> Draft: Sale tạo từ báo giá
     Draft --> Draft: Áp báo giá bổ sung khách đã chấp nhận
@@ -724,12 +728,9 @@ stateDiagram-v2
     PartiallyFulfilled --> Delivered: Mọi thùng đã nhận, hoặc phần thiếu đã xử lý
     PartiallyFulfilled --> Returned: Sale chấm dứt ca giao thất bại, chưa giao được gì
     Delivered --> Delivered: Có hồ sơ khiếu nại — đơn không đổi trạng thái (10/12/2026)
-    Delivered --> Completed: Tự động hết hạn khiếu nại, mọi đợt đã thu, không còn hồ sơ khiếu nại mở
-    Returned --> Refunded
-    Returned --> PartiallyRefunded
+    Delivered --> Completed: Tự động hết hạn khiếu nại, mọi đợt đã thu, không còn hồ sơ khiếu nại mở, không còn tiền phải hoàn (TT-14)
+    Returned --> Closed: Không còn tiền phải hoàn - đã hoàn hoặc chuyển thành khoản trừ (TT-8)
     Completed --> Closed: Sau 30 ngày
-    Refunded --> Closed: Sau 30 ngày
-    PartiallyRefunded --> Closed: Sau 30 ngày
     Draft --> Cancelled
     PendingContract --> Cancelled
     PendingPayment --> Cancelled
@@ -742,7 +743,7 @@ stateDiagram-v2
     Cancelled --> [*]
 ```
 
-> **Sale** treo tay (`On Hold`) được từ `Confirmed`, `Awaiting Stock`, `Ready to Fulfill`, `Picking`, `Partially Fulfilled`, `Packed`; gỡ treo quay về đúng trạng thái trước đó ([17](../ecommerce/17-order-management/README.md) §4.9); treo do tín dụng do Kế toán duyệt. Sơ đồ chỉ vẽ nhánh treo tín dụng để dễ đọc. `Packed` = **đã kiểm đủ thùng & dán nhãn giao hàng** ([08](../warehouse/08-packing/README.md)). Mốc hết huỷ là khi **xe đầu tiên chở hàng của đơn được bàn giao** (08 BR-04, 17 BR-12): từ đó đơn không huỷ được, không đổi địa chỉ giao; nhãn không khoá. `Packed` vẫn huỷ được (thùng về kệ). `Returned` = hàng đã về kho qua phiếu nhập Hàng hoàn, nằm ở khu `QUARANTINE` (§1.3). *(✅ Chốt lại 10/12/2026 — [open-questions GT-9](../open-questions/README.md))* Giao thất bại **không treo đơn** và không đưa đơn sang `Delivery Failed`: đơn giữ `Shipped` / `Partially Fulfilled`, đợt giao mang cờ "Giao thất bại — chờ xử lý", ca giao thất bại do Sale quyết (§3.6); bỏ `On Hold` lý do `DELIVERY_FAILED`. `Returned` chỉ khi Sale chấm dứt ca mà chưa giao được gì. *(✅ 10/12/2026 — [open-questions KN-1](../open-questions/README.md))* **Bỏ `Return Requested`**: khiếu nại sau nhận là **hồ sơ khiếu nại** riêng (§3.8), **đơn không đổi trạng thái**; đơn chỉ tự `Completed` khi không còn hồ sơ chưa đóng; dữ liệu cũ mang `Return Requested` giữ chỉ đọc. `Refunded` / `Partially Refunded` khi khiếu nại giải quyết bằng bớt có hoàn tiền: tạm giữ như hiện tại, chốt ở đợt 4 (⚠️ [open-questions KN-18](../open-questions/README.md)). Không còn "hàng hoàn do bên vận chuyển — tất toán ngay" (GT-2). Kết quả giao do **tài xế ghi trên app**, Quản lý kho sửa khi sai ([09](../warehouse/09-shipping/README.md) BR-50); `Delivery Failed` của đơn chỉ còn trong dữ liệu cũ.
+> **Sale** treo tay (`On Hold`) được từ `Confirmed`, `Awaiting Stock`, `Ready to Fulfill`, `Picking`, `Partially Fulfilled`, `Packed`; gỡ treo quay về đúng trạng thái trước đó ([17](../ecommerce/17-order-management/README.md) §4.9); treo do tín dụng do Kế toán duyệt. Sơ đồ chỉ vẽ nhánh treo tín dụng để dễ đọc. `Packed` = **đã kiểm đủ thùng & dán nhãn giao hàng** ([08](../warehouse/08-packing/README.md)). Mốc hết huỷ là khi **xe đầu tiên chở hàng của đơn được bàn giao** (08 BR-04, 17 BR-12): từ đó đơn không huỷ được, không đổi địa chỉ giao; nhãn không khoá. `Packed` vẫn huỷ được (thùng về kệ). `Returned` = hàng đã về kho qua phiếu nhập Hàng hoàn, nằm ở khu `QUARANTINE` (§1.3). *(✅ Chốt lại 10/12/2026 — [open-questions GT-9](../open-questions/README.md))* Giao thất bại **không treo đơn** và không đưa đơn sang `Delivery Failed`: đơn giữ `Shipped` / `Partially Fulfilled`, đợt giao mang cờ "Giao thất bại — chờ xử lý", ca giao thất bại do Sale quyết (§3.6); bỏ `On Hold` lý do `DELIVERY_FAILED`. `Returned` chỉ khi Sale chấm dứt ca mà chưa giao được gì. *(✅ 10/12/2026 — [open-questions KN-1](../open-questions/README.md))* **Bỏ `Return Requested`**: khiếu nại sau nhận là **hồ sơ khiếu nại** riêng (§3.8), **đơn không đổi trạng thái**; đơn chỉ tự `Completed` khi không còn hồ sơ chưa đóng; dữ liệu cũ mang `Return Requested` giữ chỉ đọc. *(✅ 10/12/2026 — [open-questions TT-8](../open-questions/README.md))* **Bỏ `Refunded` / `Partially Refunded`**: trạng thái đơn chỉ nói về hàng; **thông tin hoàn của đơn** (phải hoàn, đã hoàn, đã chuyển thành khoản trừ, còn phải hoàn) ở phần thanh toán ([15](../ecommerce/15-payment/README.md) §5.2, BR-39; §3.9); đơn `Returned` → `Closed` khi không còn tiền phải hoàn; dữ liệu cũ mang hai trạng thái này giữ chỉ đọc. ⚠️ Giả định: đơn chỉ tự `Completed` / `Closed` khi **không còn tiền phải hoàn** ([open-questions TT-14](../open-questions/README.md)). Không còn "hàng hoàn do bên vận chuyển — tất toán ngay" (GT-2). Kết quả giao do **tài xế ghi trên app**, Quản lý kho sửa khi sai ([09](../warehouse/09-shipping/README.md) BR-50); `Delivery Failed` của đơn chỉ còn trong dữ liệu cũ.
 
 > ⚠️ Giả định: Quản lý kho sửa kết quả giao của shipment `Delivered` ↔ `Delivery Failed` khi đơn chưa hoàn tất (đơn `Delivered` quay về `Shipped` / `Partially Fulfilled`); đợt `AFTER_DELIVERY` tính lại theo kết quả mới ([17](../ecommerce/17-order-management/README.md) §5.1). Xem [open-questions E17](../open-questions/README.md).
 
@@ -884,11 +885,11 @@ stateDiagram-v2
     VoidedDraft --> [*]
 ```
 
-> *(✅ 10/12/2026 — KN-7)* Khiếu nại giải quyết bằng **bớt** cho thùng đã có hoá đơn ([17](../ecommerce/17-order-management/README.md) BR-47) → nháp **điều chỉnh giảm** do bên bán lập (NĐ 254/2026 + TT 91/2026); **in bù / giao bù** không đổi hoá đơn (hàng thay thế miễn phí) — chi tiết đợt 4 (⚠️ [open-questions KN-17](../open-questions/README.md)); Quản lý kho sửa `Delivered` → `Delivery Failed` sau khi đã phát hành → nháp **điều chỉnh giảm toàn bộ** (⚠️ giả định — [open-questions G12, G13](../open-questions/README.md)). **Ngày lập hoá đơn = ngày giao tài xế ghi trên app** (✅ đã chốt 2026-11-06 — [G8](../open-questions/README.md); cập nhật 10/12/2026 — XR-3). `Delivered with Exceptions` lên hoá đơn theo số thùng nhận; phần "bớt" chưa vào hoá đơn nên không cần hoá đơn điều chỉnh (GT-12). Dòng phí nằm ở hoá đơn đầu tiên của đơn: ⚠️ giả định ([G9](../open-questions/README.md)). *(Cập nhật 10/12/2026)* **Phí giao thất bại / giao lại** đến hạn khi Sale ghi quyết định; cách lên hoá đơn của khoản phí và của "giữ hàng chờ khách nhận" chốt ở đợt 4 — tạm giữ quy tắc hiện có ([21](../ecommerce/21-e-invoice/README.md) BR-16; ⚠️ [open-questions GT-17](../open-questions/README.md)).
+> *(✅ 10/12/2026 — KN-7; chốt đợt 4 — [open-questions TT-3, TT-4](../open-questions/README.md))* Hồ sơ khiếu nại `Resolved` ([17](../ecommerce/17-order-management/README.md) BR-47) → **mỗi hồ sơ một nháp điều chỉnh giảm** do bên bán lập (NĐ 254/2026 + TT 91/2026) trên hoá đơn của shipment chứa thùng — số lượng âm = số thùng × số cái / thùng, đơn giá và thuế suất của hoá đơn gốc; với **in bù / giao bù** thêm **hoá đơn mới** cho shipment giao bù khi `Delivered` (cùng đơn giá, thuế suất ngày lập — lệch thì gắn cờ, ⚠️ TT-13), **tiền đối trừ = 0** ([21](../ecommerce/21-e-invoice/README.md) BR-18); *(✅ TT-9)* Quản lý kho sửa tay làm **tăng** số thùng nhận sau khi đã phát hành → nháp **điều chỉnh tăng** cho phần chênh ([21](../ecommerce/21-e-invoice/README.md) BR-19); Quản lý kho sửa `Delivered` → `Delivery Failed` sau khi đã phát hành → nháp **điều chỉnh giảm toàn bộ** (⚠️ giả định — [open-questions G12, G13](../open-questions/README.md)). **Ngày lập hoá đơn = ngày giao tài xế ghi trên app** (✅ đã chốt 2026-11-06 — [G8](../open-questions/README.md); cập nhật 10/12/2026 — XR-3). `Delivered with Exceptions` lên hoá đơn theo số thùng nhận; phần "bớt" chưa vào hoá đơn nên không cần hoá đơn điều chỉnh (GT-12). Dòng phí nằm ở hoá đơn đầu tiên của đơn: ⚠️ giả định ([G9](../open-questions/README.md)). *(Cập nhật 10/12/2026 — [open-questions TT-5, TT-6](../open-questions/README.md))* **Phí giao thất bại / giao lại** là **phí dịch vụ có thuế GTGT**, đến hạn khi Sale ghi quyết định, **một dòng phí đúng một lần trên hoá đơn** ([21](../ecommerce/21-e-invoice/README.md) BR-16); "giữ hàng chờ khách nhận" **chưa lập hoá đơn** tới khi shipment giao lại `Delivered`. **Phiếu thu đối trừ** (§3.9) không đổi hoá đơn.
 
 ### 3.6. Ca giao thất bại *(✅ Đã chốt 2026-12-01; làm lại 10/12/2026 — [open-questions GT-1 … GT-9](../open-questions/README.md))*
 
-Chi tiết: [17 · Order Management §4.15, §5.7](../ecommerce/17-order-management/README.md), BR-42, BR-43; [09](../warehouse/09-shipping/README.md) BR-54. Ca mở **ngay khi tài xế ghi shipment `Delivery Failed`** (không chờ hàng về), hoặc cho các thùng khách từ chối ngoài tiêu chí (⚠️ GT-15); đợt giao mang cờ **"Giao thất bại — chờ xử lý"**, chặn release các đợt sau (trừ giao kèm đợt sau do chính ca quyết); **đơn không treo**. Xe chờ giao lại tại chỗ (1–2 ngày) hay chở về kho xuất do **Quản lý kho quyết với tài xế qua điện thoại, ngoài app**; giao lại tại chỗ thành công thì ca tự đóng. **Sale ghi nhóm lỗi** — **do khách** / **do bên bán** (gồm xe & tài xế công ty), kèm căn cứ — và một quyết định: **(1) giao lại riêng** (shipment mới cùng đơn, cùng đợt, đi lại đủ bước release → lấy hàng → kiểm thùng → kế hoạch xếp xe → phân xe → bàn giao, chỉ sau khi hàng hoàn đã nhập kho); **(2) giao kèm đợt sau** (chỉ cần cùng kho xuất, cùng địa chỉ; không bắt cùng xe); **(3) giao tới địa chỉ mới** qua phụ lục đổi địa chỉ rồi (1) / (2); **(4) giữ hàng chờ khách nhận** (chỉ lỗi do khách) — đợt thanh toán gắn đợt giao vẫn đến hạn từ ngày Sale quyết, ca "Chờ khách hẹn lại" không hạn; **(5) chấm dứt** phần chưa giao theo điều khoản huỷ, có phí huỷ (chỉ lỗi do khách, cần thoả thuận hoặc đã quá hạn), hàng thành tồn tự do của SKU khách. Lỗi do bên bán chỉ (1) – (3), phí 0. Mỗi lần giao lại cần lịch hẹn mới. Lỗi do khách: **phí giao thất bại / giao lại** Sale nhập (chưa thuế, ≤ chi phí phát sinh), đến hạn khi Sale ghi quyết định, không gợi ý. Hạn khách trả lời **N ngày** (mặc định 7) **từ ngày giao thất bại lần đầu, không reset**; quá hạn nhắc Sale.
+Chi tiết: [17 · Order Management §4.15, §5.7](../ecommerce/17-order-management/README.md), BR-42, BR-43; [09](../warehouse/09-shipping/README.md) BR-54. Ca mở **ngay khi tài xế ghi shipment `Delivery Failed`** (không chờ hàng về), hoặc cho các thùng khách từ chối ngoài tiêu chí (⚠️ GT-15); đợt giao mang cờ **"Giao thất bại — chờ xử lý"**, chặn release các đợt sau (trừ giao kèm đợt sau do chính ca quyết); **đơn không treo**. Xe chờ giao lại tại chỗ (1–2 ngày) hay chở về kho xuất do **Quản lý kho quyết với tài xế qua điện thoại, ngoài app**; giao lại tại chỗ thành công thì ca tự đóng. **Sale ghi nhóm lỗi** — **do khách** / **do bên bán** (gồm xe & tài xế công ty), kèm căn cứ — và một quyết định: **(1) giao lại riêng** (shipment mới cùng đơn, cùng đợt, đi lại đủ bước release → lấy hàng → kiểm thùng → kế hoạch xếp xe → phân xe → bàn giao, chỉ sau khi hàng hoàn đã nhập kho); **(2) giao kèm đợt sau** (chỉ cần cùng kho xuất, cùng địa chỉ; không bắt cùng xe); **(3) giao tới địa chỉ mới** qua phụ lục đổi địa chỉ rồi (1) / (2); **(4) giữ hàng chờ khách nhận** (chỉ lỗi do khách) — đợt thanh toán gắn đợt giao vẫn đến hạn từ ngày Sale quyết, ca "Chờ khách hẹn lại" không hạn; **(5) chấm dứt** phần chưa giao theo điều khoản huỷ, có phí huỷ (chỉ lỗi do khách, cần thoả thuận hoặc đã quá hạn), hàng thành tồn tự do của SKU khách. Lỗi do bên bán chỉ (1) – (3), phí 0. Mỗi lần giao lại cần lịch hẹn mới. Lỗi do khách: **phí giao thất bại / giao lại** Sale nhập (chưa thuế, ≤ chi phí phát sinh — hướng dẫn nội bộ), đến hạn khi Sale ghi quyết định, không gợi ý; là **phí dịch vụ có thuế GTGT**, không phải bồi thường (*✅ 10/12/2026 — TT-5*); giao lại thất bại lần nữa quay lại chính ca, phí giao lại mới là khoản phí mới (GT-30). Hạn khách trả lời **N ngày** (mặc định 7) **từ ngày giao thất bại lần đầu, không reset**; quá hạn nhắc Sale.
 
 ```mermaid
 stateDiagram-v2
@@ -900,7 +901,7 @@ stateDiagram-v2
     Open --> AwaitingCustomer: Lỗi do khách, giữ hàng chờ khách nhận
     AwaitingCustomer --> Redelivery: Khách hẹn lại, Sale chọn cách giao lại
     Redelivery --> Open: Shipment giao lại thất bại lần nữa / Sale rút quyết định trước khi release
-    Open --> Cancelled: Lỗi do khách, chấm dứt có căn cứ, phí huỷ
+    Open --> Cancelled: Lỗi do khách, chấm dứt có căn cứ, phí huỷ, tiền thừa hoàn hoặc khoản trừ
     AwaitingCustomer --> Cancelled: Chấm dứt có căn cứ
     Redelivery --> Redelivered: Shipment giao lại Delivered / Delivered with Exceptions
     Redelivery --> Cancelled: Lỗi do khách, chấm dứt trước khi bàn giao
@@ -908,16 +909,16 @@ stateDiagram-v2
     Cancelled --> [*]
 ```
 
-> `Open` = Chờ Sale quyết định · `Awaiting Customer` = Chờ khách hẹn lại · `Redelivery` = Đang giao lại · `Redelivered` = Đã giao lại · `Cancelled` = Đã chấm dứt. Tên mã trạng thái mới theo [17](../ecommerce/17-order-management/README.md) §5.7. Bỏ so với 2026-12-01: treo đơn `DELIVERY_FAILED`, mở ca khi "bên vận chuyển báo hoàn hàng", luồng riêng cho `LOST` / `DAMAGED`, điều kiện "đợt sau release được ngay, trên một xe chở đợt đó", phí đến hạn khi chuyến `Delivered` ([open-questions D58](../open-questions/README.md) lỗi thời). Hoá đơn của phí và của giữ hàng chờ khách: ⚠️ GT-17.
+> `Open` = Chờ Sale quyết định · `Awaiting Customer` = Chờ khách hẹn lại · `Redelivery` = Đang giao lại · `Redelivered` = Đã giao lại · `Cancelled` = Đã chấm dứt. Tên mã trạng thái mới theo [17](../ecommerce/17-order-management/README.md) §5.7. Bỏ so với 2026-12-01: treo đơn `DELIVERY_FAILED`, mở ca khi "bên vận chuyển báo hoàn hàng", luồng riêng cho `LOST` / `DAMAGED`, điều kiện "đợt sau release được ngay, trên một xe chở đợt đó", phí đến hạn khi chuyến `Delivered` ([open-questions D58](../open-questions/README.md) lỗi thời). Hoá đơn của phí và của giữ hàng chờ khách: *(✅ 10/12/2026 — TT-5, TT-6; thay ⚠️ GT-17)* phí là phí dịch vụ có thuế GTGT, một dòng trên hoá đơn; giữ hàng chờ khách: đợt đến hạn, tiền thu là tiền ứng trước, chưa lập hoá đơn tới khi giao lại `Delivered`; chấm dứt: tiền thừa sau phí huỷ → hoàn / khoản trừ (§3.9).
 
 ### 3.7. Giao thiếu — thẻ "Giao thiếu N thùng" *(✅ 10/12/2026 — [open-questions GT-11 … GT-14](../open-questions/README.md))*
 
-Chi tiết: [17 · Order Management](../ecommerce/17-order-management/README.md) BR-40, BR-41; [15](../ecommerce/15-payment/README.md) BR-34; [14](../ecommerce/14-cart-and-order/README.md) BR-50. Áp cho phần **thiếu do bên bán** sau một lần giao `Delivered with Exceptions` — thùng bị từ chối trong tiêu chí (`WET` / `TORN` / `CRUSHED` / `WRONG_ITEM`) hoặc `MISSING`; bên bán chịu mọi chi phí. Khác thẻ "Đơn thiếu N thùng" (thiếu trước bàn giao — §2.1). Ngưỡng thiếu nhỏ ghi trên điều khoản giao nhận (⚠️ mặc định ≤ 2% số thùng của shipment — GT-18); hạn chọn N ngày từ ngày giao (⚠️ mặc định 7 — GT-19). Đợt sau đã release trước khi khách chọn thì hướng giao bù không còn (hoặc kèm đợt kế tiếp nếu còn); không còn đợt sau mà khách đòi giao bù: Sale xử lý ngoài luồng (⚠️ GT-20). Tiền khách đã trả trước cho phần bớt: ⚠️ GT-21 (đợt 4).
+Chi tiết: [17 · Order Management](../ecommerce/17-order-management/README.md) BR-40, BR-41; [15](../ecommerce/15-payment/README.md) BR-34; [14](../ecommerce/14-cart-and-order/README.md) BR-50. Áp cho phần **thiếu do bên bán** sau một lần giao `Delivered with Exceptions` — thùng bị từ chối trong tiêu chí (`WET` / `TORN` / `CRUSHED` / `WRONG_ITEM`) hoặc `MISSING`; bên bán chịu mọi chi phí. Khác thẻ "Đơn thiếu N thùng" (thiếu trước bàn giao — §2.1). Ngưỡng thiếu nhỏ ghi trên điều khoản giao nhận (⚠️ mặc định ≤ 2% số thùng của shipment — GT-18); hạn chọn N ngày từ ngày giao (⚠️ mặc định 7 — GT-19). Đợt sau đã release trước khi khách chọn thì hướng giao bù không còn (hoặc kèm đợt kế tiếp nếu còn); không còn đợt sau mà khách đòi giao bù: Sale xử lý ngoài luồng (⚠️ GT-20). Tiền *(✅ 10/12/2026 — [open-questions TT-2, TT-10, TT-1](../open-questions/README.md); thay ⚠️ GT-21)*: đợt gắn đợt giao tách **đợt gốc** (thùng nhận, đến hạn theo ngày giao) và **đợt con "phần còn lại"** (chưa có hạn); bớt ghi **giảm do bớt**, giảm đợt con trước rồi các đợt chưa thu từ cuối lên; còn dư thì khách chọn hoàn hoặc khoản trừ (§3.9).
 
 ```mermaid
 flowchart TD
     EXC(["Tài xế ghi Delivered with Exceptions<br/>thùng từ chối trong tiêu chí WET / TORN / CRUSHED / WRONG_ITEM, hoặc MISSING"]) --> INC["Sự cố vận chuyển cho thùng MISSING / hư — 09<br/>thùng từ chối theo xe về, phiếu Hàng hoàn — §1.3"]
-    INC --> CARD["Hệ thống lập thẻ Giao thiếu N thùng — bên bán chịu mọi chi phí<br/>đợt AFTER_DELIVERY: phần thùng đã nhận đến hạn theo ngày giao"]
+    INC --> CARD["Hệ thống lập thẻ Giao thiếu N thùng — bên bán chịu mọi chi phí<br/>đợt gắn đợt giao tách: đợt gốc theo giá trị thùng nhận, đến hạn theo ngày giao<br/>+ đợt con phần còn lại, chưa có hạn"]
     CARD --> TH{"Số thùng thiếu không quá<br/>ngưỡng thiếu nhỏ của hợp đồng?"}
     TH -->|Có| CUT["Hướng chọn sẵn: bớt — không hỏi khách"]
     TH -->|Không| NEXT{"Còn đợt sau chưa release,<br/>cùng kho xuất, cùng địa chỉ?"}
@@ -925,9 +926,11 @@ flowchart TD
     NEXT -->|Có| ASK["Sale gửi thẻ trong chat<br/>khách chọn giao bù / bớt trong N ngày từ ngày giao"]
     ASK -->|"Quá hạn / chọn bớt"| CUT
     ASK -->|"Chọn giao bù"| MAKEUP["Sale bấm Thực hiện: shipment giao bù của đợt cũ<br/>release cùng đợt sau, không chạy chuyến riêng<br/>thiếu tồn: Đơn sản xuất bù — 17 §4.13"]
-    CUT --> DOCUT["Sale bấm Thực hiện: giảm số thùng của dòng và của đợt<br/>giá trị đơn và đợt thanh toán giảm tương ứng<br/>thùng thiếu chưa vào hoá đơn — không cần hoá đơn điều chỉnh"]
-    MAKEUP --> DONE_MU(["Đợt Đã giao khi shipment giao bù Delivered<br/>phần còn lại của đợt AFTER_DELIVERY đến hạn khi đó"])
-    DOCUT --> DONE_CUT(["Đợt Đã giao — phần còn lại của đợt AFTER_DELIVERY giảm tương ứng"])
+    CUT --> DOCUT["Sale bấm Thực hiện: giảm số thùng của dòng và của đợt<br/>giảm do bớt: giảm đợt con phần còn lại, rồi các đợt chưa thu từ cuối lên<br/>thùng thiếu chưa vào hoá đơn — không cần hoá đơn điều chỉnh"]
+    MAKEUP --> DONE_MU(["Đợt Đã giao khi shipment giao bù Delivered<br/>đợt con phần còn lại đến hạn khi đó, cùng kỳ hạn của đợt gốc"])
+    DOCUT --> REMAIN{"Còn dư sau khi giảm<br/>các đợt chưa thu?"}
+    REMAIN -->|"Không"| DONE_CUT(["Đợt Đã giao — đợt con phần còn lại giảm / huỷ"])
+    REMAIN -->|"Có — mọi đợt liên quan đã thu"| REFUND_OR_CREDIT(["Số tiền phải trả khách — khách chọn hoàn / khoản trừ, §3.9"])
 ```
 
 ### 3.8. Khiếu nại sau nhận & trả hàng — hồ sơ khiếu nại *(✅ 10/12/2026 — [open-questions §N](../open-questions/README.md) KN-1 … KN-11)*
@@ -946,7 +949,7 @@ flowchart TD
     REVIEW -->|"Ngoài phạm vi"| REJECT(["Rejected — Sale từ chối, lý do gửi khách"])
     REVIEW -->|"Chấp nhận"| PROPOSE["Proposed — Sale gửi đề xuất trên thẻ Khiếu nại<br/>hướng in bù / giao bù hoặc bớt + số thùng<br/>có thể hỏi Quản lý kinh doanh bằng câu hỏi nội bộ"]
     PROPOSE -->|"Khách Không đồng ý"| SUBMITTED
-    PROPOSE -->|"Khách Đồng ý"| RMA["Awaiting Return — hệ thống cấp mã RMA<br/>khách tự gửi các thùng lỗi về kho xuất của đơn<br/>ghi mã RMA trên thùng / phiếu gửi"]
+    PROPOSE -->|"Khách Đồng ý"| RMA["Awaiting Return — hệ thống cấp mã RMA<br/>khách tự gửi các thùng lỗi về kho xuất của đơn, hình thức người nhận trả cước<br/>ghi mã RMA trên thùng / phiếu gửi — kho trả cước ngoài hệ thống, bên bán chịu"]
     RMA --> RECEIPT["Kho lập phiếu Hàng hoàn tham chiếu hồ sơ — 03<br/>quét LPN, chỉ nhận thùng trong hồ sơ, vào QUARANTINE<br/>xác nhận phiếu → hồ sơ Received"]
     RECEIPT --> CHECK{"Quản lý kho kiểm từng thùng<br/>ghi kết quả kiểm"}
     CHECK -->|"Lỗi xác nhận"| WO["Ghi giảm cả thùng có duyệt<br/>tham chiếu hồ sơ khiếu nại — 20"]
@@ -955,9 +958,11 @@ flowchart TD
     REL --> PARTREJ["Sale từ chối phần thùng không lỗi, có lý do"]
     PARTREJ --> RESOLVED
     RESOLVE -->|"In bù / giao bù"| MAKEUP["Còn tồn SKU tại kho xuất: giao theo luồng thường<br/>thiếu: Đơn sản xuất bù tham chiếu hồ sơ — 17 §4.13<br/>kèm đợt sau nếu còn, không thì shipment giao bù riêng"]
-    RESOLVE -->|"Bớt"| DEDUCT["Trừ số thùng khỏi phần đã giao của đơn<br/>tiền hoàn / trừ đơn sau, hoá đơn điều chỉnh giảm — đợt 4"]
+    RESOLVE -->|"Bớt"| DEDUCT["Trừ số thùng khỏi phần đã giao của đơn<br/>giảm do bớt: giảm đợt chưa thu, còn dư thì khách chọn hoàn / khoản trừ — §3.9"]
     MAKEUP --> RESOLVED(["Resolved"])
     DEDUCT --> RESOLVED
+    RESOLVED --> INV_DEC["Có thùng lỗi được in bù / bớt: nháp hoá đơn điều chỉnh giảm<br/>mỗi hồ sơ một nháp, trên hoá đơn của shipment chứa thùng<br/>Kế toán phát hành — §3.5"]
+    MAKEUP -.->|"Shipment giao bù Delivered"| INV_NEW["Hoá đơn mới cho shipment giao bù<br/>tiền đối trừ = 0: không sinh khoản phải thu / phải trả khách"]
     SUBMITTED -.->|"Khách rút — cả khi Info Requested, Proposed, Awaiting Return"| WITHDRAWN(["Withdrawn"])
 ```
 
@@ -1000,7 +1005,7 @@ sequenceDiagram
             CUST->>CHAT: Đồng ý
             CHAT->>CL: Cấp mã RMA → Awaiting Return
             CL-->>CUST: Mã RMA, địa chỉ kho xuất để gửi thùng lỗi
-            CUST->>WM: Tự gửi các thùng lỗi về kho xuất, ghi mã RMA
+            CUST->>WM: Tự gửi các thùng lỗi về kho xuất, ghi mã RMA, hình thức người nhận trả cước (kho trả ngoài hệ thống, bên bán chịu)
             WM->>RCV: Phiếu Hàng hoàn tham chiếu hồ sơ — quét LPN, chỉ thùng trong hồ sơ, vào QUARANTINE
             RCV->>CL: Xác nhận phiếu → Received
             WM->>INV: Kiểm từng thùng, ghi kết quả kiểm
@@ -1011,6 +1016,12 @@ sequenceDiagram
             end
             INV-->>SALE: Báo đã có kết quả kiểm
             SALE->>CL: Thực hiện hướng đã thống nhất cho thùng lỗi đã xác nhận, từ chối thùng không lỗi → Resolved
+            CL->>CL: Nháp hoá đơn điều chỉnh giảm cho thùng lỗi (mỗi hồ sơ một nháp, Kế toán phát hành)
+            alt Bớt
+                CL->>CL: Giảm do bớt — giảm đợt chưa thu, còn dư thì khách chọn hoàn / khoản trừ (§3.9)
+            else In bù / giao bù
+                CL->>CL: Shipment giao bù Delivered → hoá đơn mới, tiền đối trừ = 0
+            end
             CL-->>CUST: Báo kết quả giải quyết
         end
     end
@@ -1040,7 +1051,37 @@ stateDiagram-v2
     Withdrawn --> [*]
 ```
 
-> `Submitted` = Chờ Sale xem xét · `Info Requested` = Chờ khách bổ sung · `Proposed` = Chờ khách đồng ý đề xuất · `Awaiting Return` = Chờ khách gửi hàng về · `Received` = Hàng đã về, đang kiểm · `Resolved` = Đã giải quyết · `Rejected` = Bị từ chối · `Withdrawn` = Khách đã rút. Ai: **khách** gửi, bổ sung, đồng ý / không đồng ý, rút; **Sale** yêu cầu bổ sung, từ chối, đề xuất, thực hiện; **Quản lý kho** nhận hàng, kiểm. ⚠️ Giả định: từ chối bắt buộc lý do gửi khách (KN-13); chi phí gửi trả (KN-14); khách gửi thiếu / không gửi — chỉ giải quyết thùng đã về, `Awaiting Return` không hạn (KN-15); nội dung khách thấy (KN-16); tiền, hoá đơn, trạng thái `Refunded` / `Partially Refunded` — đợt 4 (KN-17, KN-18); hồ sơ trên thùng của shipment giao bù / giao lại (KN-19); hồ sơ gửi đúng ngày hết hạn (KN-20). Xem [open-questions §N](../open-questions/README.md).
+> `Submitted` = Chờ Sale xem xét · `Info Requested` = Chờ khách bổ sung · `Proposed` = Chờ khách đồng ý đề xuất · `Awaiting Return` = Chờ khách gửi hàng về · `Received` = Hàng đã về, đang kiểm · `Resolved` = Đã giải quyết · `Rejected` = Bị từ chối · `Withdrawn` = Khách đã rút. Ai: **khách** gửi, bổ sung, đồng ý / không đồng ý, rút; **Sale** yêu cầu bổ sung, từ chối, đề xuất, thực hiện; **Quản lý kho** nhận hàng, kiểm. *(✅ 10/12/2026 — [open-questions TT-1 … TT-4, TT-7, TT-8](../open-questions/README.md); thay ⚠️ KN-14, KN-17, KN-18)* Cước gửi trả: "người nhận trả cước", kho trả ngoài hệ thống, bên bán chịu, không thu lại; tiền & hoá đơn: như sơ đồ trên và §3.5, §3.9; không còn trạng thái đơn `Refunded` / `Partially Refunded`. ⚠️ Giả định: từ chối bắt buộc lý do gửi khách (KN-13); khách gửi thiếu / không gửi — chỉ giải quyết thùng đã về, `Awaiting Return` không hạn (KN-15); nội dung khách thấy (KN-16); hồ sơ trên thùng của shipment giao bù / giao lại (KN-19); hồ sơ gửi đúng ngày hết hạn (KN-20). Xem [open-questions §N](../open-questions/README.md).
+
+### 3.9. Tiền phải trả khách — hoàn hoặc khoản trừ *(✅ 10/12/2026 — [open-questions §O](../open-questions/README.md) TT-1, TT-2, TT-8)*
+
+Chi tiết: [15 · Payment](../ecommerce/15-payment/README.md) §4.2 (phiếu thu đối trừ), §4.5, §5.2, §5.6, BR-36, BR-37, BR-39; [17](../ecommerce/17-order-management/README.md) BR-41, BR-47; [16](../ecommerce/16-sales-chat/README.md) BR-24, BR-25; [18](../ecommerce/18-customer-information/README.md) (hồ sơ khách hiện khoản trừ còn lại). **Bớt** làm giảm phải thu không cần phụ lục — hệ thống ghi **"giảm do bớt"** (nguồn, người thực hiện, số thùng × đơn giá có thuế), giảm đợt **chưa thu** gắn đợt giao có thùng bị bớt (đợt con "phần còn lại") rồi các đợt chưa thu **từ cuối lên**; đợt đã thu không đổi. Phần còn dư, cùng tiền thừa khi chấm dứt ca giao thất bại / huỷ đơn / đóng phần còn lại, là **số tiền phải trả khách**: **khách chọn hoàn hoặc giữ làm khoản trừ**. Trạng thái đơn không đổi vì tiền — bỏ `Refunded` / `Partially Refunded` (§3.2).
+
+```mermaid
+flowchart TD
+    BOT(["Sale thực hiện bớt<br/>thẻ Giao thiếu N thùng / hồ sơ khiếu nại Resolved"]) --> WD["Giảm do bớt: số thùng × đơn giá có thuế<br/>không cần phụ lục, PDF hợp đồng không in lại"]
+    WD --> DEC["Giảm đợt chưa thu gắn đợt giao có thùng bị bớt — đợt con phần còn lại<br/>rồi các đợt chưa thu từ cuối lên — đợt đã thu không đổi"]
+    DEC --> REM{"Còn dư sau khi giảm?"}
+    REM -->|"Không"| NOMONEY(["Không phát sinh tiền trả khách"])
+    REM -->|"Có — mọi đợt liên quan đã thu"| SRC
+    OTHER(["Chấm dứt ca giao thất bại / huỷ đơn / đóng phần còn lại<br/>tiền đã thu trừ phí huỷ còn thừa"]) --> SRC
+    SRC["Số tiền phải trả khách"] --> CHOICE{"Khách chọn trên thẻ hoặc báo Sale<br/>Sale ghi trên đơn — chưa chọn thì mặc định hoàn, giả định TT-11"}
+    CHOICE -->|"Hoàn"| DUE["Thông tin hoàn của đơn — 15 §5.2<br/>phải hoàn, đã hoàn, đã chuyển thành khoản trừ, còn phải hoàn"]
+    DUE --> PAYOUT["Kế toán chuyển khoản ngoài hệ thống<br/>ghi nhận đã hoàn: số tiền, ngày, mã sao kê"]
+    CHOICE -->|"Giữ làm khoản trừ"| CREDIT["Khoản trừ của khách — Open<br/>nguồn, số tiền, đã dùng, còn lại<br/>không hết hạn, mọi đơn của cùng khách — giả định TT-15"]
+    CREDIT --> USE{"Đơn khác của cùng khách<br/>có đợt còn phải thu?"}
+    USE -->|"Chưa có"| CREDIT
+    USE -->|"Có"| OFFSET["Kế toán lập phiếu thu đối trừ<br/>số tiền ≤ còn lại của khoản trừ và ≤ còn phải thu của đợt<br/>không có tiền ngân hàng, không tự đối trừ, không đổi hoá đơn<br/>không vào Sổ dòng tiền — giả định TT-16"]
+    OFFSET --> LEFT{"Khoản trừ còn lại = 0?"}
+    LEFT -->|"Có"| USED(["Khoản trừ Used"])
+    LEFT -->|"Chưa"| CREDIT
+    CREDIT -->|"Khách đổi ý"| CONVERT["Kế toán chuyển phần còn lại thành phải hoàn<br/>khoản trừ Refunded"]
+    CONVERT --> DUE
+    PAYOUT --> CLOSE(["Đơn không còn tiền phải hoàn<br/>được tự Completed / Closed — giả định TT-14"])
+    CREDIT -.->|"Đã chuyển thành khoản trừ"| CLOSE
+```
+
+> Khoản trừ **không** tự giảm dư nợ / hạn mức; báo cáo công nợ hiện cột "khoản trừ còn lại" (⚠️ [open-questions TT-12](../open-questions/README.md)). Vòng đời khoản trừ `Open` → `Used` (dùng hết bằng phiếu thu đối trừ) / `Refunded` (phần còn lại chuyển thành phải hoàn): [15](../ecommerce/15-payment/README.md) §5.6. Phiếu thu đối trừ dùng vòng đời `Recorded` / `Voided` của phiếu thu; huỷ thì số đã dùng trả lại khoản trừ. Hoá đơn của bớt / in bù theo khiếu nại: §3.5, §3.8.
 
 ---
 
