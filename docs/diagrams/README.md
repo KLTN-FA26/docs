@@ -283,7 +283,10 @@ flowchart TD
     PART --> PAY_WARN
 
     PAY_WARN --> FTL["Giao nguyên chuyến — mọi đơn<br/>Load Planning 3D theo quy cách thùng — kế hoạch Confirmed<br/>tắt ghép đơn: một kế hoạch một khách, một địa chỉ<br/>mỗi xe một chuyến, sinh mã chuyến nội bộ"]
-    FTL --> BOOK["Đặt xe với bên vận chuyển ngoài hệ thống, gửi họ mã chuyến nội bộ<br/>ghi nhận đặt xe (không chọn hãng): giá đã thoả thuận chưa VAT bắt buộc,<br/>biển số, tài xế, ghi chú; hệ thống sinh mã vận đơn — chuyến Vehicle Booked"]
+    FTL --> APPT{"Mọi shipment trên xe đã có lịch hẹn nhận hàng?<br/>Quản lý kinh doanh ghi, 10/12/2026"}
+    APPT -->|"Chưa — chặn ghi nhận đặt xe"| APPT_IN["Quản lý kinh doanh hẹn với khách, ghi lịch hẹn:<br/>ngày, khung giờ, người nhận, kênh xác nhận"]
+    APPT_IN --> APPT
+    APPT -->|Có| BOOK["Đặt xe với bên vận chuyển ngoài hệ thống theo lịch hẹn, gửi họ mã chuyến nội bộ<br/>ghi nhận đặt xe (không chọn hãng): giá đã thoả thuận chưa VAT bắt buộc,<br/>biển số, tài xế, ghi chú; hệ thống sinh mã vận đơn — chuyến Vehicle Booked"]
     BOOK --> WAYBILL{"Chuyến đã có mã vận đơn,<br/>tài xế, biển số?"}
     WAYBILL -->|"Chưa — chặn xác nhận bàn giao"| WB_IN["Điền biển số, tài xế (mã vận đơn do hệ thống sinh):<br/>nhập tay / nhập hàng loạt từ file"]
     WB_IN --> WAYBILL
@@ -297,7 +300,8 @@ flowchart TD
 
     SHIPPED --> MANUAL["Bên vận chuyển báo lại ngoài hệ thống, Quản lý kho ghi tay<br/>đã lấy hàng / đang giao: ghi mốc hành trình theo chuyến, không đổi trạng thái"]
     MANUAL --> RESULT{"Kết quả giao"}
-    RESULT -->|"Thành công, kèm POD bắt buộc (1–5 file)"| DELIVERED["Đơn: Delivered<br/>đợt AFTER_DELIVERY đến hạn — công nợ phải thu"]
+    RESULT -->|"Thành công, kèm POD bắt buộc (1–5 file)<br/>chép bảo lưu của khách nếu có"| DELIVERED["Đơn: Delivered<br/>đợt AFTER_DELIVERY đến hạn — công nợ phải thu"]
+    RESULT -->|"Nhận một phần: biên bản ghi từ chối / thiếu thùng, 10/12/2026"| EXC["Shipment: Delivered with Exceptions — ghi từng thùng nhận / từ chối / thiếu, kèm POD<br/>đã giao và hoá đơn theo số thùng nhận; thùng từ chối theo xe về, nhập phiếu Hàng hoàn<br/>phần từ chối / thiếu bên bán còn nợ — đợt giao còn Đang giao (xử lý chốt ở đợt 2)"]
     RESULT -->|"Thất bại, có lý do"| FAILED["Đơn: Delivery Failed"]
     FAILED -->|"Bên vận chuyển giao lại thành công, Quản lý kho ghi"| DELIVERED
     DELIVERED -.->|"Bên vận chuyển báo sai: Quản lý kho sửa tay, có lý do"| FAILED
@@ -317,6 +321,7 @@ flowchart TD
 sequenceDiagram
     autonumber
     actor SALE as Sale
+    actor SM as Quản lý kinh doanh
     actor PC as Điều phối sản xuất
     actor WM as Quản lý kho (kho xuất)
     participant OM as Đơn hàng (17)
@@ -372,7 +377,8 @@ sequenceDiagram
         PAY-->>CHECKER: Cảnh báo số tiền (không chặn kiểm thùng)
     end
     DISP->>SHIP: Load Planning 3D → kế hoạch Confirmed, mỗi xe một chuyến (mã chuyến nội bộ)
-    DISP->>CARRIER: Đặt xe (ngoài hệ thống), gửi bên vận chuyển mã chuyến nội bộ
+    SM->>SHIP: Ghi lịch hẹn nhận hàng đã xác nhận với khách cho từng shipment (10/12/2026) — thiếu thì không ghi nhận đặt xe được
+    DISP->>CARRIER: Đặt xe (ngoài hệ thống) theo lịch hẹn, gửi bên vận chuyển mã chuyến nội bộ
     DISP->>SHIP: Ghi nhận đặt xe (không chọn hãng): giá đã thoả thuận chưa VAT (bắt buộc), biển số, tài xế, ghi chú → chuyến Vehicle Booked, hệ thống sinh mã vận đơn
     DISP->>SHIP: Nhập biển số, tài xế nếu chưa có (hàng loạt từ file hoặc nhập tay)
     DISP->>SHIP: In bộ chứng từ bàn giao (02-VT, biên bản bàn giao, biên bản giao nhận, sơ đồ xếp), tick đủ chứng từ
@@ -387,18 +393,24 @@ sequenceDiagram
     SHIP-->>OM: Shipped
     OM-->>CUST: Thông báo đã bàn giao vận chuyển (biển số, mã vận đơn theo từng xe)
     CARRIER-->>CUST: Giao hàng (ngoài hệ thống, không thu tiền)
+    CUST->>CUST: Đếm số thùng, xem ngoại quan, ghi bảo lưu lên biên bản giao nhận rồi ký — rủi ro chuyển sang khách khi ký (10/12/2026)
     opt Bên vận chuyển báo mốc hành trình (ngoài hệ thống)
         CARRIER-->>WM: Đã lấy hàng, đang giao
         WM->>SHIP: Ghi mốc hành trình theo chuyến (mỗi mốc một lần), không đổi trạng thái đơn
     end
     alt Giao thành công
         CARRIER-->>WM: Báo đã giao (ngoài hệ thống)
-        WM->>SHIP: Ghi tay giao thành công (ngày giao, POD bắt buộc 1–5 file)
+        WM->>SHIP: Ghi tay giao thành công (ngày giao, POD bắt buộc 1–5 file, chép bảo lưu nếu có)
         SHIP->>OM: Delivered
         OM->>PAY: Đợt AFTER_DELIVERY đến hạn (công nợ phải thu)
         CUST->>ACC: Chuyển khoản theo kỳ hạn
         ACC->>PAY: Ghi nhận theo sao kê → đợt Paid
         OM->>OM: Sau 7 ngày, mọi đợt Paid, mọi lần giao có hoá đơn phát hành → Completed, sau 30 ngày → Closed
+    else Nhận một phần — biên bản ghi từ chối / thiếu thùng (10/12/2026)
+        CARRIER-->>WM: Báo đã giao, gửi biên bản đã ký (ngoài hệ thống)
+        WM->>SHIP: Ghi Delivered with Exceptions: từng thùng nhận / từ chối / thiếu, bảo lưu, POD
+        SHIP->>OM: Đã giao theo số thùng nhận — phần từ chối / thiếu còn nợ khách — xử lý chốt ở đợt 2
+        CARRIER->>DISP: Thùng bị từ chối theo xe về kho xuất, nhập qua phiếu Hàng hoàn
     else Giao thất bại
         CARRIER-->>WM: Báo giao thất bại (ngoài hệ thống)
         WM->>SHIP: Ghi tay giao thất bại kèm lý do
@@ -555,7 +567,7 @@ flowchart TD
     SUPP -.-> CONTRACT
 
     ORDER --> CONTRACT["Sale lập hợp đồng mua bán — Draft<br/>các bên, dòng hàng và giá, dòng phí khuôn / bản in<br/>điều khoản giao: một địa chỉ, lịch giao — các đợt giao, cửa sổ giao, số thùng từng SKU<br/>số lần in mẫu miễn phí — mặc định từ cấu hình chung<br/>lịch thanh toán: ON_SIGNING / BEFORE_DELIVERY / AFTER_DELIVERY<br/>đợt trước / sau giao gắn được một đợt giao"]
-    CONTRACT --> TERMS{"Có Điều khoản khác hoặc<br/>phạt / dung sai / bảo hành khác chuẩn?"}
+    CONTRACT --> TERMS{"Có Điều khoản khác hoặc<br/>phạt / bảo hành khác chuẩn?"}
     TERMS -->|Có| REVIEW["Quản lý kinh doanh duyệt điều khoản<br/>vẫn Draft, khoá sửa / gửi khi chờ"]
     REVIEW -->|"Từ chối có lý do / Sale rút lại"| CONTRACT
     REVIEW -->|Duyệt| CREDIT_REVIEW
@@ -655,7 +667,7 @@ stateDiagram-v2
     Packed --> Shipped: Bàn giao (đợt BEFORE_DELIVERY đã thu)
     PartiallyFulfilled --> Shipped
     Shipped --> PartiallyFulfilled
-    Shipped --> Delivered
+    Shipped --> Delivered: Mọi thùng khách đã nhận (lần giao có thùng từ chối / thiếu giữ đơn ở Shipped)
     Shipped --> DeliveryFailed
     PartiallyFulfilled --> Delivered
     PartiallyFulfilled --> DeliveryFailed

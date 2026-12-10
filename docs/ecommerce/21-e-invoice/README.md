@@ -12,7 +12,7 @@
 
 Phát hành **hoá đơn giá trị gia tăng điện tử (VAT e-invoice)** cho khách sỉ khi hàng đã giao, qua API của nhà cung cấp hoá đơn điện tử, và giao hoá đơn cho khách. Cụ thể:
 
-- **tạo hoá đơn nháp** cho mỗi lần giao thành công (shipment `Delivered` — [09](../../warehouse/09-shipping/README.md)), gồm các thùng của lần giao đó theo dòng đơn, kèm thuế suất và tiền thuế;
+- **tạo hoá đơn nháp** cho mỗi lần giao thành công (shipment `Delivered`, hoặc *(✅ 10/12/2026)* `Delivered with Exceptions` cho các thùng khách đã nhận — [09](../../warehouse/09-shipping/README.md)), gồm các thùng của lần giao đó theo dòng đơn, kèm thuế suất và tiền thuế;
 - để **Kế toán** kiểm tra và **phát hành** qua nhà cung cấp hoá đơn điện tử; theo dõi kết quả phát hành (nhà cung cấp xử lý bất đồng bộ);
 - lập **hoá đơn điều chỉnh** hoặc **hoá đơn thay thế** khi trả hàng hoặc có sai sót — hoá đơn đã phát hành **không sửa, không xoá**;
 - lưu **file XML** (bản có giá trị pháp lý) và **file PDF** (bản để xem, in), cho khách xem / tải trên cổng.
@@ -72,10 +72,10 @@ Hoá đơn **không quyết định thanh toán**: các đợt thanh toán, côn
 
 ### 4.1. Tạo hoá đơn nháp khi giao thành công
 
-1. Shipment chuyển `Delivered` ([09](../../warehouse/09-shipping/README.md) §4.3 — Quản lý kho ghi tay) → hệ thống tạo **một hoá đơn gốc `Draft`** cho shipment đó, nếu shipment chưa có hoá đơn gốc còn hiệu lực (BR-01).
+1. Shipment chuyển `Delivered` hoặc *(✅ 10/12/2026 — GN-3)* `Delivered with Exceptions` ([09](../../warehouse/09-shipping/README.md) §4.3 bước 2, 2a — Quản lý kho ghi tay) → hệ thống tạo **một hoá đơn gốc `Draft`** cho shipment đó, nếu shipment chưa có hoá đơn gốc còn hiệu lực (BR-01).
 2. Hệ thống điền sẵn:
    - **bên mua**: chụp từ hồ sơ khách ([18](../18-customer-information/README.md)) — tên công ty, mã số thuế, địa chỉ trên hoá đơn, email nhận hoá đơn;
-   - **dòng hàng**: gom các thùng của shipment theo dòng đơn — tên hàng (tên SKU), đơn vị tính **cái**, số lượng = số thùng × số cái / thùng, đơn giá / cái của dòng đơn và **thuế suất có hiệu lực tại ngày lập hoá đơn**; thuế suất này khác thuế suất đã chốt của dòng đơn ([14](../14-cart-and-order/README.md) BR-21) thì hoá đơn nháp gắn cờ `TAX_RATE_DIFFERS_FROM_CONTRACT` để Kế toán xem; tiền thuế = thành tiền dòng × thuế suất, làm tròn tới đồng; ghi chú số thùng;
+   - **dòng hàng**: gom các thùng của shipment theo dòng đơn — *(✅ 10/12/2026)* với `Delivered with Exceptions` **chỉ các thùng khách đã nhận** (`RECEIVED`), thùng bị từ chối / thiếu không lên hoá đơn ([09](../../warehouse/09-shipping/README.md) BR-46) — tên hàng (tên SKU), đơn vị tính **cái**, số lượng = số thùng × số cái / thùng, đơn giá / cái của dòng đơn và **thuế suất có hiệu lực tại ngày lập hoá đơn**; thuế suất này khác thuế suất đã chốt của dòng đơn ([14](../14-cart-and-order/README.md) BR-21) thì hoá đơn nháp gắn cờ `TAX_RATE_DIFFERS_FROM_CONTRACT` để Kế toán xem; tiền thuế = thành tiền dòng × thuế suất, làm tròn tới đồng; ghi chú số thùng;
    - **dòng phí** khuôn / bản in và phí vận chuyển của đơn (nếu có): đưa vào **hoá đơn gốc đầu tiên** của đơn;
    - *(✅ 2026-11-29)* **phụ phí vận chuyển** của phụ lục đổi địa chỉ giao (nếu có): một **dòng phí** "Phụ phí vận chuyển do đổi địa điểm giao hàng", thuế như dòng phí vận chuyển, cũng trên **hoá đơn gốc đầu tiên** của đơn (BR-15);
    - *(✅ 2026-12-01)* **phí giao lại** (nếu > 0, đã đến hạn, chưa lên hoá đơn nào): khi shipment là **shipment chở hàng hoàn** của một ca giao thất bại, thêm một **dòng phí** "Phí giao lại" trên **chính hoá đơn của shipment đó**, có thuế GTGT; phí của một chuyến chở hàng hoàn **đã hoàn về lần nữa** thì lên hoá đơn của shipment giao thành công **kế tiếp** của đơn (BR-16);
@@ -193,7 +193,7 @@ stateDiagram-v2
 
 ### Business rules
 
-- **BR-01:** **Mỗi shipment `Delivered` có đúng một hoá đơn gốc còn hiệu lực** (không `Voided Draft`, không `Replaced` mà chưa có hoá đơn thay thế). Hoá đơn gom theo **lần giao**, không theo đợt thanh toán; một đơn giao nhiều lần có nhiều hoá đơn. Shipment chưa từng `Delivered` (thất bại, hoàn hàng) không có hoá đơn. *(✅ 2026-12-01)* Hàng hoàn không do lỗi bên vận chuyển được giao lại bằng **shipment mới** của cùng đơn: shipment đó có hoá đơn gốc riêng khi `Delivered`.
+- **BR-01:** **Mỗi shipment `Delivered` (*✅ 10/12/2026:* hoặc `Delivered with Exceptions`, theo số thùng khách nhận) có đúng một hoá đơn gốc còn hiệu lực** (không `Voided Draft`, không `Replaced` mà chưa có hoá đơn thay thế). Hoá đơn gom theo **lần giao**, không theo đợt thanh toán; một đơn giao nhiều lần có nhiều hoá đơn. Shipment chưa từng `Delivered` (thất bại, hoàn hàng) không có hoá đơn. *(✅ 2026-12-01)* Hàng hoàn không do lỗi bên vận chuyển được giao lại bằng **shipment mới** của cùng đơn: shipment đó có hoá đơn gốc riêng khi `Delivered`.
 - **BR-02:** **Kế toán phát hành**; hệ thống chỉ tạo nháp, không tự phát hành *(✅ Đã chốt 2026-11-06)*. Quyền phát hành, tra lại, lập điều chỉnh / thay thế gán mặc định cho Kế toán ([00 §2.3](../../00-system-overview/README.md)).
 - **BR-03:** Hoá đơn `Issued` **bất biến** — không sửa, không xoá. Mọi thay đổi bằng **hoá đơn điều chỉnh** hoặc **hoá đơn thay thế** tham chiếu hoá đơn gốc (§4.4).
 - **BR-04:** **Chống phát hành trùng:** mỗi hoá đơn có **mã hoá đơn nội bộ** duy nhất, gửi nhà cung cấp làm **mã tham chiếu**; nhà cung cấp từ chối mã đã tồn tại. Trước khi phát hành lại, hệ thống **tra nhà cung cấp theo mã** — đã có hoá đơn thì lấy kết quả, không gửi lại.
