@@ -14,6 +14,8 @@
 > - Hoá đơn của lần giao có ngoại lệ chỉ gồm thùng khách đã nhận (BR-01); **bớt** không cần hoá đơn điều chỉnh vì thùng bị từ chối / thiếu chưa từng lên hoá đơn; **giao bù** có hoá đơn của shipment giao bù (BR-17).
 > - **Phí giao thất bại / giao lại** đến hạn khi Sale ghi quyết định ([15](../15-payment/README.md) BR-35); cách lập hoá đơn cho khoản phí và cho phần hàng **giữ chờ khách nhận** chốt ở đợt 4 — tạm giữ BR-16 (⚠️ [open-questions GT-17](../../open-questions/README.md)).
 > - Căn cứ pháp lý về hoá đơn: **NĐ 254/2026/NĐ-CP, TT 91/2026/TT-BTC** (hiệu lực 01/7/2026), thay NĐ 123/2020/NĐ-CP và NĐ 70/2025/NĐ-CP.
+>
+> ✅ **Đã chốt 10/12/2026 (chủ dự án — khiếu nại sau nhận & trả hàng, đợt 3 làm lại giao / giao lại / trả hàng; [open-questions §N](../../open-questions/README.md) KN-1 … KN-11):** "trả hàng được duyệt hoàn tiền" được thay bằng **hồ sơ khiếu nại** ([17](../17-order-management/README.md) §4.10, BR-47). Hồ sơ `Resolved` với hướng **bớt** trên thùng **đã có hoá đơn** → hệ thống tạo sẵn **nháp hoá đơn điều chỉnh giảm** do **bên bán lập** (NĐ 254/2026/NĐ-CP, TT 91/2026/TT-BTC) trên hoá đơn của shipment chứa các thùng đó, theo **nguyên thùng** (§4.4, BR-17). Hướng **in bù / giao bù** là **hàng thay thế miễn phí**: không đổi hoá đơn gốc, thùng giao bù không lên hoá đơn mới. Tiền và hoá đơn của bớt / in bù chốt chi tiết ở đợt 4 (⚠️ [open-questions KN-17](../../open-questions/README.md)).
 
 ## 1. Mục đích (Purpose)
 
@@ -21,7 +23,7 @@ Phát hành **hoá đơn giá trị gia tăng điện tử (VAT e-invoice)** cho
 
 - **tạo hoá đơn nháp** cho mỗi lần giao thành công (shipment `Delivered`, hoặc *(✅ 10/12/2026)* `Delivered with Exceptions` cho các thùng khách đã nhận — [09](../../warehouse/09-shipping/README.md)), gồm các thùng của lần giao đó theo dòng đơn, kèm thuế suất và tiền thuế;
 - để **Kế toán** kiểm tra và **phát hành** qua nhà cung cấp hoá đơn điện tử; theo dõi kết quả phát hành (nhà cung cấp xử lý bất đồng bộ);
-- lập **hoá đơn điều chỉnh** hoặc **hoá đơn thay thế** khi trả hàng hoặc có sai sót — hoá đơn đã phát hành **không sửa, không xoá**;
+- lập **hoá đơn điều chỉnh** hoặc **hoá đơn thay thế** khi **khiếu nại được giải quyết bằng bớt** trên thùng đã có hoá đơn (*✅ 10/12/2026 — thay "trả hàng"*) hoặc có sai sót — hoá đơn đã phát hành **không sửa, không xoá**;
 - lưu **file XML** (bản có giá trị pháp lý) và **file PDF** (bản để xem, in), cho khách xem / tải trên cổng.
 
 Hoá đơn **không quyết định thanh toán**: các đợt thanh toán, công nợ và các cổng chặn theo tiền vẫn ở [15](../15-payment/README.md). Thời điểm lập hoá đơn bán hàng hoá là lúc chuyển giao hàng, không phụ thuộc đã thu tiền hay chưa — nên số và ngày hoá đơn không trùng với các đợt tiền.
@@ -68,7 +70,7 @@ Hoá đơn **không quyết định thanh toán**: các đợt thanh toán, côn
 
 | Thực thể | Trường chính |
 |----------|--------------|
-| `EInvoice` | `id`, `code` (mã hoá đơn nội bộ — gửi nhà cung cấp làm mã tham chiếu), `type` (`ORIGINAL` / `ADJUSTMENT` / `REPLACEMENT`), `correction_basis?` (`ERROR` sai sót / `RETURN` trả hàng / `TRADE_DISCOUNT` chiết khấu — tăng / giảm theo dấu số lượng), `adjusted` (cờ đã có điều chỉnh), `original_invoice_id?`, `order_id`, `shipment_id?`, `status`, `buyer_snapshot`, `issue_date`, `subtotal`, `tax_total`, `grand_total`, `reason?`, `tracking_code?`, `invoice_series?`, `template_code?`, `invoice_number?`, `xml_file?`, `pdf_file?`, `issued_by?`, `issued_at?` |
+| `EInvoice` | `id`, `code` (mã hoá đơn nội bộ — gửi nhà cung cấp làm mã tham chiếu), `type` (`ORIGINAL` / `ADJUSTMENT` / `REPLACEMENT`), `correction_basis?` (`ERROR` sai sót / `RETURN` trả hàng — từ 10/12/2026 là bớt sau khiếu nại / `TRADE_DISCOUNT` chiết khấu — tăng / giảm theo dấu số lượng), `adjusted` (cờ đã có điều chỉnh), `original_invoice_id?`, `order_id`, `shipment_id?`, `status`, `buyer_snapshot`, `issue_date`, `subtotal`, `tax_total`, `grand_total`, `reason?`, `tracking_code?`, `invoice_series?`, `template_code?`, `invoice_number?`, `xml_file?`, `pdf_file?`, `issued_by?`, `issued_at?` |
 | `EInvoiceLine` | `einvoice_id`, `line_no`, `order_line_id?` / `fee_type?`, `item_name`, `unit`, `quantity` (số cái), `cartons?` (số thùng — ghi chú), `unit_price`, `amount`, `tax_rate`, `tax_amount` |
 | `EInvoiceProviderCall` (nhật ký) | `einvoice_id`, `action` (`CREATE` / `CHECK` / `ADJUST` / `REPLACE` / `GET`), `requested_at`, `tracking_code?`, `result` (`PENDING` / `SUCCESS` / `FAILED` / `UNKNOWN`), `message?` |
 | `EInvoiceConfig` | `environment`, `client_id`, `client_secret` (mã hoá), `provider_account_id`, `template_code`, `invoice_series`, `quota_warning_threshold` |
@@ -133,13 +135,16 @@ Hoá đơn **không quyết định thanh toán**: các đợt thanh toán, côn
 
     | Tình huống | Chứng từ |
     |------------|----------|
-    | **Trả hàng được duyệt hoàn tiền** ([17](../17-order-management/README.md) §4.10) | **Điều chỉnh giảm** trên hoá đơn của shipment chứa các thùng bị trả: dòng hàng, số lượng, tiền hàng, tiền thuế giảm. Hệ thống tạo sẵn nháp khi trả hàng được duyệt hoàn tiền |
+    | ~~**Trả hàng được duyệt hoàn tiền**~~ → **Hồ sơ khiếu nại `Resolved` với hướng bớt**, thùng bớt đã có hoá đơn ([17](../17-order-management/README.md) §4.10, BR-47) *(✅ 10/12/2026 — KN-7, KN-9)* | **Điều chỉnh giảm do bên bán lập** (NĐ 254/2026/NĐ-CP, TT 91/2026/TT-BTC) trên hoá đơn của shipment chứa các thùng bớt: dòng hàng, số lượng (số thùng bớt × số cái / thùng — theo **nguyên thùng**), tiền hàng, tiền thuế giảm; `correction_basis` = `RETURN`. Hệ thống **tạo sẵn nháp** khi hồ sơ `Resolved` và báo Kế toán; Kế toán kiểm rồi phát hành. Chỉ số thùng đã về kho và được Quản lý kho xác nhận lỗi; thùng bị từ chối không điều chỉnh. ⚠️ Tiền đi kèm (hoàn / trừ đơn sau) — [open-questions KN-17](../../open-questions/README.md) |
+    | **Hồ sơ khiếu nại `Resolved` với hướng in bù / giao bù** *(✅ 10/12/2026 — KN-7; ⚠️ [open-questions KN-17](../../open-questions/README.md))* | **Không lập chứng từ**: hàng thay thế miễn phí, hoá đơn gốc giữ nguyên. Thùng giao bù của khiếu nại **không lên hoá đơn** — shipment giao bù riêng không sinh hoá đơn gốc; đi kèm đợt sau thì hoá đơn của shipment đó chỉ gồm thùng của đợt sau (BR-17) |
     | Kết quả giao bị **sửa tay `Delivered` → `Delivery Failed`** sau khi hoá đơn đã phát hành (Quản lý kho sửa — [09](../../warehouse/09-shipping/README.md) BR-50) | **Điều chỉnh giảm toàn bộ** hoá đơn của shipment; hệ thống tạo sẵn nháp và báo Kế toán |
     | Sai **tên / địa chỉ bên mua**, mã số thuế đúng | **Thông báo sai sót** mẫu 04/SS-HDDT gửi cơ quan thuế — **không lập hoá đơn mới**, hoá đơn giữ nguyên (TT 91/2026/TT-BTC Điều 10 khoản 1 điểm a) *(✅ Cập nhật 2026-11-14 — đồng bộ code backend, WF-05)* |
     | Sai **số tiền / thuế suất / số lượng** | **Điều chỉnh tăng / giảm**, hoặc **thay thế** — Kế toán chọn; cần **văn bản thoả thuận** với bên mua (tệp PDF đã ký, số, ngày) trước khi phát hành |
     | Sai nghiêm trọng cần lập lại toàn bộ (ví dụ sai mã số thuế) | **Thay thế** — hoá đơn mới ghi lại toàn bộ nội dung |
 
-    > ⚠️ Giả định: trả hàng xử lý bằng **hoá đơn điều chỉnh giảm do bên bán lập**; kết quả giao sửa từ thành công sang thất bại sau khi đã phát hành xử lý bằng **điều chỉnh giảm toàn bộ**. Cách xử lý theo quy định hiện hành cần Kế toán xác nhận — *(10/12/2026)* căn cứ hiện hành: NĐ 254/2026/NĐ-CP, TT 91/2026/TT-BTC (người bán lập hoá đơn điều chỉnh khi người mua trả lại hàng; các bên có thể thoả thuận để người mua lập). Xem [open-questions G12, G13](../../open-questions/README.md).
+    > ✅ 10/12/2026 (KN-7): **bớt sau khiếu nại** trên thùng đã có hoá đơn xử lý bằng **hoá đơn điều chỉnh giảm do bên bán lập** — căn cứ NĐ 254/2026/NĐ-CP, TT 91/2026/TT-BTC (người bán lập hoá đơn điều chỉnh khi người mua trả lại hàng; các bên có thể thoả thuận để người mua lập — hệ thống chỉ hỗ trợ bên bán lập); **in bù / giao bù** không đổi hoá đơn (⚠️ [open-questions KN-17](../../open-questions/README.md)).
+    >
+    > ⚠️ Giả định: kết quả giao sửa từ thành công sang thất bại sau khi đã phát hành xử lý bằng **điều chỉnh giảm toàn bộ**. Cách xử lý theo quy định hiện hành cần Kế toán xác nhận. Xem [open-questions G12, G13](../../open-questions/README.md) (G13 cập nhật 10/12/2026 — điều chỉnh giảm khi bớt sau khiếu nại, căn cứ NĐ 254/2026/NĐ-CP).
 12. **Quy tắc của nhà cung cấp** (BR-08): điều chỉnh làm được **nhiều lần**; thay thế chỉ **một lần** cho mỗi hoá đơn gốc; hoá đơn đã điều chỉnh **không thay thế** được; hoá đơn đã bị thay thế **không điều chỉnh** được.
 13. Khi hoá đơn điều chỉnh / thay thế được phát hành: hoá đơn gốc **giữ `Issued` và gắn cờ "có điều chỉnh"** (vẫn hiệu lực, có thể điều chỉnh tiếp) hoặc → `Replaced` (hết hiệu lực, hoá đơn thay thế là hoá đơn hiệu lực của shipment). Khách thấy cả hoá đơn gốc và các hoá đơn điều chỉnh / thay thế trên trang đơn.
 
@@ -214,7 +219,7 @@ stateDiagram-v2
 - **BR-08:** **Điều chỉnh / thay thế theo quy tắc nhà cung cấp:** điều chỉnh được nhiều lần; thay thế một lần cho mỗi hoá đơn gốc; hoá đơn đã điều chỉnh không thay thế được; hoá đơn đã bị thay thế không điều chỉnh được.
 - **BR-09:** **Lượt phát hành:** hệ thống kiểm lượt còn lại ở nhà cung cấp trước khi phát hành; dưới ngưỡng cấu hình → cảnh báo Kế toán; hết lượt → chặn phát hành. Nháp chưa gửi nhà cung cấp không tốn lượt.
 - **BR-10:** **Bảo mật kết nối:** thông tin xác thực nhà cung cấp chỉ lưu và dùng **phía server**, không hiển thị lại sau khi lưu; mọi lần gọi nhà cung cấp ghi nhật ký (§3 Output). Thử nghiệm dùng **môi trường thử nghiệm (sandbox)** của nhà cung cấp (tách biệt hoàn toàn với production, không nộp cơ quan thuế thật).
-- **BR-11:** **Hoá đơn không ảnh hưởng thanh toán:** phát hành, điều chỉnh, thay thế hoá đơn không đổi đợt thanh toán, công nợ hay trạng thái đơn ([15](../15-payment/README.md)) — **trừ một điều kiện**: đơn chỉ tự chuyển `Completed` khi mọi lần giao đã có hoá đơn phát hành ([17](../17-order-management/README.md) §4.6 bước 21) *(✅ Cập nhật 2026-11-14 — đồng bộ code backend, WF-05)*. Hoàn tiền khi trả hàng vẫn đi theo [15](../15-payment/README.md) §4.5.
+- **BR-11:** **Hoá đơn không ảnh hưởng thanh toán:** phát hành, điều chỉnh, thay thế hoá đơn không đổi đợt thanh toán, công nợ hay trạng thái đơn ([15](../15-payment/README.md)) — **trừ một điều kiện**: đơn chỉ tự chuyển `Completed` khi mọi lần giao đã có hoá đơn phát hành ([17](../17-order-management/README.md) §4.6 bước 21) *(✅ Cập nhật 2026-11-14 — đồng bộ code backend, WF-05)* — *(✅ 10/12/2026)* trừ shipment giao bù riêng của khiếu nại, vốn không có hoá đơn (BR-17; ⚠️ KN-17). Hoàn tiền khi khiếu nại được giải quyết bằng bớt (*thay "khi trả hàng"*) vẫn đi theo [15](../15-payment/README.md) §4.5.
 - **BR-12:** **Phí huỷ** ([15](../15-payment/README.md) §4.6) **không xuất hoá đơn GTGT** trong module này.
 
   > ⚠️ Giả định: phí huỷ là tiền bồi thường / phạt vi phạm hợp đồng, thuộc diện **không phải kê khai, tính nộp thuế (KKKNT)**, nên không lập hoá đơn GTGT. Xem [open-questions G10](../../open-questions/README.md).
@@ -239,6 +244,7 @@ stateDiagram-v2
   - **Giao bù**: shipment giao bù (đi kèm đợt sau) có hoá đơn gốc riêng khi `Delivered` (BR-01), ngày lập = ngày giao bù.
   - **Bớt**: thùng bị từ chối / thiếu chưa từng lên hoá đơn (chỉ thùng `RECEIVED` lên hoá đơn — §4.1) nên **không lập hoá đơn điều chỉnh**; hoá đơn của lần giao giữ nguyên.
   - Quản lý kho sửa kết quả giao tài xế đã ghi ([09](../../warehouse/09-shipping/README.md) BR-50) → hoá đơn xử lý như §4.4, §4.5.
+  - *(✅ 10/12/2026 — [open-questions §N](../../open-questions/README.md) KN-7, KN-9; ⚠️ KN-17)* **Khiếu nại sau nhận hàng** ([17](../17-order-management/README.md) BR-47) — khác giao bù / bớt của giao thiếu ở trên vì thùng khiếu nại **đã lên hoá đơn**: **bớt** → nháp **hoá đơn điều chỉnh giảm** do bên bán lập trên hoá đơn của shipment chứa thùng đó, theo nguyên thùng (§4.4); **in bù / giao bù** → hàng thay thế miễn phí, **không** đổi hoá đơn gốc và thùng giao bù **không** lên hoá đơn — ngoại lệ của BR-01 cho shipment giao bù riêng của khiếu nại.
 
 ### Edge case
 
@@ -269,7 +275,9 @@ stateDiagram-v2
 | Khách chọn giao bù *(✅ 10/12/2026 — GT-12)* | Shipment giao bù đi kèm đợt sau, có hoá đơn gốc riêng khi `Delivered`, ngày lập = ngày giao bù (BR-17) |
 | Xe chờ, hôm sau giao lại tại chỗ thành công *(✅ 10/12/2026 — GT-3)* | Hoá đơn tạo khi lần giao mới thành công; ngày lập = ngày tài xế ghi cho lần giao đó (BR-17) |
 | Sale giữ hàng chờ khách nhận *(✅ 10/12/2026 — GT-6)* | Hàng chưa giao nên chưa có hoá đơn; đợt thanh toán gắn đợt giao vẫn đến hạn ở [15](../15-payment/README.md) BR-34; cách lập hoá đơn ⚠️ GT-17 |
-| Khách trả một phần số thùng của một lần giao | Điều chỉnh giảm đúng số thùng trả trên hoá đơn của shipment đó (⚠️ §4.4) |
+| Khiếu nại được giải quyết bằng bớt một phần số thùng của một lần giao *(✅ 10/12/2026 — KN-7, KN-9)* | Điều chỉnh giảm đúng số thùng bớt (nguyên thùng, đã về kho và được xác nhận lỗi) trên hoá đơn của shipment đó; nháp tạo khi hồ sơ `Resolved` (§4.4, BR-17; ⚠️ [open-questions KN-17](../../open-questions/README.md)) |
+| Khiếu nại được giải quyết bằng in bù / giao bù *(✅ 10/12/2026 — KN-7)* | Hoá đơn gốc giữ nguyên; thùng giao bù không lên hoá đơn — shipment giao bù riêng không có hoá đơn, đi kèm đợt sau thì hoá đơn đợt sau chỉ có thùng của đợt đó (BR-17; ⚠️ KN-17) |
+| Kho kiểm thấy thùng khiếu nại không lỗi *(✅ 10/12/2026 — KN-8)* | Sale từ chối phần đó; không điều chỉnh hoá đơn cho các thùng này ([17](../17-order-management/README.md) BR-47) |
 | Khách đổi tên công ty / địa chỉ sau khi hoá đơn đã phát hành | Hoá đơn cũ giữ nguyên (BR-06); hoá đơn sau dùng thông tin mới |
 | Thuế suất luật định đổi giữa ngày lập đơn và ngày giao | Hoá đơn dùng thuế suất tại ngày lập hoá đơn, gắn cờ `TAX_RATE_DIFFERS_FROM_CONTRACT`; các đợt thanh toán không tính lại, Kế toán xử lý phần chênh lệch ngoài hệ thống (§4.1; D34 ✅ 2026-11-25) |
 | Kế toán muốn gộp nhiều lần giao vào một hoá đơn | Không hỗ trợ: mỗi shipment một hoá đơn (BR-01) |
@@ -281,9 +289,9 @@ stateDiagram-v2
 | Module | Quan hệ |
 |--------|---------|
 | [09 · Shipping](../../warehouse/09-shipping/README.md) | Shipment `Delivered` / `Delivered with Exceptions` (kèm ngày giao thành công **tài xế ghi trên app** — 09 BR-50, *✅ 10/12/2026*; giao lại tại chỗ — 09 BR-54) sinh hoá đơn nháp; kết quả giao bị Quản lý kho sửa → huỷ nháp hoặc điều chỉnh giảm |
-| [14 · Quote, Order & Contract](../14-cart-and-order/README.md) | Dòng đơn (SKU, số cái / thùng, đơn giá / cái), dòng phí khuôn / bản in và phí vận chuyển, **thuế suất đã chốt** từng dòng (BR-21) — dùng để đối chiếu với thuế suất tại ngày lập hoá đơn |
-| [15 · Payment](../15-payment/README.md) | Hoá đơn không ảnh hưởng đợt thanh toán, công nợ (BR-11); phí huỷ không xuất hoá đơn GTGT (BR-12); phụ phí vận chuyển của phụ lục đổi địa chỉ thì có, như dòng phí vận chuyển (BR-15, *✅ 2026-11-29*); phí giao thất bại / giao lại cũng có (BR-16, *✅ 2026-12-01*; ⚠️ GT-17 — 15 BR-35); bớt không cần hoá đơn điều chỉnh (BR-17, *✅ 10/12/2026*); 15 xem danh sách hoá đơn của đơn để tham chiếu |
-| [17 · Order Management](../17-order-management/README.md) | Trả hàng được duyệt hoàn tiền → nháp điều chỉnh giảm; trang đơn ở cổng khách hiển thị hoá đơn và cho tải XML / PDF; phụ lục đổi địa chỉ cho phụ phí vận chuyển (số chưa thuế, thuế suất) lên hoá đơn (BR-15); ca giao thất bại cho phí giao thất bại / giao lại — đến hạn khi Sale quyết (BR-16, *cập nhật 10/12/2026*; 17 BR-43); thẻ "Giao thiếu N thùng" — giao bù / bớt (BR-17; 17 BR-41) |
+| [14 · Quote, Order & Contract](../14-cart-and-order/README.md) | Dòng đơn (SKU, số cái / thùng, đơn giá / cái), dòng phí khuôn / bản in và phí vận chuyển, **thuế suất đã chốt** từng dòng (BR-21) — dùng để đối chiếu với thuế suất tại ngày lập hoá đơn; *(✅ 10/12/2026)* điều khoản khiếu nại sau nhận hàng (14 BR-51) — căn cứ của bớt / in bù |
+| [15 · Payment](../15-payment/README.md) | Hoá đơn không ảnh hưởng đợt thanh toán, công nợ (BR-11); phí huỷ không xuất hoá đơn GTGT (BR-12); phụ phí vận chuyển của phụ lục đổi địa chỉ thì có, như dòng phí vận chuyển (BR-15, *✅ 2026-11-29*); phí giao thất bại / giao lại cũng có (BR-16, *✅ 2026-12-01*; ⚠️ GT-17 — 15 BR-35); bớt sau giao thiếu không cần hoá đơn điều chỉnh, bớt sau khiếu nại thì có (BR-17, *✅ 10/12/2026*; tiền của bớt — 15 §4.5, ⚠️ KN-17); 15 xem danh sách hoá đơn của đơn để tham chiếu |
+| [17 · Order Management](../17-order-management/README.md) | *(✅ 10/12/2026 — thay "trả hàng được duyệt hoàn tiền")* hồ sơ khiếu nại `Resolved` với hướng **bớt** trên thùng đã có hoá đơn → nháp điều chỉnh giảm do bên bán lập; **in bù / giao bù** không đổi hoá đơn (17 §4.10, BR-47; ⚠️ KN-17); trang đơn ở cổng khách hiển thị hoá đơn và cho tải XML / PDF; phụ lục đổi địa chỉ cho phụ phí vận chuyển (số chưa thuế, thuế suất) lên hoá đơn (BR-15); ca giao thất bại cho phí giao thất bại / giao lại — đến hạn khi Sale quyết (BR-16, *cập nhật 10/12/2026*; 17 BR-43); thẻ "Giao thiếu N thùng" — giao bù / bớt (BR-17; 17 BR-41) |
 | [18 · Customer Information](../18-customer-information/README.md) | Thông tin bên mua: tên công ty, mã số thuế, địa chỉ xuất hoá đơn / đăng ký kinh doanh, **email nhận hoá đơn** |
 | [16 · Sales Chat](../16-sales-chat/README.md) | Thẻ hoá đơn Sale gửi khách |
 | [08 · Kiểm thùng & Dán nhãn](../../warehouse/08-packing/README.md) | Mỗi shipment thuộc đúng một đơn (BR-03) — cơ sở để mỗi shipment một hoá đơn |
