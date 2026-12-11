@@ -289,10 +289,7 @@ flowchart TD
     PART --> PAY_WARN
 
     PAY_WARN --> FTL["Giao nguyên chuyến — mọi đơn<br/>Load Planning 3D theo quy cách thùng — kế hoạch Confirmed<br/>tắt ghép đơn: một kế hoạch một khách, một địa chỉ<br/>mỗi xe một chuyến, hệ thống sinh mã chuyến — chuyến Planned"]
-    FTL --> APPT{"Mọi shipment trên xe đã có lịch hẹn nhận hàng?<br/>Quản lý kinh doanh ghi, 10/12/2026"}
-    APPT -->|"Chưa — chặn phân xe"| APPT_IN["Quản lý kinh doanh hẹn với khách, ghi lịch hẹn:<br/>ngày, khung giờ, người nhận, kênh xác nhận"]
-    APPT_IN --> APPT
-    APPT -->|Có| ASSIGN["Phân xe & tài xế — Dispatch Staff / Quản lý kho, 10/12/2026<br/>xe của công ty: đúng loại của kế hoạch, AVAILABLE, cùng kho xuất<br/>tài xế DRIVER của kho, đang làm — xe / tài xế không ở chuyến khác chưa Completed<br/>chuyến Assigned — bỏ phân xe: về Planned, có lý do"]
+    FTL --> ASSIGN["Phân xe & tài xế — Dispatch Staff / Quản lý kho, 10/12/2026<br/>xe của công ty: đúng loại của kế hoạch, AVAILABLE, cùng kho xuất<br/>tài xế DRIVER của kho, đang làm — xe / tài xế không ở chuyến khác chưa Completed<br/>chuyến Assigned — bỏ phân xe: về Planned, có lý do"]
     ASSIGN --> PRINT["In bộ chứng từ bàn giao — một PDF:<br/>02-VT từng đơn → biên bản bàn giao, mã vạch mã chuyến → biên bản giao nhận từng shipment → sơ đồ xếp<br/>ghi người / lúc — đổi lô, địa chỉ, xe hoặc tài xế thì in lại"]
     PRINT --> TICK["Tick đủ chứng từ của lần in"]
     TICK --> GATE{"Đợt BEFORE_DELIVERY áp cho shipment đã Paid<br/>(hoặc Sale cho phép đợt giao đi trước khi trả)?<br/>đơn không treo, không thùng Cần in lại nhãn"}
@@ -310,7 +307,7 @@ flowchart TD
     WAIT -->|"Chờ tại chỗ 1–2 ngày, giao lại được, chuyến chưa Completed<br/>lần giao mới trên cùng shipment — thành công thì ca tự đóng"| ARRIVE
     WAIT -->|"Chở về kho xuất"| RTO["Phiếu nhập Hàng hoàn vào QUARANTINE — §1.3<br/>shipment: Returned"]
     RTO --> CASE_DEC{"Ca giao thất bại — §3.6<br/>Sale ghi nhóm lỗi do khách / do bên bán và quyết định<br/>hạn khách trả lời N ngày từ ngày giao thất bại, không reset"}
-    CASE_DEC -->|"Giao lại riêng / kèm đợt sau / tới địa chỉ mới — lịch hẹn mới<br/>lỗi do khách: phí giao lại Sale nhập, phí dịch vụ có thuế GTGT, đến hạn khi quyết"| RELEASE
+    CASE_DEC -->|"Giao lại riêng / kèm đợt sau / tới địa chỉ mới<br/>lỗi do khách: phí giao lại Sale nhập, phí dịch vụ có thuế GTGT, đến hạn khi quyết"| RELEASE
     CASE_DEC -->|"Lỗi do khách: giữ hàng chờ khách nhận"| HOLDCUST(["Hàng giữ ở kho cho đơn, đợt gắn đợt giao vẫn đến hạn — tiền ứng trước<br/>chưa lập hoá đơn tới khi shipment giao lại Delivered<br/>ca Chờ khách hẹn lại — khách hẹn lại thì Sale chọn cách giao lại"])
     CASE_DEC -->|"Lỗi do khách: chấm dứt, có căn cứ"| TERMINATE(["Đóng phần chưa giao theo điều khoản huỷ, phí huỷ<br/>tiền đã thu còn thừa: khách chọn hoàn / khoản trừ — §3.9<br/>hàng thành tồn tự do của SKU khách"])
     DELIVERED -.->|"Tài xế ghi sai: Quản lý kho sửa, lý do + 1–5 file"| FAILED
@@ -326,7 +323,6 @@ flowchart TD
 sequenceDiagram
     autonumber
     actor SALE as Sale
-    actor SM as Quản lý kinh doanh
     actor PC as Điều phối sản xuất
     actor WM as Quản lý kho (kho xuất)
     participant OM as Đơn hàng (17)
@@ -382,7 +378,6 @@ sequenceDiagram
         PAY-->>CHECKER: Cảnh báo số tiền (không chặn kiểm thùng)
     end
     DISP->>SHIP: Load Planning 3D → kế hoạch Confirmed, mỗi xe một chuyến, hệ thống sinh mã chuyến
-    SM->>SHIP: Ghi lịch hẹn nhận hàng đã xác nhận với khách cho từng shipment (10/12/2026) — thiếu thì không phân xe được
     DISP->>SHIP: Phân xe & tài xế — xe của công ty đúng loại, AVAILABLE, cùng kho xuất và tài xế DRIVER của kho → chuyến Assigned (10/12/2026)
     SHIP->>SHIP: Chặn xe / tài xế đang ở chuyến khác chưa Completed
     SHIP-->>DRV: Chuyến được phân hiện trên app tài xế
@@ -436,7 +431,7 @@ sequenceDiagram
             SALE-->>CUST: Liên hệ khách (chat / điện thoại) — hạn trả lời N ngày từ ngày giao thất bại, không reset
             SALE->>OM: Ghi nhóm lỗi (do khách / do bên bán) và quyết định, phí giao thất bại Sale nhập (lỗi do bên bán: 0) — §3.6
             alt Giao lại riêng / kèm đợt sau / tới địa chỉ mới
-                WM->>SHIP: Shipment mới — release, lấy hàng, kiểm thùng, kế hoạch xếp xe, phân xe, bàn giao, lịch hẹn mới
+                WM->>SHIP: Shipment mới — release, lấy hàng, kiểm thùng, kế hoạch xếp xe, phân xe, bàn giao
             else Giữ hàng chờ khách nhận (lỗi do khách)
                 OM->>PAY: Đợt gắn đợt giao vẫn đến hạn từ ngày Sale quyết, tiền thu là tiền ứng trước, chưa lập hoá đơn tới khi giao lại — ca Chờ khách hẹn lại
             else Chấm dứt (lỗi do khách, có căn cứ)
@@ -539,14 +534,14 @@ stateDiagram-v2
 
 ### 2.6. Vòng đời chuyến bàn giao & shipment *(✅ 10/12/2026 — đội xe riêng)*
 
-Chi tiết: [09 · Giao hàng §5.1, §5.2](../warehouse/09-shipping/README.md), BR-23, BR-49 – BR-51, BR-54, BR-55; [open-questions XR-2 … XR-4, GT-3](../open-questions/README.md). Chuyến chạy bằng **xe và tài xế của công ty**: hệ thống sinh **mã chuyến** khi chốt kế hoạch (`Planned`); Dispatch Staff / Quản lý kho **phân xe & tài xế** (`Assigned`, thay `Vehicle Booked`) khi mọi shipment trên chuyến đã có lịch hẹn; một xe / một tài xế không được phân cho chuyến khác khi đang ở chuyến `Assigned` / `Dispatched` chưa `Completed` (⚠️ giả định GT-22); bàn giao chỉ khi đã phân xe và tài xế; tài xế bấm "về kho" khi mọi shipment trên chuyến đã có kết quả → `Completed`, xe và tài xế rảnh lại. `Loading` chỉ còn dữ liệu cũ.
+Chi tiết: [09 · Giao hàng §5.1, §5.2](../warehouse/09-shipping/README.md), BR-23, BR-49 – BR-51, BR-54, BR-55; [open-questions XR-2 … XR-4, GT-3](../open-questions/README.md). Chuyến chạy bằng **xe và tài xế của công ty**: hệ thống sinh **mã chuyến** khi chốt kế hoạch (`Planned`); Dispatch Staff / Quản lý kho **phân xe & tài xế** (`Assigned`, thay `Vehicle Booked`) — không cần lịch hẹn nhận hàng (lịch hẹn làm ngoài hệ thống, *11/12/2026*); một xe / một tài xế không được phân cho chuyến khác khi đang ở chuyến `Assigned` / `Dispatched` chưa `Completed` (⚠️ giả định GT-22); bàn giao chỉ khi đã phân xe và tài xế; tài xế bấm "về kho" khi mọi shipment trên chuyến đã có kết quả → `Completed`, xe và tài xế rảnh lại. `Loading` chỉ còn dữ liệu cũ.
 
 **Chuyến bàn giao (Load):**
 
 ```mermaid
 stateDiagram-v2
     [*] --> Planned: Chốt kế hoạch, hệ thống sinh mã chuyến
-    Planned --> Assigned: Phân xe & tài xế, mọi shipment có lịch hẹn
+    Planned --> Assigned: Phân xe & tài xế
     Assigned --> Planned: Bỏ phân xe, có lý do
     Assigned --> Dispatched: In bộ chứng từ, tick đủ, xác nhận bàn giao, tài xế ký nhận
     Dispatched --> Completed: Tài xế bấm về kho, mọi shipment đã có kết quả
@@ -889,7 +884,7 @@ stateDiagram-v2
 
 ### 3.6. Ca giao thất bại *(✅ Đã chốt 2026-12-01; làm lại 10/12/2026 — [open-questions GT-1 … GT-9](../open-questions/README.md))*
 
-Chi tiết: [17 · Order Management §4.15, §5.7](../ecommerce/17-order-management/README.md), BR-42, BR-43; [09](../warehouse/09-shipping/README.md) BR-54. Ca mở **ngay khi tài xế ghi shipment `Delivery Failed`** (không chờ hàng về), hoặc cho các thùng khách từ chối ngoài tiêu chí (⚠️ GT-15); đợt giao mang cờ **"Giao thất bại — chờ xử lý"**, chặn release các đợt sau (trừ giao kèm đợt sau do chính ca quyết); **đơn không treo**. Xe chờ giao lại tại chỗ (1–2 ngày) hay chở về kho xuất do **Quản lý kho quyết với tài xế qua điện thoại, ngoài app**; giao lại tại chỗ thành công thì ca tự đóng. **Sale ghi nhóm lỗi** — **do khách** / **do bên bán** (gồm xe & tài xế công ty), kèm căn cứ — và một quyết định: **(1) giao lại riêng** (shipment mới cùng đơn, cùng đợt, đi lại đủ bước release → lấy hàng → kiểm thùng → kế hoạch xếp xe → phân xe → bàn giao, chỉ sau khi hàng hoàn đã nhập kho); **(2) giao kèm đợt sau** (chỉ cần cùng kho xuất, cùng địa chỉ; không bắt cùng xe); **(3) giao tới địa chỉ mới** qua phụ lục đổi địa chỉ rồi (1) / (2); **(4) giữ hàng chờ khách nhận** (chỉ lỗi do khách) — đợt thanh toán gắn đợt giao vẫn đến hạn từ ngày Sale quyết, ca "Chờ khách hẹn lại" không hạn; **(5) chấm dứt** phần chưa giao theo điều khoản huỷ, có phí huỷ (chỉ lỗi do khách, cần thoả thuận hoặc đã quá hạn), hàng thành tồn tự do của SKU khách. Lỗi do bên bán chỉ (1) – (3), phí 0. Mỗi lần giao lại cần lịch hẹn mới. Lỗi do khách: **phí giao thất bại / giao lại** Sale nhập (chưa thuế, ≤ chi phí phát sinh — hướng dẫn nội bộ), đến hạn khi Sale ghi quyết định, không gợi ý; là **phí dịch vụ có thuế GTGT**, không phải bồi thường (*✅ 10/12/2026 — TT-5*); giao lại thất bại lần nữa quay lại chính ca, phí giao lại mới là khoản phí mới (GT-30). Hạn khách trả lời **N ngày** (mặc định 7) **từ ngày giao thất bại lần đầu, không reset**; quá hạn nhắc Sale.
+Chi tiết: [17 · Order Management §4.15, §5.7](../ecommerce/17-order-management/README.md), BR-42, BR-43; [09](../warehouse/09-shipping/README.md) BR-54. Ca mở **ngay khi tài xế ghi shipment `Delivery Failed`** (không chờ hàng về), hoặc cho các thùng khách từ chối ngoài tiêu chí (⚠️ GT-15); đợt giao mang cờ **"Giao thất bại — chờ xử lý"**, chặn release các đợt sau (trừ giao kèm đợt sau do chính ca quyết); **đơn không treo**. Xe chờ giao lại tại chỗ (1–2 ngày) hay chở về kho xuất do **Quản lý kho quyết với tài xế qua điện thoại, ngoài app**; giao lại tại chỗ thành công thì ca tự đóng. **Sale ghi nhóm lỗi** — **do khách** / **do bên bán** (gồm xe & tài xế công ty), kèm căn cứ — và một quyết định: **(1) giao lại riêng** (shipment mới cùng đơn, cùng đợt, đi lại đủ bước release → lấy hàng → kiểm thùng → kế hoạch xếp xe → phân xe → bàn giao, chỉ sau khi hàng hoàn đã nhập kho); **(2) giao kèm đợt sau** (chỉ cần cùng kho xuất, cùng địa chỉ; không bắt cùng xe); **(3) giao tới địa chỉ mới** qua phụ lục đổi địa chỉ rồi (1) / (2); **(4) giữ hàng chờ khách nhận** (chỉ lỗi do khách) — đợt thanh toán gắn đợt giao vẫn đến hạn từ ngày Sale quyết, ca "Chờ khách hẹn lại" không hạn; **(5) chấm dứt** phần chưa giao theo điều khoản huỷ, có phí huỷ (chỉ lỗi do khách, cần thoả thuận hoặc đã quá hạn), hàng thành tồn tự do của SKU khách. Lỗi do bên bán chỉ (1) – (3), phí 0. Lỗi do khách: **phí giao thất bại / giao lại** Sale nhập (chưa thuế, ≤ chi phí phát sinh — hướng dẫn nội bộ), đến hạn khi Sale ghi quyết định, không gợi ý; là **phí dịch vụ có thuế GTGT**, không phải bồi thường (*✅ 10/12/2026 — TT-5*); giao lại thất bại lần nữa quay lại chính ca, phí giao lại mới là khoản phí mới (GT-30). Hạn khách trả lời **N ngày** (mặc định 7) **từ ngày giao thất bại lần đầu, không reset**; quá hạn nhắc Sale.
 
 ```mermaid
 stateDiagram-v2
