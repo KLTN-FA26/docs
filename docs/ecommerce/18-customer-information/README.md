@@ -174,7 +174,7 @@ Quản lý **hồ sơ khách sỉ (customer profile)** và dữ liệu đi kèm:
 14. **Dư nợ & vị thế tín dụng** — cập nhật từ [Payment](../15-payment/README.md). Khách tự xem trên cổng: hạn mức, dư nợ, hạn mức còn lại, các đợt quá hạn.
     - *(✅ Đã chốt 10/12/2026 — [open-questions §O](../../open-questions/README.md) TT-1)* Hồ sơ khách hiện **khoản trừ còn lại** — tổng số còn lại của các **khoản trừ của khách** (customer credit) đang `Open`, kèm danh sách từng khoản (nguồn, ngày tạo, số đã dùng, số còn lại, trạng thái) — **chỉ xem**. Khoản trừ sinh, dùng (phiếu thu loại "đối trừ") và chuyển thành phải hoàn đều ở [15](../15-payment/README.md) BR-36; trên hồ sơ khách không tạo, sửa hay dùng khoản trừ.
 
-    > ⚠️ Giả định: khoản trừ **không** tự giảm dư nợ hay hạn mức; báo cáo công nợ hiện thêm cột "khoản trừ còn lại" ([open-questions TT-12](../../open-questions/README.md)); khoản trừ không hết hạn, dùng cho mọi đơn của cùng khách — cùng mã số thuế ([open-questions TT-15](../../open-questions/README.md)).
+    >  **✅ Đã chốt 11/12/2026:** khoản trừ **không** tự giảm dư nợ hay hạn mức; báo cáo công nợ hiện thêm cột "khoản trừ còn lại" ([open-questions TT-12](../../open-questions/README.md)); khoản trừ không hết hạn, dùng cho mọi đơn của cùng khách — cùng mã số thuế ([open-questions TT-15](../../open-questions/README.md)).
 
 ### 4.5. Sale phụ trách khách (Sales owner) *(✅ Đã chốt 2026-11-28)*
 

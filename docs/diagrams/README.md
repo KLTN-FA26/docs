@@ -34,7 +34,7 @@ Tất cả sơ đồ vẽ bằng **Mermaid**. Trên GitHub/GitLab và hầu hế
 >
 > **✅ Đã chốt 10/12/2026 (khiếu nại sau nhận & trả hàng, đợt 3 — [open-questions §N](../open-questions/README.md) KN-1 … KN-11):** lỗi bên trong thùng sau khi nhận đi **hồ sơ khiếu nại** (khách gửi kèm ảnh / video, hoặc Sale gửi thay — "làm hộ") thay "yêu cầu trả hàng"; **đơn không đổi trạng thái** — bỏ `Return Requested` (§3.2). Sale xem xét / yêu cầu bổ sung → **đề xuất** in bù / bớt trên thẻ "Khiếu nại" → khách đồng ý → **mã RMA** → khách tự gửi thùng lỗi về kho xuất → phiếu Hàng hoàn, **Quản lý kho kiểm từng thùng** (§1.3) → Sale giải quyết cho thùng lỗi đã xác nhận: **in bù / giao bù** hoặc **bớt** (§3.8).
 >
-> **✅ Đã chốt 10/12/2026 (tiền & hoá đơn, đợt 4 — [open-questions §O](../open-questions/README.md) TT-1 … TT-10):** **bỏ trạng thái đơn `Refunded` / `Partially Refunded`** — đơn `Returned` → `Closed` khi không còn tiền phải hoàn (§3.2; ⚠️ TT-14); **bớt** ghi "giảm do bớt", giảm đợt chưa thu trước, còn dư thì thành số tiền phải trả khách — **khách chọn hoàn hoặc khoản trừ**, Kế toán dùng khoản trừ bằng **phiếu thu đối trừ** (§3.9); đợt gắn đợt giao có ngoại lệ tách **đợt con "phần còn lại"** (§3.7); khiếu nại: bớt → **điều chỉnh giảm** mỗi hồ sơ một nháp, in bù → điều chỉnh giảm **+ hoá đơn mới** cho shipment giao bù, tiền đối trừ 0; cước gửi trả "người nhận trả cước" do bên bán chịu (§3.8); phí giao thất bại / giao lại là **phí dịch vụ có thuế GTGT**, giữ hàng chờ khách chưa lập hoá đơn tới khi giao lại; sửa tay tăng số thùng nhận → **điều chỉnh tăng** (§3.5, §3.6).
+> **✅ Đã chốt 10/12/2026 (tiền & hoá đơn, đợt 4 — [open-questions §O](../open-questions/README.md) TT-1 … TT-10):** **bỏ trạng thái đơn `Refunded` / `Partially Refunded`** — đơn `Returned` → `Closed` khi không còn tiền phải hoàn (§3.2; ✅ TT-14); **bớt** ghi "giảm do bớt", giảm đợt chưa thu trước, còn dư thì thành số tiền phải trả khách — **khách chọn hoàn hoặc khoản trừ**, Kế toán dùng khoản trừ bằng **phiếu thu đối trừ** (§3.9); đợt gắn đợt giao có ngoại lệ tách **đợt con "phần còn lại"** (§3.7); khiếu nại: bớt → **điều chỉnh giảm** mỗi hồ sơ một nháp, in bù → điều chỉnh giảm **+ hoá đơn mới** cho shipment giao bù, tiền đối trừ 0; cước gửi trả "người nhận trả cước" do bên bán chịu (§3.8); phí giao thất bại / giao lại là **phí dịch vụ có thuế GTGT**, giữ hàng chờ khách chưa lập hoá đơn tới khi giao lại; sửa tay tăng số thùng nhận → **điều chỉnh tăng** (§3.5, §3.6).
 
 Mục lục:
 
@@ -1065,7 +1065,7 @@ flowchart TD
     CREDIT -.->|"Đã chuyển thành khoản trừ"| CLOSE
 ```
 
-> Khoản trừ **không** tự giảm dư nợ / hạn mức; báo cáo công nợ hiện cột "khoản trừ còn lại" (⚠️ [open-questions TT-12](../open-questions/README.md)). Vòng đời khoản trừ `Open` → `Used` (dùng hết bằng phiếu thu đối trừ) / `Refunded` (phần còn lại chuyển thành phải hoàn): [15](../ecommerce/15-payment/README.md) §5.6. Phiếu thu đối trừ dùng vòng đời `Recorded` / `Voided` của phiếu thu; huỷ thì số đã dùng trả lại khoản trừ. Hoá đơn của bớt / in bù theo khiếu nại: §3.5, §3.8.
+> Khoản trừ **không** tự giảm dư nợ / hạn mức; báo cáo công nợ hiện cột "khoản trừ còn lại" (✅ [open-questions TT-12](../open-questions/README.md)). Vòng đời khoản trừ `Open` → `Used` (dùng hết bằng phiếu thu đối trừ) / `Refunded` (phần còn lại chuyển thành phải hoàn): [15](../ecommerce/15-payment/README.md) §5.6. Phiếu thu đối trừ dùng vòng đời `Recorded` / `Voided` của phiếu thu; huỷ thì số đã dùng trả lại khoản trừ. Hoá đơn của bớt / in bù theo khiếu nại: §3.5, §3.8.
 
 ---
 
