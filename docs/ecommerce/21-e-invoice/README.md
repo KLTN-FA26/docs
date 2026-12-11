@@ -276,7 +276,7 @@ stateDiagram-v2
 | Nhà cung cấp báo không nhận được giao dịch, quá thời gian lưu mã | Giữ `Submitting` kèm cờ, không tự gửi lại (BR-05); Kế toán liên hệ nhà cung cấp, tra lại hoặc gửi như giao dịch mới khi được xác nhận |
 | Hết lượt phát hành | Chặn phát hành, báo Kế toán (BR-09); nháp giữ nguyên, phát hành sau khi mua thêm lượt |
 | Một xe chở nhiều đơn | Mỗi shipment thuộc một đơn ([08](../../warehouse/08-packing/README.md) BR-03), mỗi shipment `Delivered` một hoá đơn |
-| Đơn giao nhiều lần (theo **lịch giao nhiều đợt** — [14](../14-cart-and-order/README.md) BR-23 — hoặc giao một phần) | Mỗi lần giao thành công (mỗi shipment) một hoá đơn; một đợt giao đi nhiều xe thì có nhiều hoá đơn; dòng phí nằm ở hoá đơn đầu tiên (⚠️ §4.1) |
+| Đơn giao nhiều lần (theo **lịch giao nhiều đợt** — [14](../14-cart-and-order/README.md) BR-23 — hoặc giao một phần) | Mỗi lần giao thành công (mỗi shipment) một hoá đơn; một đợt giao đi nhiều xe thì có nhiều hoá đơn — *(✅ 11/12/2026 — [open-questions XR-7](../../open-questions/README.md))* mỗi xe một shipment ([09](../../warehouse/09-shipping/README.md) BR-56), nên mỗi lần xe giao một hoá đơn nháp; dòng phí nằm ở hoá đơn đầu tiên (⚠️ §4.1) |
 | Đóng phần còn lại ([17](../17-order-management/README.md) §4.8) | Phần không giao chưa có hoá đơn, không phải điều chỉnh |
 | Đơn có phụ lục đổi địa chỉ kèm phụ phí vận chuyển *(✅ 2026-11-29)* | Phụ phí (chưa thuế) là một dòng phí trên hoá đơn gốc đầu tiên của đơn, thuế suất nhóm `STANDARD` ngày lập hoá đơn như dòng phí vận chuyển (BR-15); không như phí huỷ (BR-12) |
 | Hoá đơn gốc đầu tiên mang phụ phí bị điều chỉnh giảm toàn bộ vì kết quả giao sửa thành thất bại | Hoá đơn gốc lập sau của đơn mang lại phụ phí (BR-15) |

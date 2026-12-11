@@ -288,7 +288,7 @@ flowchart TD
     PACKED --> PAY_WARN["Cảnh báo nếu đợt BEFORE_DELIVERY chưa thu<br/>không chặn kiểm thùng"]
     PART --> PAY_WARN
 
-    PAY_WARN --> FTL["Giao nguyên chuyến — mọi đơn<br/>Load Planning 3D theo quy cách thùng — kế hoạch Confirmed<br/>tắt ghép đơn: một kế hoạch một khách, một địa chỉ<br/>mỗi xe một chuyến, hệ thống sinh mã chuyến — chuyến Planned"]
+    PAY_WARN --> FTL["Giao nguyên chuyến — mọi đơn<br/>Load Planning 3D theo quy cách thùng — kế hoạch Confirmed<br/>tắt ghép đơn: một kế hoạch một khách, một địa chỉ<br/>mỗi xe một chuyến, hệ thống sinh mã chuyến — chuyến Planned<br/>mỗi xe một shipment: shipment nằm trên nhiều xe tách khi chốt — 11/12/2026"]
     FTL --> ASSIGN["Phân xe & tài xế — Dispatch Staff / Quản lý kho, 10/12/2026<br/>xe của công ty: đúng loại của kế hoạch, AVAILABLE, cùng kho xuất<br/>tài xế DRIVER của kho, đang làm — xe / tài xế không ở chuyến khác chưa Completed<br/>chuyến Assigned — bỏ phân xe: về Planned, có lý do"]
     ASSIGN --> PRINT["In bộ chứng từ bàn giao — một PDF:<br/>02-VT từng đơn → biên bản bàn giao, mã vạch mã chuyến → biên bản giao nhận từng shipment → sơ đồ xếp<br/>ghi người / lúc — đổi lô, địa chỉ, xe hoặc tài xế thì in lại"]
     PRINT --> TICK["Tick đủ chứng từ của lần in"]
@@ -375,7 +375,7 @@ sequenceDiagram
     opt Đợt BEFORE_DELIVERY chưa thu
         PAY-->>CHECKER: Cảnh báo số tiền (không chặn kiểm thùng)
     end
-    DISP->>SHIP: Load Planning 3D → kế hoạch Confirmed, mỗi xe một chuyến, hệ thống sinh mã chuyến
+    DISP->>SHIP: Load Planning 3D → kế hoạch Confirmed, mỗi xe một chuyến, hệ thống sinh mã chuyến, shipment nằm trên nhiều xe tách thành mỗi xe một shipment
     DISP->>SHIP: Phân xe & tài xế — xe của công ty đúng loại, AVAILABLE, cùng kho xuất và tài xế DRIVER của kho → chuyến Assigned (10/12/2026)
     SHIP->>SHIP: Chặn xe / tài xế đang ở chuyến khác chưa Completed
     SHIP-->>DRV: Chuyến được phân hiện trên app tài xế
@@ -526,7 +526,7 @@ stateDiagram-v2
 
 ### 2.6. Vòng đời chuyến bàn giao & shipment *(✅ 10/12/2026 — đội xe riêng)*
 
-Chi tiết: [09 · Giao hàng §5.1, §5.2](../warehouse/09-shipping/README.md), BR-23, BR-49 – BR-51, BR-54, BR-55; [open-questions XR-2 … XR-4, GT-3](../open-questions/README.md). Chuyến chạy bằng **xe và tài xế của công ty**: hệ thống sinh **mã chuyến** khi chốt kế hoạch (`Planned`); Dispatch Staff / Quản lý kho **phân xe & tài xế** (`Assigned`, thay `Vehicle Booked`) — không cần lịch hẹn nhận hàng (lịch hẹn làm ngoài hệ thống, *11/12/2026*); một xe / một tài xế không được phân cho chuyến khác khi đang ở chuyến `Assigned` / `Dispatched` chưa `Completed` (⚠️ giả định GT-22); bàn giao chỉ khi đã phân xe và tài xế; tài xế bấm "về kho" khi mọi shipment trên chuyến đã có kết quả → `Completed`, xe và tài xế rảnh lại. `Loading` chỉ còn dữ liệu cũ.
+Chi tiết: [09 · Giao hàng §5.1, §5.2](../warehouse/09-shipping/README.md), BR-23, BR-49 – BR-51, BR-54, BR-55; [open-questions XR-2 … XR-4, GT-3](../open-questions/README.md). Chuyến chạy bằng **xe và tài xế của công ty**: hệ thống sinh **mã chuyến** khi chốt kế hoạch (`Planned`); *(✅ 11/12/2026 — XR-7, [09](../warehouse/09-shipping/README.md) BR-56)* mỗi chuyến chở trọn các shipment của riêng nó — shipment nằm trên nhiều xe được tách khi chốt kế hoạch, shipment `Handed Over` khi xe của nó bàn giao; Dispatch Staff / Quản lý kho **phân xe & tài xế** (`Assigned`, thay `Vehicle Booked`) — không cần lịch hẹn nhận hàng (lịch hẹn làm ngoài hệ thống, *11/12/2026*); một xe / một tài xế không được phân cho chuyến khác khi đang ở chuyến `Assigned` / `Dispatched` chưa `Completed` (⚠️ giả định GT-22); bàn giao chỉ khi đã phân xe và tài xế; tài xế bấm "về kho" khi mọi shipment trên chuyến đã có kết quả → `Completed`, xe và tài xế rảnh lại. `Loading` chỉ còn dữ liệu cũ.
 
 **Chuyến bàn giao (Load):**
 
