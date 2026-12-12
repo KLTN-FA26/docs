@@ -58,6 +58,16 @@
 > 2. **Bớt làm giảm phải thu, không cần phụ lục** (TT-2): "giảm do bớt" giảm đợt chưa thu trước (đợt con "phần còn lại" — TT-10), rồi các đợt chưa thu từ cuối lên; còn dư → số tiền phải trả khách ([15](../ecommerce/15-payment/README.md) BR-37, BR-38).
 > 3. **Hoá đơn** (TT-3, TT-4, TT-6, TT-9): khiếu nại bớt / in bù → **điều chỉnh giảm** do bên bán lập, mỗi hồ sơ một nháp; in bù thêm **hoá đơn mới** cho shipment giao bù, tiền đối trừ 0; giữ hàng chờ khách chưa lập hoá đơn tới khi giao lại; sửa tay tăng số thùng nhận → **điều chỉnh tăng** ([21](../ecommerce/21-e-invoice/README.md) BR-18, BR-19).
 > 4. **Phí giao thất bại / giao lại** là **phí dịch vụ có thuế GTGT** (TT-5 — không phải bồi thường); **cước khách gửi trả thùng khiếu nại**: "người nhận trả cước", kho trả ngoài hệ thống, bên bán chịu (TT-7). **Bỏ trạng thái đơn `Refunded` / `Partially Refunded`** — thông tin hoàn ở phần thanh toán, đơn `Returned` → `Closed` khi không còn tiền phải hoàn (TT-8; ✅ TT-14) ([17](../ecommerce/17-order-management/README.md) §5.1, [diagrams §3.9](../diagrams/README.md#3-phụ-lục)).
+>
+> ✅ **Đã chốt 12/12/2026 (chủ dự án — giao bù & bớt, phần 7c; [open-questions §M](../open-questions/README.md) GT-36 … GT-42, [§O](../open-questions/README.md) TT-21):**
+> 1. **Kèm đợt đã release** (GT-36): khách đã chọn **giao bù kèm đợt N** mà đợt N release trước khi Sale thực hiện → chuyển sang đợt chưa release kế tiếp; hết đợt thì **tự thành giao bù riêng**, Sale vẫn thực hiện được ([17](../ecommerce/17-order-management/README.md) §4.16 bước 72, 73).
+> 2. **Giao bù chưa giữ đủ hàng** (GT-37): đợt sau mà giao bù kèm theo vẫn release; giao bù đi riêng khi giữ đủ ([17](../ecommerce/17-order-management/README.md) BR-03, BR-41).
+> 3. **Huỷ bớt không sinh thẻ mới** (GT-38): Sale huỷ bớt mà không có sửa kết quả giao theo sau → Sale tự xử lý số thùng đang mở.
+> 4. **Giao bù đã thực hiện là cuối cùng** (GT-39): không huỷ được; sửa kết quả giao làm trả lại các thùng đó bị từ chối — **thay** phần "shipment giao bù chưa giao thì huỷ" của TT-9 ([15](../ecommerce/15-payment/README.md) §4.6 bước 19d, [21](../ecommerce/21-e-invoice/README.md) BR-19).
+> 5. **Đơn sản xuất bù cho giao bù** (GT-40): nguồn = thẻ "Giao thiếu N thùng", không cần phiếu ghi giảm; hàng làm xong dành cho giao bù ([17](../ecommerce/17-order-management/README.md) §4.13 bước 54a).
+> 6. **Đóng phần còn lại / chấm dứt khi giao bù chưa giao** (GT-41): chưa bàn giao → huỷ, nhả giữ hàng, Đơn sản xuất bù chưa `In Production` thì huỷ, số thùng thành **bớt** (khách không trả); đã bàn giao → chờ kết quả giao ([17](../ecommerce/17-order-management/README.md) §4.8 bước 33, [15](../ecommerce/15-payment/README.md) §4.6 bước 19, 19a).
+> 7. **Giao thất bại không treo đơn** — chốt lại (GT-42, giữ GT-9): chỉ **ca giao thất bại đang mở** chặn release các đợt sau, trừ đợt mà hàng giao lại đi kèm ([17](../ecommerce/17-order-management/README.md) BR-42).
+> 8. **Kỳ hạn `AFTER_DELIVERY` khi đơn thành "Đã giao" nhờ bớt / giao bù** (TT-21): đợt tính theo đơn chạy từ **ngày đơn thành `Delivered`**, không phải ngày giao thực tế cuối cùng ([15](../ecommerce/15-payment/README.md) §4.1, BR-09; [17](../ecommerce/17-order-management/README.md) §4.6 bước 20).
 
 ## 1. Mục tiêu hệ thống (Goals)
 
