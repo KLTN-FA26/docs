@@ -199,7 +199,7 @@ stateDiagram-v2
 
 ### Business rules
 
-- **BR-01:** Chỉ đơn **đã release** mới có task. Đợt thanh toán `ON_SIGNING` được kiểm **trước release** (đơn còn `Pending Payment` không release — [17](../../ecommerce/17-order-management/README.md)); đợt `BEFORE_DELIVERY` được kiểm **khi bàn giao** cho đơn vị vận chuyển ([09](../09-shipping/README.md)). Lúc lấy hàng không kiểm lại.
+- **BR-01:** Chỉ đơn **đã release** mới có task. Đợt thanh toán `ON_SIGNING` được kiểm **trước release** (đơn còn `Pending Payment` không release — [17](../../ecommerce/17-order-management/README.md)); đợt `BEFORE_DELIVERY` được kiểm **khi bàn giao** cho tài xế của công ty ([09](../09-shipping/README.md); *✅ 10/12/2026 — XR-0*). Lúc lấy hàng không kiểm lại.
 - **BR-02:** Chỉ lấy các **thùng đã phân bổ** cho đơn; không lấy thùng `Quarantine`, thùng của đơn khác, hay thùng đang ở khu chờ xuất.
 - **BR-03:** **Phân bổ nguyên thùng** (kể cả phân bổ lại và phân bổ bổ sung):
   1. Chỉ từ thùng `In Stock`, tồn `Available`, ở bin cho phép lấy của **kho xuất** của đơn; không bao giờ lấy từ khu `STAGING` hay `QUARANTINE`.
