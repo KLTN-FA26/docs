@@ -301,7 +301,7 @@ flowchart TD
     ARRIVE --> RESULT{"Tài xế ghi kết quả từng shipment trên app<br/>Quản lý kho xem lại, sửa khi sai"}
     RESULT -->|"Nhận đủ — POD bắt buộc 1–5 ảnh / PDF, bảo lưu nếu có"| DELIVERED["Shipment: Delivered — mọi thùng của đơn đã nhận thì Đơn: Delivered<br/>đợt AFTER_DELIVERY đến hạn — công nợ phải thu"]
     RESULT -->|"Nhận một phần — 10/12/2026"| EXC["Shipment: Delivered with Exceptions — từng thùng nhận / từ chối / thiếu, POD, ảnh<br/>từ chối trong tiêu chí: WET, TORN, CRUSHED, WRONG_ITEM — thiếu hoặc hư: sự cố vận chuyển<br/>đã giao và hoá đơn theo số thùng nhận — thùng từ chối theo xe về, phiếu Hàng hoàn §1.3"]
-    EXC --> SHORTCARD(["Thẻ Giao thiếu N thùng — §3.7<br/>đến ngưỡng thiếu nhỏ — dung sai số lượng của hợp đồng: bớt — trên ngưỡng: khách chọn giao bù kèm đợt sau / giao bù riêng / bớt<br/>đợt gắn đợt giao tách đợt gốc + đợt con phần còn lại — tiền: §3.9"])
+    EXC --> SHORTCARD(["Thẻ Giao thiếu N thùng — §3.7<br/>đến ngưỡng thiếu nhỏ — dung sai số lượng của hợp đồng: bớt — trên ngưỡng: Sale ghi theo thoả thuận với khách — giao bù kèm đợt sau / giao bù riêng / bớt, ghi rồi không sửa — 14/12/2026<br/>đợt gắn đợt giao tách đợt gốc + đợt con phần còn lại — tiền: §3.9"])
     RESULT -->|"Thất bại — tài xế đã tự gọi / chờ khách ngoài app — lý do + 1–5 ảnh"| FAILED["Shipment: Delivery Failed — đơn không treo, giữ Shipped / Partially Fulfilled<br/>ca giao thất bại mở ngay, đợt giao mang cờ Giao thất bại — chờ xử lý<br/>cờ chặn release các đợt sau của đơn"]
     FAILED -->|"Hàng theo xe về kho xuất — không giao lại tại chỗ, 11/12/2026"| RTO["Phiếu nhập Hàng hoàn vào QUARANTINE — §1.3<br/>shipment: Returned"]
     RTO --> CASE_DEC{"Ca giao thất bại — §3.6<br/>Sale ghi nhóm lỗi do khách / do bên bán và quyết định<br/>hạn khách trả lời N ngày từ ngày giao thất bại, không reset"}
@@ -404,11 +404,11 @@ sequenceDiagram
         DRV->>SHIP: Ghi sự cố vận chuyển cho thùng MISSING / hư
         SHIP->>OM: Đã giao theo số thùng nhận — đợt gắn đợt giao tách: đợt gốc (thùng nhận) đến hạn theo ngày giao, đợt con phần còn lại chưa có hạn
         alt Số thùng thiếu không quá ngưỡng thiếu nhỏ (dung sai số lượng của hợp đồng)
-            OM->>OM: Thẻ Giao thiếu N thùng chọn sẵn bớt — Sale bấm Thực hiện, không hỏi khách
+            OM->>OM: Thẻ Giao thiếu N thùng chọn sẵn bớt — Sale ghi bớt, thực hiện ngay, không hỏi khách
         else Trên ngưỡng
-            SALE->>CUST: Gửi thẻ Giao thiếu N thùng trong chat
-            CUST->>SALE: Chọn giao bù kèm đợt sau / giao bù riêng / bớt — quá hạn N ngày thì mặc định bớt
-            SALE->>OM: Thực hiện — giao bù: shipment giao bù của đợt cũ release cùng đợt sau hoặc release riêng, hoặc bớt: giảm số thùng của dòng và đợt (§3.7)
+            SALE->>CUST: Thẻ Giao thiếu N thùng trong chat chỉ để xem, không có nút — Sale gọi / Zalo khách (14/12/2026 — GT-43)
+            CUST->>SALE: Trả lời ngoài app — giao bù kèm đợt sau / giao bù riêng / bớt — quá hạn N ngày thì bớt chọn sẵn, Sale được nhắc
+            SALE->>OM: Ghi hướng = thực hiện ngay, không sửa / huỷ lại — giao bù: shipment giao bù của đợt cũ release cùng đợt sau hoặc release riêng, hoặc bớt: giảm số thùng của dòng và đợt (§3.7)
         end
         opt Bớt
             OM->>PAY: Giảm do bớt — giảm đợt con phần còn lại rồi các đợt chưa thu từ cuối lên, còn dư thì khách chọn hoàn / khoản trừ (§3.9)
@@ -884,7 +884,7 @@ stateDiagram-v2
     Open --> Redelivery: Sale ghi nhóm lỗi, giao lại riêng / kèm đợt sau / địa chỉ mới
     Open --> AwaitingCustomer: Lỗi do khách, giữ hàng chờ khách nhận
     AwaitingCustomer --> Redelivery: Khách hẹn lại, Sale chọn cách giao lại
-    Redelivery --> Open: Shipment giao lại thất bại lần nữa / Sale rút quyết định trước khi release
+    Redelivery --> Open: Shipment giao lại thất bại lần nữa / Sale rút quyết định trước khi release (huỷ phí giao lại — GT-44)
     Open --> Cancelled: Lỗi do khách, chấm dứt có căn cứ, phí huỷ, tiền thừa hoàn hoặc khoản trừ
     AwaitingCustomer --> Cancelled: Chấm dứt có căn cứ
     Redelivery --> Redelivered: Shipment giao lại Delivered / Delivered with Exceptions
@@ -893,11 +893,11 @@ stateDiagram-v2
     Cancelled --> [*]
 ```
 
-> `Open` = Chờ Sale quyết định · `Awaiting Customer` = Chờ khách hẹn lại · `Redelivery` = Đang giao lại · `Redelivered` = Đã giao lại · `Cancelled` = Đã chấm dứt. Tên mã trạng thái mới theo [17](../ecommerce/17-order-management/README.md) §5.7. Bỏ so với 2026-12-01: treo đơn `DELIVERY_FAILED`, mở ca khi "bên vận chuyển báo hoàn hàng", luồng riêng cho `LOST` / `DAMAGED`, điều kiện "đợt sau release được ngay, trên một xe chở đợt đó", phí đến hạn khi chuyến `Delivered` ([open-questions D58](../open-questions/README.md) lỗi thời). Hoá đơn của phí và của giữ hàng chờ khách: *(✅ 10/12/2026 — TT-5, TT-6; thay ⚠️ GT-17)* phí là phí dịch vụ có thuế GTGT, một dòng trên hoá đơn; giữ hàng chờ khách: đợt đến hạn, tiền thu là tiền ứng trước, chưa lập hoá đơn tới khi giao lại `Delivered`; chấm dứt: tiền thừa sau phí huỷ → hoàn / khoản trừ (§3.9).
+> `Open` = Chờ Sale quyết định · `Awaiting Customer` = Chờ khách hẹn lại · `Redelivery` = Đang giao lại · `Redelivered` = Đã giao lại · `Cancelled` = Đã chấm dứt. *(✅ 14/12/2026 — [open-questions GT-44, GT-46](../open-questions/README.md))* `Redelivery` → `Open` do Sale rút quyết định trước khi release: khoản phí giao lại của quyết định đó **bị huỷ**, đã thu thì thành số tiền phải trả khách (§3.9); khách không nhận giao lại → chấm dứt, phí huỷ theo điều khoản. Chấm dứt khi đơn `On Hold` vì lý do khác → Sale gỡ treo trước. Tên mã trạng thái mới theo [17](../ecommerce/17-order-management/README.md) §5.7. Bỏ so với 2026-12-01: treo đơn `DELIVERY_FAILED`, mở ca khi "bên vận chuyển báo hoàn hàng", luồng riêng cho `LOST` / `DAMAGED`, điều kiện "đợt sau release được ngay, trên một xe chở đợt đó", phí đến hạn khi chuyến `Delivered` ([open-questions D58](../open-questions/README.md) lỗi thời). Hoá đơn của phí và của giữ hàng chờ khách: *(✅ 10/12/2026 — TT-5, TT-6; thay ⚠️ GT-17)* phí là phí dịch vụ có thuế GTGT, một dòng trên hoá đơn; giữ hàng chờ khách: đợt đến hạn, tiền thu là tiền ứng trước, chưa lập hoá đơn tới khi giao lại `Delivered`; chấm dứt: tiền thừa sau phí huỷ → hoàn / khoản trừ (§3.9).
 
-### 3.7. Giao thiếu — thẻ "Giao thiếu N thùng" *(✅ 10/12/2026 — [open-questions GT-11 … GT-14](../open-questions/README.md); ✅ 11/12/2026 — GT-18 … GT-20)*
+### 3.7. Giao thiếu — thẻ "Giao thiếu N thùng" *(✅ 10/12/2026 — [open-questions GT-11 … GT-14](../open-questions/README.md); ✅ 11/12/2026 — GT-18 … GT-20; ✅ 14/12/2026 — GT-43)*
 
-Chi tiết: [17 · Order Management](../ecommerce/17-order-management/README.md) BR-40, BR-41; [15](../ecommerce/15-payment/README.md) BR-34; [14](../ecommerce/14-cart-and-order/README.md) BR-50. Áp cho phần **thiếu do bên bán** sau một lần giao `Delivered with Exceptions` — thùng bị từ chối trong tiêu chí (`WET` / `TORN` / `CRUSHED` / `WRONG_ITEM`) hoặc `MISSING`; bên bán chịu mọi chi phí. Khác thẻ "Đơn thiếu N thùng" (thiếu trước bàn giao — §2.1). *(✅ 11/12/2026 — GT-18, GT-19)* Ngưỡng thiếu nhỏ = ô **"Dung sai số lượng (%)"** Sale nhập trên hợp đồng (0–10%, in trên điều khoản giao nhận), tính theo % số thùng của shipment, làm tròn xuống; hạn chọn N ngày từ ngày giao, Sale nhập từng hợp đồng (mặc định 7); hợp đồng ký trước 10/12/2026 không áp ngưỡng (GT-27). *(✅ 11/12/2026 — GT-20; thay "không còn đợt sau → Sale xử lý ngoài luồng")* Trên ngưỡng khách chọn **giao bù kèm đợt sau** (khi còn đợt sau chưa release, cùng kho xuất, cùng địa chỉ), **giao bù riêng** (luôn có) hoặc **bớt**. Đợt sau đã release trước khi khách chọn thì hướng kèm đợt sau chuyển sang đợt kế tiếp nếu còn, không còn thì ẩn — giao bù riêng và bớt vẫn còn. Tiền *(✅ 10/12/2026 — [open-questions TT-2, TT-10, TT-1](../open-questions/README.md); thay ⚠️ GT-21)*: đợt gắn đợt giao tách **đợt gốc** (thùng nhận, đến hạn theo ngày giao) và **đợt con "phần còn lại"** (chưa có hạn); bớt ghi **giảm do bớt**, giảm đợt con trước rồi các đợt chưa thu từ cuối lên; còn dư thì khách chọn hoàn hoặc khoản trừ (§3.9). *(✅ 12/12/2026 — [open-questions GT-36 … GT-41, TT-21](../open-questions/README.md))* Khách đã chọn kèm đợt N mà đợt N release trước khi Sale thực hiện → chuyển sang đợt chưa release kế tiếp, hết đợt thì **thành giao bù riêng** (Sale vẫn thực hiện được); giao bù kèm đợt sau chưa giữ đủ hàng lúc đợt đó release → đợt vẫn đi, giao bù đi riêng khi giữ đủ; giao bù đã thực hiện **không huỷ được**, sửa kết quả giao làm trả lại các thùng đó bị từ chối; Sale huỷ bớt mà không có sửa kết quả giao theo sau → không có thẻ mới; thiếu tồn → Đơn sản xuất bù nguồn = thẻ, không cần phiếu ghi giảm; đóng phần còn lại / chấm dứt khi giao bù chưa bàn giao → huỷ giao bù, số thùng thành bớt. Đơn thành `Delivered` nhờ bớt / giao bù → đợt `AFTER_DELIVERY` tính theo đơn chạy từ ngày đó.
+Chi tiết: [17 · Order Management](../ecommerce/17-order-management/README.md) BR-40, BR-41; [15](../ecommerce/15-payment/README.md) BR-34; [14](../ecommerce/14-cart-and-order/README.md) BR-50. Áp cho phần **thiếu do bên bán** sau một lần giao `Delivered with Exceptions` — thùng bị từ chối trong tiêu chí (`WET` / `TORN` / `CRUSHED` / `WRONG_ITEM`) hoặc `MISSING`; bên bán chịu mọi chi phí. Khác thẻ "Đơn thiếu N thùng" (thiếu trước bàn giao — §2.1). *(✅ 11/12/2026 — GT-18, GT-19)* Ngưỡng thiếu nhỏ = ô **"Dung sai số lượng (%)"** Sale nhập trên hợp đồng (0–10%, in trên điều khoản giao nhận), tính theo % số thùng của shipment, làm tròn xuống; hạn chọn N ngày từ ngày giao, Sale nhập từng hợp đồng (mặc định 7); hợp đồng ký trước 10/12/2026 không áp ngưỡng (GT-27). *(✅ 11/12/2026 — GT-20; thay "không còn đợt sau → Sale xử lý ngoài luồng")* Trên ngưỡng ~~khách chọn~~ *(thay 14/12/2026 — [open-questions GT-43](../open-questions/README.md): **Sale ghi** sau khi thoả thuận với khách ngoài app; ghi là thực hiện ngay, không sửa, không huỷ — bỏ huỷ bớt; khách chỉ xem thẻ; hạn chọn là hạn khách trả lời Sale)* **giao bù kèm đợt sau** (khi còn đợt sau chưa release, cùng kho xuất, cùng địa chỉ), **giao bù riêng** (luôn có) hoặc **bớt**. Đợt sau đã release trước khi ~~khách chọn~~ Sale ghi thì hướng kèm đợt sau chuyển sang đợt kế tiếp nếu còn, không còn thì ẩn — giao bù riêng và bớt vẫn còn. Tiền *(✅ 10/12/2026 — [open-questions TT-2, TT-10, TT-1](../open-questions/README.md); thay ⚠️ GT-21)*: đợt gắn đợt giao tách **đợt gốc** (thùng nhận, đến hạn theo ngày giao) và **đợt con "phần còn lại"** (chưa có hạn); bớt ghi **giảm do bớt**, giảm đợt con trước rồi các đợt chưa thu từ cuối lên; còn dư thì khách chọn hoàn hoặc khoản trừ (§3.9). *(✅ 12/12/2026 — [open-questions GT-36 … GT-41, TT-21](../open-questions/README.md))* ~~Khách đã chọn kèm đợt N mà đợt N release trước khi Sale thực hiện → chuyển sang đợt chưa release kế tiếp, hết đợt thì **thành giao bù riêng** (Sale vẫn thực hiện được);~~ *(lỗi thời 14/12/2026 — GT-43: chọn = thực hiện)* giao bù kèm đợt sau chưa giữ đủ hàng lúc đợt đó release → đợt vẫn đi, giao bù đi riêng khi giữ đủ; giao bù đã thực hiện **không huỷ được**, sửa kết quả giao làm trả lại các thùng đó bị từ chối; ~~Sale huỷ bớt mà không có sửa kết quả giao theo sau → không có thẻ mới;~~ *(lỗi thời 14/12/2026 — GT-43: không còn huỷ bớt; sửa kết quả giao làm trả lại thùng đã bớt cũng bị từ chối)* thiếu tồn → Đơn sản xuất bù nguồn = thẻ, không cần phiếu ghi giảm; đóng phần còn lại / chấm dứt khi giao bù chưa bàn giao → huỷ giao bù, số thùng thành bớt. Đơn thành `Delivered` nhờ bớt / giao bù → đợt `AFTER_DELIVERY` tính theo đơn chạy từ ngày đó.
 
 ```mermaid
 flowchart TD
@@ -905,11 +905,11 @@ flowchart TD
     INC --> CARD["Hệ thống lập thẻ Giao thiếu N thùng — bên bán chịu mọi chi phí<br/>đợt gắn đợt giao tách: đợt gốc theo giá trị thùng nhận, đến hạn theo ngày giao<br/>+ đợt con phần còn lại, chưa có hạn"]
     CARD --> TH{"Số thùng thiếu không quá<br/>ngưỡng thiếu nhỏ của hợp đồng?"}
     TH -->|Có| CUT["Hướng chọn sẵn: bớt — không hỏi khách"]
-    TH -->|Không| ASK["Sale gửi thẻ trong chat<br/>khách chọn giao bù kèm đợt sau / giao bù riêng / bớt trong N ngày từ ngày giao<br/>kèm đợt sau chỉ hiện khi còn đợt sau chưa release, cùng kho xuất, cùng địa chỉ"]
-    ASK -->|"Quá hạn / chọn bớt"| CUT
-    ASK -->|"Chọn giao bù kèm đợt sau"| MAKEUP["Sale bấm Thực hiện: shipment giao bù của đợt cũ<br/>release cùng đợt sau — đợt đó đã release: đợt chưa release kế tiếp,<br/>hết đợt thì thành giao bù riêng; chưa giữ đủ hàng lúc release: đi riêng — 12/12/2026<br/>thiếu tồn: Đơn sản xuất bù nguồn = thẻ — 17 §4.13"]
-    ASK -->|"Chọn giao bù riêng — 11/12/2026"| MAKEUP_SEP["Sale bấm Thực hiện: shipment giao bù của đợt cũ<br/>release riêng ngay khi đủ hàng, đi lại đủ bước từ release<br/>thiếu tồn: Đơn sản xuất bù nguồn = thẻ — 17 §4.13"]
-    CUT --> DOCUT["Sale bấm Thực hiện: giảm số thùng của dòng và của đợt<br/>giảm do bớt: giảm đợt con phần còn lại, rồi các đợt chưa thu từ cuối lên<br/>thùng thiếu chưa vào hoá đơn — không cần hoá đơn điều chỉnh"]
+    TH -->|Không| ASK["Thẻ trong chat và trang đơn — khách chỉ xem, không có nút — 14/12/2026<br/>Sale thoả thuận hướng với khách ngoài app, điện thoại / Zalo, trong N ngày từ ngày giao<br/>kèm đợt sau chỉ khi còn đợt sau chưa release, cùng kho xuất, cùng địa chỉ"]
+    ASK -->|"Thoả thuận bớt / quá hạn — Sale được nhắc"| CUT
+    ASK -->|"Sale ghi giao bù kèm đợt sau"| MAKEUP["Ghi = thực hiện ngay, không sửa lại: shipment giao bù của đợt cũ<br/>release cùng đợt sau — chưa giữ đủ hàng lúc release: đi riêng — 12/12/2026<br/>thiếu tồn: Đơn sản xuất bù nguồn = thẻ — 17 §4.13"]
+    ASK -->|"Sale ghi giao bù riêng — 11/12/2026"| MAKEUP_SEP["Ghi = thực hiện ngay, không sửa lại: shipment giao bù của đợt cũ<br/>release riêng ngay khi đủ hàng, đi lại đủ bước từ release<br/>thiếu tồn: Đơn sản xuất bù nguồn = thẻ — 17 §4.13"]
+    CUT --> DOCUT["Sale ghi bớt = thực hiện ngay, không huỷ lại: giảm số thùng của dòng và của đợt<br/>giảm do bớt: giảm đợt con phần còn lại, rồi các đợt chưa thu từ cuối lên<br/>thùng thiếu chưa vào hoá đơn — không cần hoá đơn điều chỉnh"]
     MAKEUP --> DONE_MU(["Đợt Đã giao khi shipment giao bù Delivered<br/>đợt con phần còn lại đến hạn khi đó, cùng kỳ hạn của đợt gốc"])
     MAKEUP_SEP --> DONE_MU
     DOCUT --> REMAIN{"Còn dư sau khi giảm<br/>các đợt chưa thu?"}
@@ -1053,13 +1053,13 @@ flowchart TD
     CHOICE -->|"Hoàn"| DUE["Thông tin hoàn của đơn — 15 §5.2<br/>phải hoàn, đã hoàn, đã chuyển thành khoản trừ, còn phải hoàn"]
     DUE --> PAYOUT["Kế toán chuyển khoản ngoài hệ thống<br/>ghi nhận đã hoàn: số tiền, ngày, mã sao kê"]
     CHOICE -->|"Giữ làm khoản trừ"| CREDIT["Khoản trừ của khách — Open<br/>nguồn, số tiền, đã dùng, còn lại<br/>không hết hạn, mọi đơn của cùng khách — giả định TT-15"]
-    CREDIT --> USE{"Đơn khác của cùng khách<br/>có đợt còn phải thu?"}
+    CREDIT --> USE{"Đơn khác của cùng khách<br/>có đợt hoặc khoản phí còn phải thu? — TT-22"}
     USE -->|"Chưa có"| CREDIT
-    USE -->|"Có"| OFFSET["Kế toán lập phiếu thu đối trừ<br/>số tiền ≤ còn lại của khoản trừ và ≤ còn phải thu của đợt<br/>không có tiền ngân hàng, không tự đối trừ, không đổi hoá đơn<br/>không vào Sổ dòng tiền — giả định TT-16"]
+    USE -->|"Có"| OFFSET["Kế toán lập phiếu thu đối trừ<br/>số tiền ≤ còn lại của khoản trừ và ≤ còn phải thu của đợt / khoản phí<br/>không có tiền ngân hàng, không tự đối trừ, không đổi hoá đơn<br/>không vào Sổ dòng tiền — giả định TT-16"]
     OFFSET --> LEFT{"Khoản trừ còn lại = 0?"}
     LEFT -->|"Có"| USED(["Khoản trừ Used"])
     LEFT -->|"Chưa"| CREDIT
-    CREDIT -->|"Khách đổi ý"| CONVERT["Kế toán chuyển phần còn lại thành phải hoàn<br/>khoản trừ Refunded"]
+    CREDIT -->|"Khách đổi ý — chỉ qua Sale, TT-11"| CONVERT["Sale ghi phần còn lại thành phải hoàn<br/>khoản trừ Refunded"]
     CONVERT --> DUE
     PAYOUT --> CLOSE(["Đơn không còn tiền phải hoàn<br/>được tự Completed / Closed — giả định TT-14"])
     CREDIT -.->|"Đã chuyển thành khoản trừ"| CLOSE
