@@ -48,7 +48,7 @@ Snapshot (qua SKU riêng) được dùng ở các bước sau:
 
 **Ngoài phạm vi — đơn vị sản xuất làm** *(✅ Chốt lại 2026-12-01)*: bản in sẵn sàng in — lề tràn, đường bế, mép dán, tấm trải phẳng của túi, lót trắng cho ly trong, chuẩn PDF/X.
 
-**Ngoài phạm vi hiện tại (phạm vi sau):** thư viện mẫu có sẵn cho khách chọn; tự tách màu theo **kỹ thuật in**; nhiều người cùng sửa một bản thiết kế. Kỹ thuật in của quy cách cũng là phạm vi sau ([01 §4.10](../../warehouse/01-product-creation/README.md)).
+**Ngoài phạm vi hiện tại (phạm vi sau):** tự tách màu theo **kỹ thuật in**; nhiều người cùng sửa một bản thiết kế; mẫu chữ nhiều phần và xoá phông ảnh trong trình thiết kế. *(✅ Chốt lại 2026-12-23: **thư viện mẫu có sẵn** nay **trong phạm vi** — kho mẫu, §4.13, BR-27.)*
 
 ---
 
@@ -110,7 +110,7 @@ Snapshot (qua SKU riêng) được dùng ở các bước sau:
 |---------|----------|------------------|
 | `PRINT_READY` | **File mô tả thiết kế** (PDF) theo khuôn 2D, **kích thước thật**: đường thân sản phẩm và đường vùng in, ảnh / chữ đặt **đúng vị trí, kích thước** khách đã chọn; **một trang mỗi vùng in** (ly: hình quạt thân ly; túi: từng mặt). **Không có** lề tràn, đường bế, mép dán, tấm trải phẳng — đơn vị sản xuất tự dựng bản in từ file này *(✅ Chốt lại 2026-12-01; mã vai trò giữ `PRINT_READY`)* | Đơn vị sản xuất (qua Đơn sản xuất) |
 | `CUSTOMER_PREVIEW` | Ảnh xem trước 2D và 3D | Khách, Điều phối sản xuất, Sale |
-| `TECHNICAL_SPEC` | **File đặc tả thiết kế** sinh từ cấu hình in và bố cục, nhiều trang **A4 ngang**: quy cách, **chất liệu** và **màu in** (In màu / Chỉ in đen) — chỉ ghi tên, không kèm chỉ dẫn kỹ thuật in *(✅ 2026-12-02)*, kích thước sản phẩm và vùng in, vị trí / kích thước / màu từng phần tử, độ phân giải hiệu dụng của từng ảnh, phông và mã màu chữ, **ô xác nhận bản in thử** | Điều phối sản xuất, đơn vị sản xuất |
+| `TECHNICAL_SPEC` | **File đặc tả thiết kế** sinh từ cấu hình in và bố cục, nhiều trang **A4 ngang**: quy cách, **chất liệu** và **cách in** đã chọn — chỉ ghi tên, không kèm chỉ dẫn kỹ thuật in *(✅ 2026-12-02; ✅ Chốt lại 2026-12-23: cách in thay cho "màu in")*, kích thước sản phẩm và vùng in, vị trí / kích thước / màu từng phần tử, độ phân giải hiệu dụng của từng ảnh, phông và mã màu chữ, **ô xác nhận bản in thử** | Điều phối sản xuất, đơn vị sản xuất |
 | `PRODUCTION_INSTRUCTION` | Hướng dẫn sản xuất **sinh mặc định từ quy cách thùng** (số cái / thùng, kích thước, khối lượng thùng — [01](../../warehouse/01-product-creation/README.md)) và yêu cầu đóng thùng (đơn vị sản xuất đóng thùng trước khi giao về kho) | Đơn vị sản xuất |
 
 **Tệp gốc của khách** — ảnh, logo khách tải lên mà bố cục đã duyệt dùng (nằm trong design snapshot) được **gửi kèm bộ file** cho đơn vị sản xuất qua Đơn sản xuất ([17](../17-order-management/README.md)), cùng cơ chế link tải có kiểm checksum (BR-10): nhà in cần logo gốc để tách màu khi in màu pha (flexo, in khô).
@@ -132,7 +132,7 @@ Snapshot (qua SKU riêng) được dùng ở các bước sau:
 ### 4.2. Thiết kế trên khuôn 2D & xem trước 3D
 
 4. Trình thiết kế hiện **khuôn 2D** của quy cách theo kích thước thật với **hai đường**: đường **thân sản phẩm** và đường **vùng in** (màu đỏ); phần ngoài vùng in được phủ mờ ([01 §4.10](../../warehouse/01-product-creation/README.md)). Ly: một khuôn hình quạt; túi: từng mặt.
-5. Khách **tải ảnh / logo lên** (hệ thống quét mã độc, kiểm định dạng và dung lượng ngay — BR-04), đặt lên khuôn: **kéo, xoay, đổi kích thước**; **thêm chữ**.
+5. Khách **tải ảnh / logo lên** (hệ thống quét mã độc, kiểm định dạng và dung lượng ngay — BR-04), đặt lên khuôn: **kéo, xoay, đổi kích thước**; **thêm chữ**; chọn **nền hoạ tiết** và **hình mẫu** từ **kho mẫu** (§4.13 — *✅ Chốt lại 2026-12-23*).
 6. Khách **xem trước 3D** bố cục trên **model 3D** của quy cách: khuôn 2D cuộn lại đúng thành thân sản phẩm, nên hình nằm trên 3D đúng chỗ đã đặt trên 2D.
 
    > ⚠️ Giả định: xem trước 3D dựng **phía trình duyệt của khách**, có **ảnh tĩnh dựng sẵn** làm dự phòng khi thiết bị không dựng được. Model 3D bắt buộc trong cấu hình in *(✅ Chốt lại 2026-12-01)*. Xem [open-questions B7, B36](../../open-questions/README.md).
@@ -147,7 +147,7 @@ Snapshot (qua SKU riêng) được dùng ở các bước sau:
     - mỗi ảnh đạt **độ phân giải tối thiểu ở kích thước in thật** (theo ràng buộc file của quy cách);
     - mọi ảnh, chữ, logo nằm **trong vùng in**; riêng **nền phủ kín vùng in** được cắt theo vùng in *(✅ Chốt lại 2026-12-01: bỏ lề an toàn, lề tràn)*;
     - mọi file đúng **định dạng**, **dung lượng**;
-    - quy cách **Chỉ in đen** ([01 §4.10](../../warehouse/01-product-creation/README.md)): chữ, viền chữ, nét vẽ, nền chỉ dùng màu đen `#000000`, không dùng nền hoa văn — sai là **không đạt**; ảnh có màu khác đen / trắng chỉ **cảnh báo** (không chặn), Điều phối sản xuất quyết khi duyệt *(✅ 2026-12-02)*;
+    - **số màu** của bản thiết kế không vượt **số màu tối đa của cách in** khách đã chọn ([01 §4.10](../../warehouse/01-product-creation/README.md)), tính cả màu của chữ, viền chữ, nét vẽ, nền, hình mẫu, miếng lót và ảnh; vượt thì **không đạt**, hoặc để Điều phối sản xuất quyết khi duyệt nếu cách in cho phép. Màu nào cũng dùng được, kể cả cách in **1 màu** (không bắt buộc màu đen) và nền hoạ tiết 1 màu *(✅ Chốt lại 2026-12-23, thay luật chỉ dùng màu đen của 2026-12-02)*;
     - quy cách và sản phẩm **còn dùng được** (quy cách `Published`, sản phẩm `Published` — ✅ Chốt lại 2026-12-04 — vòng đời mới) và quy cách **đã có quy cách thùng** ([01](../../warehouse/01-product-creation/README.md)) — ✅ đã chốt 2026-11-05, xem [open-questions B25](../../open-questions/README.md).
 11. **Không đạt** → hệ thống báo **lỗi cụ thể** (phần tử nào, lỗi gì, ví dụ "logo.png chỉ đạt 180 DPI ở kích thước in, cần ≥ 300"); bản thiết kế **vẫn `Draft`**, khách sửa rồi gửi lại.
 12. **Đạt** → `Pending Review`. Bản thiết kế **khoá sửa** (BR-07); hệ thống báo cho Điều phối sản xuất (hàng chờ duyệt).
@@ -157,7 +157,7 @@ Snapshot (qua SKU riêng) được dùng ở các bước sau:
 > ✅ Chốt lại 2026-11-20: người duyệt là **Điều phối sản xuất** (trước đây Quản lý kinh doanh) — §1 bước 3, [open-questions B46](../../open-questions/README.md).
 
 13. Điều phối sản xuất mở bản `Pending Review`: xem bố cục trên khuôn 2D, xem trước 3D, kết quả preflight, ảnh gốc khách tải lên. Kiểm:
-    - **kỹ thuật** — khả năng in: vị trí, kích thước so với khuôn, độ rõ của ảnh, chữ quá nhỏ / quá sát mép; với quy cách **Chỉ in đen** (màn duyệt hiện nhãn), ảnh có in được bằng một màu đen không — không được thì **Trả lại** kèm lý do *(✅ 2026-12-02: hệ thống không tự đổi màu ảnh)*;
+    - **kỹ thuật** — khả năng in: vị trí, kích thước so với khuôn, độ rõ của ảnh, chữ quá nhỏ / quá sát mép; ảnh có in được bằng **số màu của cách in** đã chọn không — không được thì **Trả lại** kèm lý do *(✅ 2026-12-02: hệ thống không tự đổi màu ảnh; ✅ Chốt lại 2026-12-23: theo số màu của cách in)*;
     - **nội dung** — bản quyền, nhãn hiệu của bên thứ ba, nội dung không phù hợp ([open-questions B6](../../open-questions/README.md)).
 14. Điều phối sản xuất chọn (BR-06):
     - **Duyệt** (nhận xét không bắt buộc) → §4.5;
@@ -268,6 +268,14 @@ Ràng buộc tương ứng ở module khác: [13](../13-catalog/README.md) BR-16
 
 > ✅ Chốt lại 2026-11-30: bỏ việc Sale thiết kế hộ khách - chỉ khách tự thiết kế (thay phần tương ứng của quyết định 2026-11-29). Mục này (bước 37–42 của mốc 2026-11-29) không còn; số mục giữ nguyên để liên kết cũ không trỏ nhầm. Khách cần hỗ trợ thì gửi ảnh chụp / mô tả qua chat (BR-03); bản thiết kế do chính khách làm (BR-01).
 
+### 4.13. Kho mẫu *(✅ Chốt lại 2026-12-23)*
+
+43. **Quản lý kinh doanh** (và Quản trị hệ thống) quản lý **kho mẫu** trên Backoffice, gồm hai loại: **Nền** (hoạ tiết lặp phủ mặt in, không kèm màu nền) và **Hình** (hình trang trí đặt như ảnh). Mẫu xếp theo **nhóm**; nhóm thêm, đổi tên, xếp thứ tự được.
+44. Thêm mẫu bằng **file SVG**: 1–4 màu tô, không có nét viền chưa chuyển thành hình, dải chuyển màu, ảnh nhúng hay chữ. Hệ thống đọc file, hiện hình xem trước và các màu; file không dùng được thì báo rõ lý do. File gốc được lưu và tải lại được. Mẫu mới ở trạng thái **Đang ẩn** cho tới khi được bấm **Hiện**.
+45. Trong trình thiết kế, khách chỉ thấy mẫu **Đang hiện** và **in được bằng cách in đã chọn**; mẫu vượt số màu bị ẩn, có dòng báo số mẫu đã ẩn và lý do. Chưa chọn cách in thì hiện hết. Mẫu lấy **màu khách đang dùng** trước, thiếu mới dùng màu gốc; khách đổi được từng màu.
+46. Hình mẫu có **miếng lót** tuỳ chọn, **mặc định tắt** (tròn, bầu dục, vuông, vuông bo góc, lục giác, nhãn răng cưa); màu miếng lót tính vào số màu.
+47. Khách dùng mẫu nào thì hình của mẫu đó được **sao chép vào bản thiết kế** (BR-27): sửa, thay file, ẩn hay xoá mẫu trong kho không đổi bản thiết kế đã có.
+
 ---
 
 ## 5. Trạng thái / Vòng đời (Lifecycle)
@@ -357,7 +365,7 @@ Lịch sử của dự án (BR-13):
 
   > ⚠️ Giả định: nhân viên **không xem** bản `Draft` của khách (khách cần hỗ trợ thì gửi ảnh chụp / mô tả qua chat). Xem [open-questions B38](../../open-questions/README.md).
 - **BR-04:** File tải lên phải đúng **định dạng**, **dung lượng** theo ràng buộc file của quy cách và qua **quét mã độc**; sai thì từ chối ngay, không lưu. Chỉ bản `Draft` nhận file và sửa bố cục.
-- **BR-05:** **Preflight bắt buộc** trước `Pending Review`: có phần tử; độ phân giải tối thiểu ở kích thước in thật; mọi ảnh, chữ, logo **nằm trong vùng in** (nền phủ kín vùng in được cắt theo vùng in — *✅ Chốt lại 2026-12-01: bỏ lề an toàn, lề tràn*); định dạng, dung lượng; quy cách **Chỉ in đen** thì chữ, nét vẽ, nền chỉ màu đen (*✅ 2026-12-02*); quy cách / sản phẩm còn dùng được và **quy cách đã có quy cách thùng** (✅ đã chốt 2026-11-05 — [open-questions B25](../../open-questions/README.md)). Không đạt thì báo lỗi cụ thể và bản thiết kế ở lại `Draft`.
+- **BR-05:** **Preflight bắt buộc** trước `Pending Review`: có phần tử; độ phân giải tối thiểu ở kích thước in thật; mọi ảnh, chữ, logo **nằm trong vùng in** (nền phủ kín vùng in được cắt theo vùng in — *✅ Chốt lại 2026-12-01: bỏ lề an toàn, lề tràn*); định dạng, dung lượng; **số màu** không vượt số màu tối đa của cách in đã chọn, trừ khi cách in cho Điều phối sản xuất quyết (*✅ Chốt lại 2026-12-23*); quy cách / sản phẩm còn dùng được và **quy cách đã có quy cách thùng** (✅ đã chốt 2026-11-05 — [open-questions B25](../../open-questions/README.md)). Không đạt thì báo lỗi cụ thể và bản thiết kế ở lại `Draft`.
 - **BR-06:** **Preflight không thay cho duyệt người.** Chỉ Điều phối sản xuất đang hoạt động (quyền **Duyệt kỹ thuật thiết kế**, mặc định gán Điều phối sản xuất — *✅ Chốt lại 2026-11-20; trước đây Quản lý kinh doanh*) được Duyệt / Trả lại; mỗi lần duyệt gồm **duyệt kỹ thuật** và **kiểm duyệt nội dung**. Trả lại bắt buộc lý do.
 - **BR-07:** Bản `Pending Review` **khoá sửa**: không nhận file, không đổi bố cục, không xoá. Muốn sửa thì chờ kết quả duyệt.
 - **BR-08:** **Snapshot bất biến từ lúc duyệt.** Snapshot gồm bộ file xuất, nội dung thiết kế, checksum SHA-256 của từng file và của cả bộ. Bản `Approved` không nhận file, không sửa bố cục, không xoá.
@@ -399,6 +407,8 @@ Lịch sử của dự án (BR-13):
   - **BR-25.10:** *(✅ Chủ dự án chốt 2026-12-03 — [open-questions D121](../../open-questions/README.md))* **Xin gộp vào báo giá đang dở.** Dự án có báo giá còn sửa được (chưa ai ký) cùng địa chỉ thì khách chọn **"Gộp vào QT-…"** hoặc **"Báo giá riêng"**; chỉ thấy lựa chọn hợp lệ, kèm lý do khi không gộp được. Sale thêm vào báo giá hoặc từ chối có lý do; từ chối thì yêu cầu thành yêu cầu riêng, hoặc đóng khi đã có yêu cầu thường cùng dự án và địa chỉ (khách gửi lại); khách rút được khi Sale chưa thêm. Luật đầy đủ ở [14](../14-cart-and-order/README.md) BR-43, BR-44.
 - **BR-26:** ~~Sale thiết kế hộ khách~~ *(bỏ 2026-11-30)* — ✅ Chốt lại 2026-11-30: bỏ việc Sale thiết kế hộ khách - chỉ khách tự thiết kế (thay phần tương ứng của quyết định 2026-11-29). BR-01 áp dụng: chỉ khách tạo, sửa bản thiết kế của mình. Số BR giữ nguyên, không dùng lại.
 
+- **BR-27:** **Kho mẫu** *(✅ Chốt lại 2026-12-23)*. Mẫu là **bản gốc**, sửa và xoá tự do; dùng vào bản thiết kế là **sao chép**, không liên kết về kho — bản nháp, bản chờ duyệt và snapshot đã chốt đều giữ nguyên hình lúc khách đặt. Khách muốn hình mới thì chọn lại mẫu. Mẫu không được là nhãn hiệu, logo mạng xã hội hay dấu chứng nhận của bên thứ ba. Số lượng mẫu không giới hạn.
+
 ### Edge case
 
 | Tình huống | Hướng xử lý |
@@ -409,6 +419,9 @@ Lịch sử của dự án (BR-13):
 | Thiết bị của khách không dựng được 3D | Hiện ảnh tĩnh dự phòng (⚠️ giả định §4.2). |
 | Ảnh khách tải lên độ phân giải thấp | Lưu nháp được; khi gửi duyệt preflight báo lỗi phần tử đó (DPI thực tế ở kích thước in so với ngưỡng); bản thiết kế ở lại `Draft`. |
 | Logo / chữ lấn ra ngoài vùng in | Preflight không đạt, chỉ rõ phần tử; khách kéo vào trong rồi gửi lại. |
+| Đổi sang cách in ít màu hơn khi đã đặt mẫu | Mẫu đã đặt giữ nguyên; trình thiết kế báo vượt số màu để khách tự chỉnh (BR-05, *✅ Chốt lại 2026-12-23*). |
+| Kho mẫu chưa có mẫu, hoặc không tải được | Trình thiết kế ghi rõ "Chưa có mẫu" / cho thử lại; mọi việc khác vẫn dùng được (*✅ Chốt lại 2026-12-23*). |
+| Bản nháp dùng một trong 6 hoạ tiết nền cũ | Mở lên thành **không nền** kèm thông báo; khách chọn hoạ tiết mới. Bộ file của bản đã duyệt không đổi (*✅ Chốt lại 2026-12-23*). |
 | Quy cách chưa có quy cách thùng khi khách gửi duyệt | Preflight không đạt (BR-05); khách liên hệ Sale, Quản lý kho khai báo quy cách thùng ([01](../../warehouse/01-product-creation/README.md)). |
 | Điều phối sản xuất trả lại (vi phạm bản quyền, chữ quá nhỏ…) | Về `Draft` kèm lý do; khách sửa, gửi duyệt lại (preflight chạy lại). |
 | Khách muốn sửa khi bản đang `Pending Review` | Không sửa được (BR-07); chờ kết quả duyệt, hoặc tạo bản thiết kế mới. |
