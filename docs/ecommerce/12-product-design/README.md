@@ -417,8 +417,9 @@ Lịch sử của dự án (BR-13):
 - **BR-28:** **Mẫu chữ** *(✅ Chốt lại 2026-12-24)*. Một phần chỉ có **một định dạng**; muốn khác định dạng thì tách thành phần khác. Dùng mẫu chữ vào bản thiết kế là sao chép như BR-27: mỗi phần thành một phần tử chữ thường của bản thiết kế, sửa được hết, chịu mọi luật của chữ (số màu, cỡ tối thiểu, nằm trong vùng in — BR-05). Nhóm chỉ để thao tác cùng lúc, không đổi cách in.
 - **BR-29:** **Xoá nền ảnh** *(✅ Chốt lại 2026-12-24)*. Dùng cho ảnh có **nền một màu** (trắng hoặc màu khác). Hệ thống tự nhận màu nền, khách **xem trước** kết quả, chỉnh mức xoá, chọn có xoá cả phần nền nằm **bên trong hình** hay không (lỗ chữ O), rồi mới áp dụng. Không dùng AI, không gửi ảnh ra dịch vụ ngoài.
   - Kết quả là một **ảnh mới** của bản thiết kế, thay đúng ảnh đang chọn, giữ vị trí và kích thước; ảnh gốc không bị sửa, khách hoàn tác được. Ảnh mới chịu mọi luật của ảnh (BR-04, BR-05), màu được đọc lại.
+  - **Bóng đổ** mờ dần trên nền được bỏ cùng với nền; khách tắt được nếu phần mờ đó là của hình. Ảnh có **chữ hoặc hình màu xám** thì hệ thống **không tự bỏ bóng**, vì bóng và phần xám có thể lẫn vào nhau; khách tự chỉnh mức xoá *(✅ Chốt lại 2026-12-25)*.
   - Ảnh chụp có hậu cảnh, ảnh hoa văn hoặc phủ kín mép: báo rõ là chưa xoá được, không đổi gì.
-  - ⚠️ Giả định: **tệp gốc gửi đơn vị sản xuất** (§3) là ảnh **đã xoá nền** mà bố cục đã duyệt dùng, không phải ảnh khách tải lên lúc đầu ([open-questions D150](../../open-questions/README.md)).
+  - **Tệp gốc gửi đơn vị sản xuất** (§3) là ảnh **đã xoá nền** mà bố cục đã duyệt dùng, không kèm ảnh khách tải lên lúc đầu *(✅ Chốt lại 2026-12-25)* ([open-questions D150](../../open-questions/README.md)).
 
 ### Edge case
 
@@ -435,7 +436,7 @@ Lịch sử của dự án (BR-13):
 | Logo có chữ trắng in lên ly nhựa trong | Trắng là một màu in và tính vào số màu (§4.3 bước 10, *✅ Chốt lại 2026-12-24*). |
 | Logo có màu trắng, ảnh chụp có vùng trắng (mây, áo trắng) in offset lên túi kraft | Offset không có mực trắng: phần trắng để trống, lộ màu giấy. Chỉ nhắc khách, vẫn gửi được; khách cần màu trắng thật thì đổi cách in (§4.3 bước 10, *✅ Chốt lại 2026-12-24*). Điều phối sản xuất cũng thấy lời nhắc đó khi duyệt và quyết định duyệt hay **Trả lại** (*✅ Chốt lại 2026-12-25*). |
 | Ảnh logo nền trắng đặt lên túi kraft, ly nhựa trong | Trình thiết kế nhắc phần nền sẽ in thành ô trắng, kèm nút xoá nền (BR-29, *✅ Chốt lại 2026-12-24*). |
-| Xoá nền xong còn sót bóng đổ, hoặc hình bị mất phần có màu gần giống nền | Khách chỉnh mức xoá trong màn xem trước; đã áp dụng thì hoàn tác rồi làm lại (BR-29, *✅ Chốt lại 2026-12-24*). |
+| Xoá nền xong còn sót bóng đổ (ảnh có chữ hoặc hình màu xám), hoặc hình bị mất phần có màu gần giống nền | Khách chỉnh mức xoá trong màn xem trước; đã áp dụng thì hoàn tác rồi làm lại (BR-29, *✅ Chốt lại 2026-12-24*). |
 | Ảnh sau khi xoá nền nặng hơn giới hạn dung lượng của quy cách | Không áp dụng, báo rõ giới hạn; khách dùng ảnh gốc nhỏ hơn (BR-29, *✅ Chốt lại 2026-12-24*). |
 | Kho mẫu chưa có mẫu, hoặc không tải được | Trình thiết kế ghi rõ "Chưa có mẫu" / cho thử lại; mọi việc khác vẫn dùng được (*✅ Chốt lại 2026-12-23*). |
 | Khách xoá bớt phần của mẫu chữ, còn một phần | Phần còn lại thành chữ rời, hết nhóm (*✅ Chốt lại 2026-12-24*). |
