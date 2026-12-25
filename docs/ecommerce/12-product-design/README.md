@@ -48,7 +48,7 @@ Snapshot (qua SKU riêng) được dùng ở các bước sau:
 
 **Ngoài phạm vi — đơn vị sản xuất làm** *(✅ Chốt lại 2026-12-01)*: bản in sẵn sàng in — lề tràn, đường bế, mép dán, tấm trải phẳng của túi, lót trắng cho ly trong, chuẩn PDF/X.
 
-**Ngoài phạm vi hiện tại (phạm vi sau):** tự tách màu theo **kỹ thuật in**; nhiều người cùng sửa một bản thiết kế; mẫu chữ nhiều phần và xoá phông ảnh trong trình thiết kế. *(✅ Chốt lại 2026-12-23: **thư viện mẫu có sẵn** nay **trong phạm vi** — kho mẫu, §4.13, BR-27.)*
+**Ngoài phạm vi hiện tại (phạm vi sau):** tự tách màu theo **kỹ thuật in**; nhiều người cùng sửa một bản thiết kế; xoá phông ảnh trong trình thiết kế. *(✅ Chốt lại 2026-12-23: **thư viện mẫu có sẵn** nay **trong phạm vi** — kho mẫu, §4.13, BR-27. ✅ Chốt lại 2026-12-24: **mẫu chữ nhiều phần** cũng trong phạm vi — BR-28.)*
 
 ---
 
@@ -132,7 +132,7 @@ Snapshot (qua SKU riêng) được dùng ở các bước sau:
 ### 4.2. Thiết kế trên khuôn 2D & xem trước 3D
 
 4. Trình thiết kế hiện **khuôn 2D** của quy cách theo kích thước thật với **hai đường**: đường **thân sản phẩm** và đường **vùng in** (màu đỏ); phần ngoài vùng in được phủ mờ ([01 §4.10](../../warehouse/01-product-creation/README.md)). Ly: một khuôn hình quạt; túi: từng mặt.
-5. Khách **tải ảnh / logo lên** (hệ thống quét mã độc, kiểm định dạng và dung lượng ngay — BR-04), đặt lên khuôn: **kéo, xoay, đổi kích thước**; **thêm chữ**; chọn **nền hoạ tiết** và **hình mẫu** từ **kho mẫu** (§4.13 — *✅ Chốt lại 2026-12-23*).
+5. Khách **tải ảnh / logo lên** (hệ thống quét mã độc, kiểm định dạng và dung lượng ngay — BR-04), đặt lên khuôn: **kéo, xoay, đổi kích thước**; **thêm chữ**; chọn **nền hoạ tiết** và **hình mẫu** từ **kho mẫu** (§4.13 — *✅ Chốt lại 2026-12-23*), chọn **mẫu chữ** nhiều phần rồi sửa lời, đổi màu từng phần (*✅ Chốt lại 2026-12-24*).
 6. Khách **xem trước 3D** bố cục trên **model 3D** của quy cách: khuôn 2D cuộn lại đúng thành thân sản phẩm, nên hình nằm trên 3D đúng chỗ đã đặt trên 2D.
 
    > ⚠️ Giả định: xem trước 3D dựng **phía trình duyệt của khách**, có **ảnh tĩnh dựng sẵn** làm dự phòng khi thiết bị không dựng được. Model 3D bắt buộc trong cấu hình in *(✅ Chốt lại 2026-12-01)*. Xem [open-questions B7, B36](../../open-questions/README.md).
@@ -270,11 +270,14 @@ Ràng buộc tương ứng ở module khác: [13](../13-catalog/README.md) BR-16
 
 ### 4.13. Kho mẫu *(✅ Chốt lại 2026-12-23)*
 
-43. **Quản lý kinh doanh** (và Quản trị hệ thống) quản lý **kho mẫu** trên Backoffice, gồm hai loại: **Nền** (hoạ tiết lặp phủ mặt in, không kèm màu nền) và **Hình** (hình trang trí đặt như ảnh). Mẫu xếp theo **nhóm**; nhóm thêm, đổi tên, xếp thứ tự được.
+43. **Quản lý kinh doanh** (và Quản trị hệ thống) quản lý **kho mẫu** trên Backoffice, gồm ba loại: **Nền** (hoạ tiết lặp phủ mặt in, không kèm màu nền), **Hình** (hình trang trí đặt như ảnh) và **Chữ** (cụm chữ nhiều phần — bước 48, *✅ Chốt lại 2026-12-24*). Mẫu xếp theo **nhóm**; nhóm thêm, đổi tên, xếp thứ tự được.
 44. Thêm mẫu bằng **file SVG**: 1–4 màu tô, không có nét viền chưa chuyển thành hình, dải chuyển màu, ảnh nhúng hay chữ. Hệ thống đọc file, hiện hình xem trước và các màu; file không dùng được thì báo rõ lý do. File gốc được lưu và tải lại được. Mẫu mới ở trạng thái **Đang ẩn** cho tới khi được bấm **Hiện**.
 45. Trong trình thiết kế, khách chỉ thấy mẫu **Đang hiện** và **in được bằng cách in đã chọn**; mẫu vượt số màu bị ẩn, có dòng báo số mẫu đã ẩn và lý do. Chưa chọn cách in thì hiện hết. Mẫu lấy **màu khách đang dùng** trước, thiếu mới dùng màu gốc; khách đổi được từng màu.
 46. Hình mẫu có **miếng lót** tuỳ chọn, **mặc định tắt** (tròn, bầu dục, vuông, vuông bo góc, lục giác, nhãn răng cưa); màu miếng lót tính vào số màu.
 47. Khách dùng mẫu nào thì hình của mẫu đó được **sao chép vào bản thiết kế** (BR-27): sửa, thay file, ẩn hay xoá mẫu trong kho không đổi bản thiết kế đã có.
+48. **Mẫu chữ** *(✅ Chốt lại 2026-12-24)* là một cụm gồm một hay nhiều **phần**; **một phần = một đoạn chữ cùng một định dạng** (phông, cỡ, đậm, nghiêng, màu, viền). "Hello" cùng một kiểu là một phần; năm chữ cái năm màu là năm phần. Quản lý kinh doanh soạn mẫu chữ ngay trên Backoffice (thêm phần, gõ lời, chọn phông, màu, kéo vị trí, tách từng chữ cái), không cần file; mỗi mẫu 1–40 phần, 1–6 màu.
+49. Trong trình thiết kế, mẫu chữ được đặt thành **một nhóm**: kéo, phóng, xoay, nhân bản, đổi lớp cả nhóm cùng lúc; bấm vào từng phần để sửa lời, đổi phông, đổi màu riêng phần đó; tách nhóm thành các chữ rời được. Luật ẩn mẫu vượt số màu và lấy màu khách đang dùng áp dụng như bước 45.
+50. Trình thiết kế có **14 phông** miễn phí cho dùng thương mại, đủ dấu tiếng Việt: Be Vietnam Pro, Montserrat, Roboto Slab, Playfair Display, Oswald, Dancing Script, Lobster, Pacifico, Amatic SC, Yeseva One, Mali, Great Vibes, Alfa Slab One, Bungee. Kiểu **đậm** và **nghiêng** chỉ dùng được với phông có kiểu đó *(✅ Chốt lại 2026-12-24)*.
 
 ---
 
@@ -408,6 +411,7 @@ Lịch sử của dự án (BR-13):
 - **BR-26:** ~~Sale thiết kế hộ khách~~ *(bỏ 2026-11-30)* — ✅ Chốt lại 2026-11-30: bỏ việc Sale thiết kế hộ khách - chỉ khách tự thiết kế (thay phần tương ứng của quyết định 2026-11-29). BR-01 áp dụng: chỉ khách tạo, sửa bản thiết kế của mình. Số BR giữ nguyên, không dùng lại.
 
 - **BR-27:** **Kho mẫu** *(✅ Chốt lại 2026-12-23)*. Mẫu là **bản gốc**, sửa và xoá tự do; dùng vào bản thiết kế là **sao chép**, không liên kết về kho — bản nháp, bản chờ duyệt và snapshot đã chốt đều giữ nguyên hình lúc khách đặt. Khách muốn hình mới thì chọn lại mẫu. Mẫu không được là nhãn hiệu, logo mạng xã hội hay dấu chứng nhận của bên thứ ba. Số lượng mẫu không giới hạn.
+- **BR-28:** **Mẫu chữ** *(✅ Chốt lại 2026-12-24)*. Một phần chỉ có **một định dạng**; muốn khác định dạng thì tách thành phần khác. Dùng mẫu chữ vào bản thiết kế là sao chép như BR-27: mỗi phần thành một phần tử chữ thường của bản thiết kế, sửa được hết, chịu mọi luật của chữ (số màu, cỡ tối thiểu, nằm trong vùng in — BR-05). Nhóm chỉ để thao tác cùng lúc, không đổi cách in.
 
 ### Edge case
 
@@ -421,6 +425,8 @@ Lịch sử của dự án (BR-13):
 | Logo / chữ lấn ra ngoài vùng in | Preflight không đạt, chỉ rõ phần tử; khách kéo vào trong rồi gửi lại. |
 | Đổi sang cách in ít màu hơn khi đã đặt mẫu | Mẫu đã đặt giữ nguyên; trình thiết kế báo vượt số màu để khách tự chỉnh (BR-05, *✅ Chốt lại 2026-12-23*). |
 | Kho mẫu chưa có mẫu, hoặc không tải được | Trình thiết kế ghi rõ "Chưa có mẫu" / cho thử lại; mọi việc khác vẫn dùng được (*✅ Chốt lại 2026-12-23*). |
+| Khách xoá bớt phần của mẫu chữ, còn một phần | Phần còn lại thành chữ rời, hết nhóm (*✅ Chốt lại 2026-12-24*). |
+| Mẫu chữ có phông cấu hình in không cho dùng | Không hiện mẫu đó, kèm dòng báo số mẫu đã ẩn (*✅ Chốt lại 2026-12-24*). |
 | Bản nháp dùng một trong 6 hoạ tiết nền cũ | Mở lên thành **không nền** kèm thông báo; khách chọn hoạ tiết mới. Bộ file của bản đã duyệt không đổi (*✅ Chốt lại 2026-12-23*). |
 | Quy cách chưa có quy cách thùng khi khách gửi duyệt | Preflight không đạt (BR-05); khách liên hệ Sale, Quản lý kho khai báo quy cách thùng ([01](../../warehouse/01-product-creation/README.md)). |
 | Điều phối sản xuất trả lại (vi phạm bản quyền, chữ quá nhỏ…) | Về `Draft` kèm lý do; khách sửa, gửi duyệt lại (preflight chạy lại). |
