@@ -48,7 +48,7 @@ Snapshot (qua SKU riêng) được dùng ở các bước sau:
 
 **Ngoài phạm vi — đơn vị sản xuất làm** *(✅ Chốt lại 2026-12-01)*: bản in sẵn sàng in — lề tràn, đường bế, mép dán, tấm trải phẳng của túi, lót trắng cho ly trong, chuẩn PDF/X.
 
-**Ngoài phạm vi hiện tại (phạm vi sau):** tự tách màu theo **kỹ thuật in**; nhiều người cùng sửa một bản thiết kế; xoá phông ảnh trong trình thiết kế. *(✅ Chốt lại 2026-12-23: **thư viện mẫu có sẵn** nay **trong phạm vi** — kho mẫu, §4.13, BR-27. ✅ Chốt lại 2026-12-24: **mẫu chữ nhiều phần** cũng trong phạm vi — BR-28.)*
+**Ngoài phạm vi hiện tại (phạm vi sau):** tự tách màu theo **kỹ thuật in**; nhiều người cùng sửa một bản thiết kế; tách chủ thể khỏi **ảnh chụp có hậu cảnh** (cần AI). *(✅ Chốt lại 2026-12-23: **thư viện mẫu có sẵn** nay **trong phạm vi** — kho mẫu, §4.13, BR-27. ✅ Chốt lại 2026-12-24: **mẫu chữ nhiều phần** cũng trong phạm vi — BR-28; **xoá nền ảnh có nền một màu** cũng trong phạm vi — BR-29.)*
 
 ---
 
@@ -132,7 +132,7 @@ Snapshot (qua SKU riêng) được dùng ở các bước sau:
 ### 4.2. Thiết kế trên khuôn 2D & xem trước 3D
 
 4. Trình thiết kế hiện **khuôn 2D** của quy cách theo kích thước thật với **hai đường**: đường **thân sản phẩm** và đường **vùng in** (màu đỏ); phần ngoài vùng in được phủ mờ ([01 §4.10](../../warehouse/01-product-creation/README.md)). Ly: một khuôn hình quạt; túi: từng mặt.
-5. Khách **tải ảnh / logo lên** (hệ thống quét mã độc, kiểm định dạng và dung lượng ngay — BR-04), đặt lên khuôn: **kéo, xoay, đổi kích thước**; **thêm chữ**; chọn **nền hoạ tiết** và **hình mẫu** từ **kho mẫu** (§4.13 — *✅ Chốt lại 2026-12-23*), chọn **mẫu chữ** nhiều phần rồi sửa lời, đổi màu từng phần (*✅ Chốt lại 2026-12-24*).
+5. Khách **tải ảnh / logo lên** (hệ thống quét mã độc, kiểm định dạng và dung lượng ngay — BR-04), đặt lên khuôn: **kéo, xoay, đổi kích thước**; **thêm chữ**; chọn **nền hoạ tiết** và **hình mẫu** từ **kho mẫu** (§4.13 — *✅ Chốt lại 2026-12-23*), chọn **mẫu chữ** nhiều phần rồi sửa lời, đổi màu từng phần (*✅ Chốt lại 2026-12-24*). Ảnh có **nền một màu** thì khách **xoá nền** được ngay trong trình thiết kế (BR-29, *✅ Chốt lại 2026-12-24*).
 6. Khách **xem trước 3D** bố cục trên **model 3D** của quy cách: khuôn 2D cuộn lại đúng thành thân sản phẩm, nên hình nằm trên 3D đúng chỗ đã đặt trên 2D.
 
    > ⚠️ Giả định: xem trước 3D dựng **phía trình duyệt của khách**, có **ảnh tĩnh dựng sẵn** làm dự phòng khi thiết bị không dựng được. Model 3D bắt buộc trong cấu hình in *(✅ Chốt lại 2026-12-01)*. Xem [open-questions B7, B36](../../open-questions/README.md).
@@ -149,7 +149,7 @@ Snapshot (qua SKU riêng) được dùng ở các bước sau:
     - mọi file đúng **định dạng**, **dung lượng**;
     - **số màu** của bản thiết kế không vượt **số màu tối đa của cách in** khách đã chọn ([01 §4.10](../../warehouse/01-product-creation/README.md)), tính cả màu của chữ, viền chữ, nét vẽ, nền, hình mẫu, miếng lót và ảnh; vượt thì **không đạt**, hoặc để Điều phối sản xuất quyết khi duyệt nếu cách in cho phép. Màu nào cũng dùng được, kể cả cách in **1 màu** (không bắt buộc màu đen) và nền hoạ tiết 1 màu *(✅ Chốt lại 2026-12-23, thay luật chỉ dùng màu đen của 2026-12-02)*;
     - **màu của ảnh do hệ thống tự đọc** *(✅ Chốt lại 2026-12-24, thay việc khách tự khai kiểu ảnh và mực của ảnh)*: khách không phải chọn gì, trình thiết kế chỉ hiện "Ảnh này dùng N màu". Màu trong ảnh **gần như trùng** màu của chữ hay hình bên cạnh (ví dụ logo đen và chữ đen) thì tính là **một** màu; **các màu đen** thì luôn là một màu, kể cả khi mã màu khác nhau (đen của logo thường là #231F20, đen của chữ là #000000), vì xưởng in cùng một mực đen — xanh đen, nâu đen, xám đậm vẫn tính riêng *(✅ Chốt lại 2026-12-25)*. Ảnh **vượt số màu thì không đạt**, kể cả khi số màu chỉ là ước tính. **Ảnh chụp, ảnh chuyển màu** in bằng 4 màu; cách in chỉ in màu đặc thì ảnh đó **không đạt**. Cách in đã đặt "Điều phối sản xuất quyết" thì vẫn gửi được. Lời báo nêu tên ảnh, các màu đọc được, vượt mấy màu và cách xử lý: ảnh ít màu hơn, đổi cách in, hoặc **liên hệ Sale** nếu thấy hệ thống đọc sai;
-    - **màu trắng** *(✅ Chốt lại 2026-12-24)*: chất liệu nền trắng thì màu trắng không tính; **mọi chất liệu khác thì trắng là một màu**, kể cả nền trắng của ảnh. Ảnh có nền trắng đặt trên chất liệu không trắng thì nhắc khách phần nền sẽ được in thành ô trắng (chỉ nhắc, không chặn). Riêng cách in **không có mực trắng** trên chất liệu không trắng: màu trắng **trong ảnh** (logo lẫn ảnh chụp) để trống, lộ màu của chất liệu, không tính là một màu và **vẫn gửi được**, hệ thống nhắc khách và **đánh dấu cho Điều phối sản xuất** khi duyệt, nói rõ nếu ảnh **chỉ có màu trắng** (in ra không thấy gì) *(✅ Chốt lại 2026-12-25)*; **chữ, hình, nền** mà khách tự chọn màu trắng thì **không đạt**, vì không in ra được;
+    - **màu trắng** *(✅ Chốt lại 2026-12-24)*: chất liệu nền trắng thì màu trắng không tính; **mọi chất liệu khác thì trắng là một màu**, kể cả nền trắng của ảnh. Ảnh có nền trắng đặt trên chất liệu không trắng thì nhắc khách phần nền sẽ được in thành ô trắng (chỉ nhắc, không chặn), kèm nút **xoá nền ảnh** (BR-29). Riêng cách in **không có mực trắng** trên chất liệu không trắng: màu trắng **trong ảnh** (logo lẫn ảnh chụp) để trống, lộ màu của chất liệu, không tính là một màu và **vẫn gửi được**, hệ thống nhắc khách và **đánh dấu cho Điều phối sản xuất** khi duyệt, nói rõ nếu ảnh **chỉ có màu trắng** (in ra không thấy gì) *(✅ Chốt lại 2026-12-25)*; **chữ, hình, nền** mà khách tự chọn màu trắng thì **không đạt**, vì không in ra được;
     - ảnh **không đọc được màu** thì vẫn gửi được, đánh dấu để Điều phối sản xuất kiểm (*✅ Chốt lại 2026-12-24*);
     - quy cách và sản phẩm **còn dùng được** (quy cách `Published`, sản phẩm `Published` — ✅ Chốt lại 2026-12-04 — vòng đời mới) và quy cách **đã có quy cách thùng** ([01](../../warehouse/01-product-creation/README.md)) — ✅ đã chốt 2026-11-05, xem [open-questions B25](../../open-questions/README.md).
 11. **Không đạt** → hệ thống báo **lỗi cụ thể** (phần tử nào, lỗi gì, ví dụ "logo.png chỉ đạt 180 DPI ở kích thước in, cần ≥ 300"); bản thiết kế **vẫn `Draft`**, khách sửa rồi gửi lại.
@@ -415,6 +415,11 @@ Lịch sử của dự án (BR-13):
 
 - **BR-27:** **Kho mẫu** *(✅ Chốt lại 2026-12-23)*. Mẫu là **bản gốc**, sửa và xoá tự do; dùng vào bản thiết kế là **sao chép**, không liên kết về kho — bản nháp, bản chờ duyệt và snapshot đã chốt đều giữ nguyên hình lúc khách đặt. Khách muốn hình mới thì chọn lại mẫu. Mẫu không được là nhãn hiệu, logo mạng xã hội hay dấu chứng nhận của bên thứ ba. Số lượng mẫu không giới hạn.
 - **BR-28:** **Mẫu chữ** *(✅ Chốt lại 2026-12-24)*. Một phần chỉ có **một định dạng**; muốn khác định dạng thì tách thành phần khác. Dùng mẫu chữ vào bản thiết kế là sao chép như BR-27: mỗi phần thành một phần tử chữ thường của bản thiết kế, sửa được hết, chịu mọi luật của chữ (số màu, cỡ tối thiểu, nằm trong vùng in — BR-05). Nhóm chỉ để thao tác cùng lúc, không đổi cách in.
+- **BR-29:** **Xoá nền ảnh** *(✅ Chốt lại 2026-12-24)*. Dùng cho ảnh có **nền một màu** (trắng hoặc màu khác). Hệ thống tự nhận màu nền, khách **xem trước** kết quả, chỉnh mức xoá, chọn có xoá cả phần nền nằm **bên trong hình** hay không (lỗ chữ O), rồi mới áp dụng. Không dùng AI, không gửi ảnh ra dịch vụ ngoài.
+  - Kết quả là một **ảnh mới** của bản thiết kế, thay đúng ảnh đang chọn, giữ vị trí và kích thước; ảnh gốc không bị sửa, khách hoàn tác được. Ảnh mới chịu mọi luật của ảnh (BR-04, BR-05), màu được đọc lại.
+  - **Bóng đổ** mờ dần trên nền được bỏ cùng với nền; khách tắt được nếu phần mờ đó là của hình. Ảnh có **chữ hoặc hình màu xám** thì hệ thống **không tự bỏ bóng**, vì bóng và phần xám có thể lẫn vào nhau; khách tự chỉnh mức xoá *(✅ Chốt lại 2026-12-25)*.
+  - Ảnh chụp có hậu cảnh, ảnh hoa văn hoặc phủ kín mép: báo rõ là chưa xoá được, không đổi gì.
+  - **Tệp gốc gửi đơn vị sản xuất** (§3) là ảnh **đã xoá nền** mà bố cục đã duyệt dùng, không kèm ảnh khách tải lên lúc đầu *(✅ Chốt lại 2026-12-25)* ([open-questions D150](../../open-questions/README.md)).
 
 ### Edge case
 
@@ -430,6 +435,9 @@ Lịch sử của dự án (BR-13):
 | Hệ thống đọc sai số màu của ảnh (ảnh nén kém, viền nhoè) và báo vượt | Vẫn chặn gửi duyệt. Khách dùng ảnh rõ hơn / ít màu hơn, đổi cách in, hoặc nhắn **Sale** ngay từ trình thiết kế (§4.3 bước 10, *✅ Chốt lại 2026-12-24*). |
 | Logo có chữ trắng in lên ly nhựa trong | Trắng là một màu in và tính vào số màu (§4.3 bước 10, *✅ Chốt lại 2026-12-24*). |
 | Logo có màu trắng, ảnh chụp có vùng trắng (mây, áo trắng) in offset lên túi kraft | Offset không có mực trắng: phần trắng để trống, lộ màu giấy. Chỉ nhắc khách, vẫn gửi được; khách cần màu trắng thật thì đổi cách in (§4.3 bước 10, *✅ Chốt lại 2026-12-24*). Điều phối sản xuất cũng thấy lời nhắc đó khi duyệt và quyết định duyệt hay **Trả lại** (*✅ Chốt lại 2026-12-25*). |
+| Ảnh logo nền trắng đặt lên túi kraft, ly nhựa trong | Trình thiết kế nhắc phần nền sẽ in thành ô trắng, kèm nút xoá nền (BR-29, *✅ Chốt lại 2026-12-24*). |
+| Xoá nền xong còn sót bóng đổ (ảnh có chữ hoặc hình màu xám), hoặc hình bị mất phần có màu gần giống nền | Khách chỉnh mức xoá trong màn xem trước; đã áp dụng thì hoàn tác rồi làm lại (BR-29, *✅ Chốt lại 2026-12-24*). |
+| Ảnh sau khi xoá nền nặng hơn giới hạn dung lượng của quy cách | Không áp dụng, báo rõ giới hạn; khách dùng ảnh gốc nhỏ hơn (BR-29, *✅ Chốt lại 2026-12-24*). |
 | Kho mẫu chưa có mẫu, hoặc không tải được | Trình thiết kế ghi rõ "Chưa có mẫu" / cho thử lại; mọi việc khác vẫn dùng được (*✅ Chốt lại 2026-12-23*). |
 | Khách xoá bớt phần của mẫu chữ, còn một phần | Phần còn lại thành chữ rời, hết nhóm (*✅ Chốt lại 2026-12-24*). |
 | Mẫu chữ có phông cấu hình in không cho dùng | Không hiện mẫu đó, kèm dòng báo số mẫu đã ẩn (*✅ Chốt lại 2026-12-24*). |
