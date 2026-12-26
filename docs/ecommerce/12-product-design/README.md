@@ -132,6 +132,10 @@ Snapshot (qua SKU riêng) được dùng ở các bước sau:
 ### 4.2. Thiết kế trên khuôn 2D & xem trước 3D
 
 4. Trình thiết kế hiện **khuôn 2D** của quy cách theo kích thước thật với **hai đường**: đường **thân sản phẩm** và đường **vùng in** (màu đỏ); phần ngoài vùng in được phủ mờ ([01 §4.10](../../warehouse/01-product-creation/README.md)). Ly: một khuôn hình quạt; túi: từng mặt.
+
+   *(✅ Chốt lại 2026-12-26)* Ly in theo **khung chữ nhật** thì trình thiết kế hiện **hình chiếc ly** phía sau khung để khách biết hình nằm chỗ nào trên ly. Hình ly lấy từ **model 3D** của quy cách, chỉ để nhìn: **không in ra**, không tính vào số màu. Phần hình lấn ra ngoài khung được làm mờ. Không hiện hình ly sau khuôn hình quạt, sau mặt túi, và khi xem cả hai mặt ly cùng lúc.
+
+   *(✅ Chốt lại 2026-12-26)* Trình thiết kế **chờ tải xong model 3D rồi mới mở** cho khách thiết kế: tải xong lúc nào mở lúc đó, tối đa **15 giây**. Tải lỗi hoặc quá 15 giây thì **không mở**; khách bấm **"Thử lại"** hoặc quay về dự án. Không phải chờ khi thiết bị không dựng được 3D, và khi chỉ mở bản thiết kế để xem.
 5. Khách **tải ảnh / logo lên** (hệ thống quét mã độc, kiểm định dạng và dung lượng ngay — BR-04), đặt lên khuôn: **kéo, xoay, đổi kích thước**; **thêm chữ**; chọn **nền hoạ tiết** và **hình mẫu** từ **kho mẫu** (§4.13 — *✅ Chốt lại 2026-12-23*), chọn **mẫu chữ** nhiều phần rồi sửa lời, đổi màu từng phần (*✅ Chốt lại 2026-12-24*). Ảnh có **nền một màu** thì khách **xoá nền** được ngay trong trình thiết kế (BR-29, *✅ Chốt lại 2026-12-24*).
 6. Khách **xem trước 3D** bố cục trên **model 3D** của quy cách: khuôn 2D cuộn lại đúng thành thân sản phẩm, nên hình nằm trên 3D đúng chỗ đã đặt trên 2D.
 
@@ -428,7 +432,8 @@ Lịch sử của dự án (BR-13):
 | Khách chưa có dự án nào bấm "Thiết kế" | Hệ thống tạo dự án mặc định "Thiết kế của tôi" và đưa bản thiết kế vào đó (BR-23.2); khách không phải tạo dự án trước. |
 | Dự án mặc định đã đủ 20 bản hoặc khách đã đóng nó | Hệ thống tạo dự án mặc định mới ("Thiết kế của tôi 2"…), dự án cũ giữ nguyên các bản (⚠️ giả định — [open-questions B50](../../open-questions/README.md)). |
 | Quy cách chưa có cấu hình in (model 3D + kích thước) | Không có nút "Thiết kế"; khách liên hệ Sale qua chat, Quản lý kinh doanh khai báo cấu hình in ở [01 §4.10](../../warehouse/01-product-creation/README.md). |
-| Thiết bị của khách không dựng được 3D | Hiện ảnh tĩnh dự phòng (⚠️ giả định §4.2). |
+| Thiết bị của khách không dựng được 3D | Hiện ảnh tĩnh dự phòng (⚠️ giả định §4.2). Khách vẫn thiết kế được, không có hình ly phía sau khung in (§4.2 bước 4, *✅ Chốt lại 2026-12-26*). |
+| Model 3D của quy cách tải lỗi hoặc quá 15 giây | Không mở trình thiết kế; báo lỗi kèm nút "Thử lại" và đường quay về dự án (§4.2 bước 4, *✅ Chốt lại 2026-12-26*). |
 | Ảnh khách tải lên độ phân giải thấp | Lưu nháp được; khi gửi duyệt preflight báo lỗi phần tử đó (DPI thực tế ở kích thước in so với ngưỡng); bản thiết kế ở lại `Draft`. |
 | Logo / chữ lấn ra ngoài vùng in | Preflight không đạt, chỉ rõ phần tử; khách kéo vào trong rồi gửi lại. |
 | Đổi sang cách in ít màu hơn khi đã đặt mẫu | Mẫu đã đặt giữ nguyên; trình thiết kế báo vượt số màu để khách tự chỉnh (BR-05, *✅ Chốt lại 2026-12-23*). |
