@@ -167,7 +167,7 @@ Snapshot (qua SKU riêng) được dùng ở các bước sau:
     - 2D và 3D dựng từ **chính file mô tả thiết kế khách đã gửi** và **model 3D** của quy cách (bản đã duyệt: model đông cứng trong snapshot). Khách không phải gửi thêm file; bản gửi trước ngày này cũng xem được;
     - 3D chỉ để xem **vị trí và bố cục**, không phải màu in thật; màn hình ghi rõ điều này;
     - file đã gửi không còn khớp bố cục, cấu hình in hoặc quy tắc in hiện tại (duyệt sẽ bị từ chối) thì **không dựng 2D / 3D**: màn hình báo file đã cũ và cần trả lại khách, kèm ảnh khách gửi;
-    - bản không có model 3D thì hiện ảnh khách gửi kèm lý do;
+    - bản không có model 3D: thẻ 3D hiện ảnh khách gửi kèm lý do, thẻ 2D vẫn xem được (nền xám vì không đọc được màu vật liệu);
     - xem 3D **không bắt buộc** trước khi quyết định; ai đọc được bản thiết kế theo BR-03 thì xem được, không thêm quyền.
 14. Điều phối sản xuất chọn (BR-06):
     - **Duyệt** (nhận xét không bắt buộc) → §4.5;
