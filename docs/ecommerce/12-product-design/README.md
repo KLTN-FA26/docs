@@ -162,6 +162,13 @@ Snapshot (qua SKU riêng) được dùng ở các bước sau:
 13. Điều phối sản xuất mở bản `Pending Review`: xem bố cục trên khuôn 2D, xem trước 3D, kết quả preflight, ảnh gốc khách tải lên. Kiểm:
     - **kỹ thuật** — khả năng in: vị trí, kích thước so với khuôn, độ rõ của ảnh, chữ quá nhỏ / quá sát mép; ảnh mà hệ thống **không đọc được màu** hoặc chỉ **ước tính** thì xem có in được bằng số màu của cách in đã chọn không — không được thì **Trả lại** kèm lý do; ảnh **có màu trắng** mà cách in không có mực trắng thì xem phần trắng bị lộ màu chất liệu có chấp nhận được không *(✅ Chốt lại 2026-12-25)* *(✅ 2026-12-02: hệ thống không tự đổi màu ảnh; ✅ Chốt lại 2026-12-24: ảnh đọc được đã kiểm từ lúc gửi duyệt)*;
     - **nội dung** — bản quyền, nhãn hiệu của bên thứ ba, nội dung không phù hợp ([open-questions B6](../../open-questions/README.md)).
+
+    Màn xem 2D và 3D trên Backoffice *(✅ Chốt lại 2026-12-30)*:
+    - 2D và 3D dựng từ **chính file mô tả thiết kế khách đã gửi** và **model 3D** của quy cách (bản đã duyệt: model đông cứng trong snapshot). Khách không phải gửi thêm file; bản gửi trước ngày này cũng xem được;
+    - 3D chỉ để xem **vị trí và bố cục**, không phải màu in thật; màn hình ghi rõ điều này;
+    - file đã gửi không còn khớp bố cục, cấu hình in hoặc quy tắc in hiện tại (duyệt sẽ bị từ chối) thì **không dựng 2D / 3D**: màn hình báo file đã cũ và cần trả lại khách, kèm ảnh khách gửi;
+    - bản không có model 3D: thẻ 3D hiện ảnh khách gửi kèm lý do, thẻ 2D vẫn xem được (nền xám vì không đọc được màu vật liệu);
+    - xem 3D **không bắt buộc** trước khi quyết định; ai đọc được bản thiết kế theo BR-03 thì xem được, không thêm quyền.
 14. Điều phối sản xuất chọn (BR-06):
     - **Duyệt** (nhận xét không bắt buộc) → §4.5;
     - **Trả lại** kèm **lý do** (bắt buộc, ≤ 2.000 ký tự) → bản thiết kế về `Draft`; khách thấy lý do ở mẫu thiết kế của tôi, sửa rồi gửi duyệt lại (preflight chạy lại).
@@ -244,7 +251,7 @@ Ràng buộc tương ứng ở module khác: [13](../13-catalog/README.md) BR-16
     - **tất cả đạt** → mọi bản sang `Pending Review` cùng lúc (khoá sửa — BR-07), gắn vào một **lượt duyệt dự án**; hệ thống báo Điều phối sản xuất (lượt duyệt hiện là **một mục** trong hàng chờ duyệt).
 
     Khách có thể bật **kèm yêu cầu báo giá** cho chính lô gửi (BR-25.1): mỗi dòng là một bản **trong lô**, kèm số thùng mong muốn; một ngày giao mong muốn chung (nếu có). Yêu cầu được kiểm **trước** preflight; yêu cầu sai (bản ngoài lô, một bản nêu hai lần, số thùng hoặc ngày sai) thì **không gửi bản nào**. Gửi thành công thì hệ thống mở **yêu cầu báo giá dự án** cùng lúc với lượt duyệt và báo Sale (§4.11).
-32. Điều phối sản xuất mở lượt duyệt, xem các bản **cạnh nhau**. Với từng bản, kiểm như §4.4; với cả bộ, kiểm thêm **sự đồng bộ** (logo, màu, chữ giữa các bản). Điều phối sản xuất **quyết định từng bản** (BR-20):
+32. Điều phối sản xuất mở lượt duyệt, xem các bản **cạnh nhau**; bấm ảnh của một bản để xem 2D / 3D của bản đó ngay trên lượt duyệt và chuyển qua lại giữa các bản *(✅ Chốt lại 2026-12-30)*. Với từng bản, kiểm như §4.4; với cả bộ, kiểm thêm **sự đồng bộ** (logo, màu, chữ giữa các bản). Điều phối sản xuất **quyết định từng bản** (BR-20):
     - **Duyệt** → §4.5 cho bản đó (chốt bộ file, snapshot, SKU riêng);
     - **Trả lại** kèm lý do → bản đó về `Draft`;
     - **"Duyệt tất cả"** → hệ thống duyệt **lần lượt** từng bản còn chờ; bản nào không duyệt được (BR-09) thì ở lại `Pending Review`, các bản khác vẫn được duyệt.
